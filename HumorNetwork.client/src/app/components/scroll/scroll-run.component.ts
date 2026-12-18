@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AudioPlaybackService } from './audio-settings/audio-playback.service';
+import { RunReactionService } from './run-reaction.service';
 
 interface PinterestImage {
   id: number | string;
@@ -21,11 +22,13 @@ interface Sound {
   selector: 'app-scroll-run',
   templateUrl: './scroll-run.component.html',
   styleUrl: './scroll-run.component.scss',
+  providers: [RunReactionService]
 })
 export class ScrollRunComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly audio = inject(AudioPlaybackService);
+  private readonly reactions = inject(RunReactionService);
   private images: PinterestImage[] = [];
   private remainingImages: PinterestImage[] = [];
   private sounds: Sound[] = [];
@@ -82,14 +85,20 @@ export class ScrollRunComponent implements OnInit {
       }
     }
 
-    this.currentImage.set(this.remainingImages.pop() ?? null);
+    const image = this.remainingImages.pop()!;
+    const sound = this.nextSound();
+    this.reactions.start(
+      { id: image.id, url: image['img-url'], vendorUrl: image['vendor-url'] ?? null },
+      sound ? { id: sound.id, name: sound.name, url: sound['sound-url'] } : null
+    );
+    this.currentImage.set(image);
     this.imageLoading.set(true);
     this.error.set(null);
-    this.playNextSound();
+    if (sound) this.audio.play(sound['sound-url']);
   }
 
-  private playNextSound(): void {
-    if (this.sounds.length === 0) return;
+  private nextSound(): Sound | null {
+    if (this.sounds.length === 0) return null;
 
     if (this.remainingSounds.length === 0) {
       this.remainingSounds = [...this.sounds];
@@ -100,7 +109,7 @@ export class ScrollRunComponent implements OnInit {
       }
     }
 
-    this.audio.play(this.remainingSounds.pop()!['sound-url']);
+    return this.remainingSounds.pop() ?? null;
   }
 
   @HostListener('document:keydown', ['$event'])

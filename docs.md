@@ -74,6 +74,14 @@ Stan na 2026-12-18. Dokument opisuje obecną implementację w `HumorNetwork.clie
 
 **Konsekwencje:** Zmiana podstrony nie niszczy kamery ani panelu. Po opuszczeniu `/scroll/run` bieżący dźwięk jest zatrzymywany; opuszczenie `/scroll` zwalnia usługę audio i kamerę.
 
+## D-010 — Historia kombinacji i reakcji jest lokalna
+
+**Kontekst:** Demo potrzebuje danych o tym, które połączenia obrazka i dźwięku wywołały najsilniejszą reakcję użytkownika, bez wysyłania wyników na serwer.
+
+**Decyzja:** `RunReactionService` działa tylko podczas `/scroll/run`. Dla każdej wyświetlonej kombinacji zbiera najwyższy odczyt `SmileStateService.smile` do chwili pokazania następnej kombinacji lub opuszczenia widoku. Wtedy przekazuje wpis z identyfikatorami, adresami zasobów, czasem początku i końca oraz szczytowym wynikiem do `LogsService`. `LogsService` udostępnia listę przez sygnał i zapisuje ją jako JSON w `localStorage`; zakładka Logs w panelu bocznym pokazuje listę od najnowszego wpisu.
+
+**Konsekwencje:** Wpis bieżącej kombinacji pojawia się po naciśnięciu Next lub opuszczeniu `/run`. Przy braku odczytu twarzy `peakSmile` ma wartość `null`. Historia pozostaje w danej przeglądarce i nie jest synchronizowana z serwerem.
+
 ## Przepływ działania
 
 `/scroll` → `/scroll/run` → zgoda na kamerę → `<video>` → MediaPipe `detectForVideo` → punkty twarzy i dwa współczynniki uśmiechu → niezależne nakładki. Wyłączenie kamery lub opuszczenie `/scroll` zwalnia zasoby.
