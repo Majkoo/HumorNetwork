@@ -2,12 +2,14 @@ import { Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/c
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CameraPreviewComponent } from '../controls/camera-preview/camera-preview.component';
+import { SmileStateService } from '../../services/smile-state.service';
 
 @Component({
   selector: 'app-scroll',
   templateUrl: './scroll.component.html',
   styleUrl: './scroll.component.scss',
-  imports: [CameraPreviewComponent, RouterLink, RouterOutlet]
+  imports: [CameraPreviewComponent, RouterLink, RouterOutlet],
+  providers: [SmileStateService]
 })
 export class ScrollComponent {
   private readonly router = inject(Router);

@@ -2,6 +2,7 @@ import { Component, ElementRef, inject, NgZone, OnDestroy, viewChild } from '@an
 import type { FaceLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision';
 import { FaceContoursOverlayComponent } from '../face-contours-overlay/face-contours-overlay.component';
 import { SmileScoreOverlayComponent } from '../smile-score-overlay/smile-score-overlay.component';
+import { SmileStateService } from '../../../services/smile-state.service';
 
 const wasmUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm';
 const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
@@ -14,6 +15,7 @@ const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarke
 })
 export class CameraPreviewComponent implements OnDestroy {
   private readonly zone = inject(NgZone);
+  private readonly smileState = inject(SmileStateService);
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('cameraVideo');
   private stream: MediaStream | null = null;
   private requestId = 0;
@@ -156,6 +158,7 @@ export class CameraPreviewComponent implements OnDestroy {
           this.videoHeight = video.videoHeight;
           this.smileLeft = categories?.find(category => category.categoryName === 'mouthSmileLeft')?.score ?? null;
           this.smileRight = categories?.find(category => category.categoryName === 'mouthSmileRight')?.score ?? null;
+          this.smileState.update(this.smileLeft, this.smileRight);
         });
       } catch {
         this.zone.run(() => {
@@ -178,6 +181,7 @@ export class CameraPreviewComponent implements OnDestroy {
     this.lastInferenceTime = 0;
     this.smileLeft = null;
     this.smileRight = null;
+    this.smileState.clear();
     this.faceLandmarks = null;
     this.videoWidth = 0;
     this.videoHeight = 0;
