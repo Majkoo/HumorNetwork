@@ -1,6 +1,6 @@
 .image-browser {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  grid-template-columns: minmax(0, 1fr) var(--scroll-sidebar-width);
   gap: 1.5rem;
   width: 100%;
   height: calc(100dvh - 60px);

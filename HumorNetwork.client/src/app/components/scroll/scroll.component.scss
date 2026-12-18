@@ -25,6 +25,12 @@
   box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
 }
 
+@media (min-width: 1001px) {
+  .floating-camera {
+    right: calc(var(--scroll-sidebar-width) + 1rem);
+  }
+}
+
 .floating-camera.preview-collapsed {
   width: 3.25rem;
   height: 3.25rem;

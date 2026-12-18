@@ -2,11 +2,18 @@ $footerHeight: 40px;
 
 .app-container {
   height: 100%;
+  --scroll-sidebar-width: clamp(280px, 26.4vw, 380px);
 }
 
 main {
   height: calc(100% - #{$footerHeight});
   padding-top: 60px;
+}
+
+@media (min-width: 1001px) {
+  #header.scroll-run-header {
+    right: var(--scroll-sidebar-width);
+  }
 }
 
 .footer-height {
@@ -35,12 +42,6 @@ footer {
   background-color: #efefef;
   color: #808080;
 }
-
-.navbar .nav-link,
-.navbar .navbar-text {
-  color: white;
-}
-
 
 .navbar .nav-pills > li > a {
   font-weight: bold;

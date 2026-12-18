@@ -1,7 +1,19 @@
 /* You can add global styles to this file, and also import other style files */
 
 @use 'app/assets/styles/custom-variables' as *;
-@use 'bootstrap/scss/bootstrap' as *;
+@use 'bootstrap/scss/bootstrap' as * with (
+  $primary: #ff5c3a,
+  $secondary: #2a2748,
+  $success: #62e8b5,
+  $dark: #17152b,
+  $light: #f3ede2,
+  $body-bg: #f3ede2,
+  $body-color: #17152b,
+  $form-check-input-checked-bg-color: #62e8b5,
+  $form-check-input-checked-border-color: #62e8b5,
+  $form-switch-color: #f3ede2,
+  $form-switch-checked-color: #17152b
+);
 
 @use 'app/assets/styles/vertical-tabs';
 @use 'app/assets/styles/ngx-datatable';

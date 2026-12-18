@@ -15,11 +15,11 @@ export class ThemeManager {
   themes: AppTheme[] = [
     {
       id: 1,
-      name: 'Default',
+      name: 'HumorNetwork',
       href: 'bootstrap.css',
       isDefault: true,
-      background: '#007bff',
-      color: '#fff'
+      background: '#F3EDE2',
+      color: '#17152B'
     },
     {
       id: 2,

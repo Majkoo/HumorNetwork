@@ -15,7 +15,7 @@ import { AudioPlaybackService } from './audio-playback.service';
   `,
   styles: `
     :host { display: flex; align-items: center; gap: 0.5rem; }
-    input { flex: 1; min-width: 0; accent-color: white; }
+    input { flex: 1; min-width: 0; accent-color: var(--bs-success); }
     .volume-toggle {
       position: relative;
       display: grid;
