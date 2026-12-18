@@ -35,7 +35,7 @@ export const routes: Routes = [
       },
       {
         path: 'run',
-        loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollStageComponent),
+        loadComponent: () => import('./components/scroll/scroll-run.component').then(m => m.ScrollRunComponent),
         title: 'Scroll'
       }
     ]

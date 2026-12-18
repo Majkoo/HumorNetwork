@@ -1,6 +1,6 @@
 # Decision log: kamera i analiza uśmiechu
 
-Stan na 2026-12-18. Dokument opisuje obecną implementację w `quickapp.client`; służy jako punkt odniesienia przy kolejnych zmianach.
+Stan na 2026-12-18. Dokument opisuje obecną implementację w `HumorNetwork.client`; służy jako punkt odniesienia przy kolejnych zmianach.
 
 ## D-001 — Kamera działa w przeglądarce
 
@@ -62,4 +62,4 @@ Stan na 2026-12-18. Dokument opisuje obecną implementację w `quickapp.client`;
 
 `/scroll/setup` → zgoda na kamerę → `<video>` → MediaPipe `detectForVideo` → punkty twarzy i dwa współczynniki uśmiechu → niezależne nakładki. Przejście do `/scroll/run` zmienia położenie tej samej kamery; opuszczenie `/scroll` zwalnia zasoby.
 
-Główne pliki: `quickapp.client/src/app/components/controls/camera-preview/`, `quickapp.client/src/app/components/controls/face-contours-overlay/`, `quickapp.client/src/app/components/controls/smile-score-overlay/`, `quickapp.client/src/app/pipes/smile-score.pipe.ts`, `quickapp.client/src/app/utils/smile-score.ts`, `quickapp.client/src/app/services/smile-state.service.ts` oraz `quickapp.client/src/app/components/scroll/`.
+Główne pliki: `HumorNetwork.client/src/app/components/controls/camera-preview/`, `HumorNetwork.client/src/app/components/controls/face-contours-overlay/`, `HumorNetwork.client/src/app/components/controls/smile-score-overlay/`, `HumorNetwork.client/src/app/pipes/smile-score.pipe.ts`, `HumorNetwork.client/src/app/utils/smile-score.ts`, `HumorNetwork.client/src/app/services/smile-state.service.ts` oraz `HumorNetwork.client/src/app/components/scroll/`.

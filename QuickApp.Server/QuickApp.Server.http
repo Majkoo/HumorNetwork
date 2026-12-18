@@ -1,5 +1,5 @@
 @QuickApp.Server_HostAddress = https://localhost:7085
-@QuickApp.Client_HostAddress = https://localhost:4200
+@HumorNetwork.client_HostAddress = https://localhost:4200
 @username = admin
 @password = tempP@ss123
 
@@ -126,7 +126,7 @@ Authorization: Bearer {{login.response.body.$.access_token}}
 ###################################################
 
 ### Get dummy customers
-GET {{QuickApp.Client_HostAddress}}/api/Customer
+GET {{HumorNetwork.client_HostAddress}}/api/Customer
 Accept: */*
 
 ### ... Add more APIs here

@@ -5,6 +5,7 @@
 // ---------------------------------------
 
 export interface Environment {
+  cdnUrl: string;
   production: boolean;
   baseUrl?: string | null;
   fallbackBaseUrl?: string | null;

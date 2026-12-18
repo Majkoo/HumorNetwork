@@ -217,7 +217,7 @@ public async Task<IActionResult> Delete(int id)
 ### Project Structure
 
 ```
-quickapp.client/src/app/
+HumorNetwork.client/src/app/
   ├── components/       # Feature components (lazy-loaded)
   ├── services/         # API services (extend EndpointBase)
   ├── models/           # TypeScript interfaces
@@ -292,7 +292,7 @@ quickapp.client/src/app/
 
 **Important**: When adding new UI text, add translation keys to all locale files.
 
-**Location**: `quickapp.client/public/locale/`
+**Location**: `HumorNetwork.client/public/locale/`
 **Files**: `en.json`, `fr.json`, `de.json`, `es.json`, `pt.json`, `zh.json`, `ko.json`, `ar.json`
 
 **Usage in Templates:**
@@ -358,8 +358,8 @@ When implementing new features, reference these real implementations:
 - **CustomerService.cs** - Service implementation with primary constructor
 
 ### Frontend
-- Reference existing components in `quickapp.client/src/app/components/`
-- Reference endpoint services in `quickapp.client/src/app/services/`
+- Reference existing components in `HumorNetwork.client/src/app/components/`
+- Reference endpoint services in `HumorNetwork.client/src/app/services/`
 
 ---
 

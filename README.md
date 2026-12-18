@@ -115,7 +115,7 @@ cd QuickApp
 
 # Restore dependencies
 dotnet restore
-cd quickapp.client
+cd HumorNetwork.client
 npm install
 
 # Run the application
@@ -193,7 +193,7 @@ Install from the [Visual Studio Marketplace](https://marketplace.visualstudio.co
    dotnet restore
    
    # Frontend
-   cd quickapp.client
+   cd HumorNetwork.client
    npm install
    ```
 
@@ -206,7 +206,7 @@ Install from the [Visual Studio Marketplace](https://marketplace.visualstudio.co
 
 4. **Launch:**
    - Backend: `F5` or `dotnet run` from `QuickApp.Server`
-   - Frontend: `npm start` from `quickapp.client`
+   - Frontend: `npm start` from `HumorNetwork.client`
 
 ### Default Login Credentials
 

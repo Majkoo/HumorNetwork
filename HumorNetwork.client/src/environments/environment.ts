@@ -12,6 +12,7 @@ import { Environment } from "../app/models/environment.model";
 
 export const environment: Environment = {
   production: false,
+  cdnUrl: 'http://localhost:5055',
   baseUrl: 'https://localhost:7085', // API Server url
   fallbackBaseUrl: 'https://quickapp.ebenmonney.com', // Fallback API Server for development without local API server
 };
