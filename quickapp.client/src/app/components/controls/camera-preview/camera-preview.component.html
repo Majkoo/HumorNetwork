@@ -1,0 +1,6 @@
+<div class="camera-frame">
+  <video #cameraVideo autoplay muted playsinline aria-label="Podgląd z kamery"></video>
+  @if (!isActive) {
+    <div class="camera-placeholder" aria-hidden="true">Kamera jest wyłączona</div>
+  }
+</div>

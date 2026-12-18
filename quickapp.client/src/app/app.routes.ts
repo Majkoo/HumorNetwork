@@ -19,6 +19,11 @@ export const routes: Routes = [
     title: 'Login'
   },
   {
+    path: 'setup',
+    loadComponent: () => import('./components/setup/setup.component').then(m => m.SetupComponent),
+    title: 'Setup'
+  },
+  {
     path: 'about',
     loadComponent: () => import('./components/about/about.component').then(m => m.AboutComponent),
     title: 'About'
