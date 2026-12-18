@@ -363,6 +363,9 @@ MigrationBackup/
 FodyWeavers.xsd
 
 # QuickApp
+*.db
+*.db-shm
+*.db-wal
 **/Properties/PublishProfiles/
 QuickApp.Server/ReadMe.html
 QuickApp.sln.licenseheader
