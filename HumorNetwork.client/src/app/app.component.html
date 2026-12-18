@@ -105,7 +105,7 @@
   </div>
   }
 
-  <main class="container-xl px-3 px-md-4 px-xxl-5">
+  <main [class]="router.url.startsWith('/scroll') ? '' : 'container-xl px-3 px-md-4 px-xxl-5'">
     <router-outlet />
   </main>
 

@@ -1,0 +1,24 @@
+<aside class="panel bg-primary text-white" aria-label="Panel boczny">
+  <div class="panel-switcher" role="group" aria-label="Widok panelu">
+    <button type="button" title="Ustawienia" aria-label="Ustawienia"
+            [class.active]="activeView() === 'settings'"
+            [attr.aria-pressed]="activeView() === 'settings'"
+            (click)="activeView.set('settings')">
+      <i class="fa fa-cog" aria-hidden="true"></i>
+    </button>
+    <button type="button" title="Dane" aria-label="Dane"
+            [class.active]="activeView() === 'data'"
+            [attr.aria-pressed]="activeView() === 'data'"
+            (click)="activeView.set('data')">
+      <i class="fa fa-database" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <div class="panel-body">
+    @if (activeView() === 'settings') {
+      <app-panel-settings-view />
+    } @else {
+      <app-panel-data-view />
+    }
+  </div>
+</aside>
