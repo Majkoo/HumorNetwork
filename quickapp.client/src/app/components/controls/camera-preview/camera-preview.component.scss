@@ -23,6 +23,10 @@ video.mirrored {
   transform: scaleX(-1);
 }
 
+video.preview-hidden {
+  opacity: 0;
+}
+
 .camera-placeholder {
   position: absolute;
   inset: 0;

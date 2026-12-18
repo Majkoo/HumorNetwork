@@ -27,6 +27,7 @@ export class CameraPreviewComponent implements OnDestroy {
   errorMessage = '';
   settingsOpen = false;
   mirrorPreview = true;
+  showPreview = true;
   showFaceContours = true;
   showSmileScore = true;
   isLoadingModel = false;
@@ -36,6 +37,11 @@ export class CameraPreviewComponent implements OnDestroy {
   faceLandmarks: NormalizedLandmark[] | null = null;
   videoWidth = 0;
   videoHeight = 0;
+
+  togglePreview(): void {
+    this.showPreview = !this.showPreview;
+    if (!this.showPreview) this.settingsOpen = false;
+  }
 
   async startCamera(): Promise<void> {
     if (this.isStarting || this.isActive) return;

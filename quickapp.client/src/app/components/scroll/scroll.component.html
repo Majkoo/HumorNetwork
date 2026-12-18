@@ -1,0 +1,40 @@
+<main class="scroll-page" [class.setup-page]="isSetup">
+  @if (isSetup) {
+    <h1>Podgląd kamery</h1>
+    <p>Włącz kamerę, aby zobaczyć obraz na żywo. Obraz pozostaje w przeglądarce.</p>
+  }
+
+  <div #cameraShell class="camera-shell" [class.floating-camera]="!isSetup"
+       [class.preview-collapsed]="previewCollapsed">
+    <app-camera-preview #camera [attr.inert]="previewCollapsed ? '' : null"
+                        [attr.aria-hidden]="previewCollapsed" />
+    @if (previewCollapsed) {
+      <button type="button" class="restore-preview" (click)="camera.showPreview = true"
+              [attr.aria-label]="camera.isActive ? 'Pokaż podgląd aktywnej kamery' : 'Pokaż podgląd kamery'">
+        <i class="fa fa-video-camera" aria-hidden="true"></i>
+        @if (camera.isActive) {
+          <span class="rec-indicator" aria-hidden="true"></span>
+        }
+      </button>
+    } @else if (isSetup || (!camera.isActive && !camera.isStarting) || camera.errorMessage) {
+      <div class="camera-actions" [class.setup-actions]="isSetup">
+        @if (!camera.isActive && !camera.isStarting) {
+          <button type="button" class="btn btn-primary" [class.btn-sm]="!isSetup"
+                  (click)="camera.startCamera()">Włącz kamerę</button>
+        }
+        @if (isSetup) {
+          <a class="btn btn-link" routerLink="/">Wróć na stronę główną</a>
+          <a class="btn btn-success" routerLink="/scroll/run">I'm ready</a>
+        }
+        @if (camera.errorMessage) {
+          <small role="alert">{{ camera.errorMessage }}</small>
+        }
+      </div>
+    }
+    @if (isSetup && camera.isStarting) {
+      <p class="mt-3" role="status">Uruchamianie kamery…</p>
+    }
+  </div>
+
+  <router-outlet />
+</main>

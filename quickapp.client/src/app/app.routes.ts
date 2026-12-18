@@ -20,8 +20,25 @@ export const routes: Routes = [
   },
   {
     path: 'setup',
-    loadComponent: () => import('./components/setup/setup.component').then(m => m.SetupComponent),
-    title: 'Setup'
+    redirectTo: 'scroll/setup',
+    pathMatch: 'full'
+  },
+  {
+    path: 'scroll',
+    loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollComponent),
+    children: [
+      { path: '', redirectTo: 'run', pathMatch: 'full' },
+      {
+        path: 'setup',
+        loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollStageComponent),
+        title: 'Setup'
+      },
+      {
+        path: 'run',
+        loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollStageComponent),
+        title: 'Scroll'
+      }
+    ]
   },
   {
     path: 'about',

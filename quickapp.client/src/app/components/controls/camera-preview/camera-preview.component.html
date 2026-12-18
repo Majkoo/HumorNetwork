@@ -1,9 +1,12 @@
 <div class="camera-frame" (mouseleave)="settingsOpen = false">
-  <video #cameraVideo autoplay muted playsinline aria-label="Podgląd z kamery" [class.mirrored]="mirrorPreview"></video>
+  <video #cameraVideo autoplay muted playsinline aria-label="Podgląd z kamery"
+         [class.mirrored]="mirrorPreview" [class.preview-hidden]="!showPreview"></video>
   @if (!isActive) {
     <div class="camera-placeholder" aria-hidden="true">Kamera jest wyłączona</div>
+  } @else if (!showPreview) {
+    <div class="camera-placeholder" aria-hidden="true">Podgląd wyłączony</div>
   }
-  <app-face-contours-overlay [visible]="showFaceContours" [landmarks]="faceLandmarks"
+  <app-face-contours-overlay [visible]="showFaceContours && showPreview" [landmarks]="faceLandmarks"
                              [videoWidth]="videoWidth" [videoHeight]="videoHeight"
                              [mirrored]="mirrorPreview" />
   <div class="camera-controls">
@@ -13,6 +16,10 @@
     </button>
     @if (settingsOpen) {
       <div class="settings-panel">
+        <label class="d-flex align-items-center gap-2">
+          <input type="checkbox" [checked]="showPreview" (change)="togglePreview()" />
+          Przełącz podgląd
+        </label>
         <label class="d-flex align-items-center gap-2">
           <input type="checkbox" [checked]="mirrorPreview" (change)="mirrorPreview = !mirrorPreview" />
           Odbicie lustrzane
