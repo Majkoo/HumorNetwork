@@ -1,21 +1,45 @@
 :host {
   position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  left: 0.75rem;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 2;
   pointer-events: none;
 }
 
 .smile-overlay {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.625rem 0.75rem;
   color: #fff;
-  background: rgb(0 0 0 / 80%);
+  background: rgba(var(--bs-dark-rgb), 0.85);
   font-variant-numeric: tabular-nums;
+}
+
+.smile-meter {
+  min-width: 0;
+}
+
+.smile-label {
+  font-size: 0.625rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+.smile-segment {
+  height: 0.5rem;
+}
+
+.smile-segment .progress-bar {
+  transition: width 100ms linear;
+}
+
+.smile-value {
+  min-width: 2.75rem;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smile-segment .progress-bar {
+    transition: none;
+  }
 }

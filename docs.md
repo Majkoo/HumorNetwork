@@ -38,7 +38,7 @@ Stan na 2026-12-18. Dokument opisuje obecną implementację w `HumorNetwork.clie
 
 **Kontekst:** Widoczność konturów i wyniku uśmiechu ma dać się zmieniać bez zatrzymywania analizy.
 
-**Decyzja:** `FaceContoursOverlayComponent` rysuje na `<canvas>` ramkę z punktów `faceLandmarks` oraz kontur ust z `FaceLandmarker.FACE_LANDMARKS_LIPS`. Uwzględnia rozmiar wideo, `object-fit: cover` i odbicie lustrzane. `SmileScoreOverlayComponent` wyświetla wynik tekstowy. Oba przyjmują parametr `visible`, sterowany przez dwa przełączniki w sekcji Video panelu bocznego.
+**Decyzja:** `FaceContoursOverlayComponent` rysuje na `<canvas>` ramkę z punktów `faceLandmarks` oraz kontur ust z `FaceLandmarker.FACE_LANDMARKS_LIPS`. Uwzględnia rozmiar wideo, `object-fit: cover` i odbicie lustrzane. `SmileScoreOverlayComponent` wyświetla pięciosegmentowy pasek w kolorze miętowym oraz wynik liczbowy. Oba przyjmują parametr `visible`, sterowany przez dwa przełączniki w sekcji Video panelu bocznego.
 
 **Konsekwencje:** Wyłączenie nakładki zmienia tylko rysowanie. Dane twarzy i uśmiechu nadal są obliczane. Gdy nie wykryto twarzy, kontur znika, a nakładka wyniku pokazuje komunikat.
 
@@ -46,7 +46,7 @@ Stan na 2026-12-18. Dokument opisuje obecną implementację w `HumorNetwork.clie
 
 **Kontekst:** MediaPipe zwraca osobne współczynniki `mouthSmileLeft` i `mouthSmileRight` w zakresie 0–1, a interfejs potrzebuje jednej liczby.
 
-**Decyzja:** Funkcja `calculateSmileScore` liczy `(left + right) / 2 * 5`, ogranicza wynik do 0–5 i zaokrągla do dwóch miejsc. `SmileScorePipe` używa tej funkcji w widoku, który zawsze pokazuje dwa miejsca po przecinku.
+**Decyzja:** Funkcja `calculateSmileScore` liczy `(left + right) / 2 * 5`, ogranicza wynik do 0–5 i zaokrągla do dwóch miejsc. `SmileScoreOverlayComponent` używa wyniku do wypełnienia pięciu segmentów i pokazuje go z dwoma miejscami po przecinku. `SmileScorePipe` udostępnia to samo przeliczenie innym widokom.
 
 **Konsekwencje:** Wynik jest prostą miarą do demo, nie skalibrowanym prawdopodobieństwem uśmiechu ani oceną emocji. Brak danych lub wartości niebędące liczbami dają `null` zamiast wyniku.
 

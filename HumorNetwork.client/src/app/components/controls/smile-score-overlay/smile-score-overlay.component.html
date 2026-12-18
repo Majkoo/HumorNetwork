@@ -1,13 +1,24 @@
 @if (visible() && active()) {
-  <div class="smile-overlay" aria-live="off">
+  <div class="smile-overlay w-100" aria-live="off">
     @if (loading()) {
       <span>Ładowanie MediaPipe…</span>
     } @else if (error()) {
       <span>{{ error() }}</span>
-    } @else if (smileLeft() === null || smileRight() === null) {
+    } @else if (score() === null) {
       <span>Nie wykryto twarzy</span>
     } @else {
-      <span>Uśmiech: {{ smileLeft() | smileScore:smileRight() | number:'1.2-2' }} / 5</span>
+      <span class="smile-label d-block text-success fw-semibold mb-1">SMILE:</span>
+      <div class="d-flex align-items-center gap-2">
+        <div class="smile-meter d-flex flex-grow-1 gap-1" role="meter" aria-label="Poziom uśmiechu"
+             aria-valuemin="0" aria-valuemax="5" [attr.aria-valuenow]="score()">
+          @for (segment of segments; track segment) {
+            <div class="progress flex-grow-1 bg-secondary smile-segment" aria-hidden="true">
+              <div class="progress-bar bg-success" [style.width.%]="segmentFill(segment)"></div>
+            </div>
+          }
+        </div>
+        <strong class="smile-value">{{ score() | number:'1.2-2' }}</strong>
+      </div>
     }
   </div>
 }
