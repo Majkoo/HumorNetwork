@@ -3,17 +3,19 @@ import { NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet } from
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CameraPreviewComponent } from '../controls/camera-preview/camera-preview.component';
 import { SmileStateService } from '../../services/smile-state.service';
+import { ScrollSettingsService } from '../../services/scroll-settings.service';
 
 @Component({
   selector: 'app-scroll',
   templateUrl: './scroll.component.html',
   styleUrl: './scroll.component.scss',
   imports: [CameraPreviewComponent, RouterLink, RouterOutlet],
-  providers: [SmileStateService]
+  providers: [SmileStateService, ScrollSettingsService]
 })
 export class ScrollComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly settingsService = inject(ScrollSettingsService);
   private readonly camera = viewChild(CameraPreviewComponent);
   private readonly cameraShell = viewChild<ElementRef<HTMLElement>>('cameraShell');
   private previousCameraRect: DOMRect | null = null;
@@ -24,7 +26,7 @@ export class ScrollComponent {
   }
 
   get previewCollapsed(): boolean {
-    return !this.isSetup && this.camera()?.showPreview === false;
+    return !this.isSetup && !this.settingsService.video().showPreview;
   }
 
   constructor() {
@@ -59,7 +61,7 @@ export class ScrollComponent {
     const before = this.previousCameraRect;
     this.previousCameraRect = null;
     const element = this.cameraShell()?.nativeElement;
-    if (!before || !element || !this.camera()?.showPreview ||
+    if (!before || !element || !this.settingsService.video().showPreview ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const after = element.getBoundingClientRect();

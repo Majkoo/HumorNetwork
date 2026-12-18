@@ -3,6 +3,7 @@ import type { FaceLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision
 import { FaceContoursOverlayComponent } from '../face-contours-overlay/face-contours-overlay.component';
 import { SmileScoreOverlayComponent } from '../smile-score-overlay/smile-score-overlay.component';
 import { SmileStateService } from '../../../services/smile-state.service';
+import { ScrollSettingsService } from '../../../services/scroll-settings.service';
 
 const wasmUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm';
 const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
@@ -16,6 +17,7 @@ const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarke
 export class CameraPreviewComponent implements OnDestroy {
   private readonly zone = inject(NgZone);
   private readonly smileState = inject(SmileStateService);
+  protected readonly settingsService = inject(ScrollSettingsService);
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('cameraVideo');
   private stream: MediaStream | null = null;
   private requestId = 0;
@@ -27,11 +29,6 @@ export class CameraPreviewComponent implements OnDestroy {
   isStarting = false;
   isActive = false;
   errorMessage = '';
-  settingsOpen = false;
-  mirrorPreview = true;
-  showPreview = true;
-  showFaceContours = true;
-  showSmileScore = true;
   isLoadingModel = false;
   analysisError = '';
   smileLeft: number | null = null;
@@ -39,11 +36,6 @@ export class CameraPreviewComponent implements OnDestroy {
   faceLandmarks: NormalizedLandmark[] | null = null;
   videoWidth = 0;
   videoHeight = 0;
-
-  togglePreview(): void {
-    this.showPreview = !this.showPreview;
-    if (!this.showPreview) this.settingsOpen = false;
-  }
 
   async startCamera(): Promise<void> {
     if (this.isStarting || this.isActive) return;

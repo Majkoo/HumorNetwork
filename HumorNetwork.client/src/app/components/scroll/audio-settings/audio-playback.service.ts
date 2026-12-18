@@ -1,8 +1,10 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable } from '@angular/core';
+import { ScrollSettingsService } from '../../../services/scroll-settings.service';
 
 @Injectable()
 export class AudioPlaybackService {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly settingsService = inject(ScrollSettingsService);
   private readonly samples = new Float32Array(2048);
   private audio: HTMLAudioElement | null = null;
   private context: AudioContext | null = null;
@@ -13,10 +15,8 @@ export class AudioPlaybackService {
   private limiter: DynamicsCompressorNode | null = null;
   private analysisTimer: number | null = null;
   private gainAdjustment = 1;
-  private lastAudibleVolume = 10;
-
-  readonly volume = signal(10);
-  readonly equalizeVolume = signal(false);
+  readonly volume = computed(() => this.settingsService.audio().volume);
+  readonly equalizeVolume = computed(() => this.settingsService.audio().equalizeVolume);
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -35,18 +35,20 @@ export class AudioPlaybackService {
 
   setVolume(value: number): void {
     const volume = Math.max(0, Math.min(100, value));
-    if (volume > 0) this.lastAudibleVolume = volume;
-    this.volume.set(volume);
+    this.settingsService.updateAudio({
+      volume,
+      ...(volume > 0 ? { lastAudibleVolume: volume } : {})
+    });
     this.updateOutputGain();
   }
 
   toggleMute(): void {
-    this.setVolume(this.volume() === 0 ? this.lastAudibleVolume : 0);
+    this.setVolume(this.volume() === 0 ? this.settingsService.audio().lastAudibleVolume : 0);
   }
 
   setEqualization(enabled: boolean): void {
     if (enabled && typeof AudioContext === 'undefined') return;
-    this.equalizeVolume.set(enabled);
+    this.settingsService.updateAudio({ equalizeVolume: enabled });
     if (!this.audio) return;
 
     if (enabled) this.ensureGraph();

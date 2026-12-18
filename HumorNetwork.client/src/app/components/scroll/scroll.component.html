@@ -9,7 +9,7 @@
     <app-camera-preview #camera [attr.inert]="previewCollapsed ? '' : null"
                         [attr.aria-hidden]="previewCollapsed" />
     @if (previewCollapsed) {
-      <button type="button" class="restore-preview" (click)="camera.showPreview = true"
+      <button type="button" class="restore-preview" (click)="settingsService.updateVideo({ showPreview: true })"
               [attr.aria-label]="camera.isActive ? 'Pokaż podgląd aktywnej kamery' : 'Pokaż podgląd kamery'">
         <i class="fa fa-video-camera" aria-hidden="true"></i>
         @if (camera.isActive) {
@@ -21,6 +21,10 @@
         @if (!camera.isActive && !camera.isStarting) {
           <button type="button" class="btn btn-primary" [class.btn-sm]="!isSetup"
                   (click)="camera.startCamera()">Włącz kamerę</button>
+        }
+        @if (isSetup && camera.isActive && !settingsService.video().showPreview) {
+          <button type="button" class="btn btn-outline-primary"
+                  (click)="settingsService.setVideoOption('showPreview', true)">Pokaż podgląd</button>
         }
         @if (isSetup) {
           <a class="btn btn-link" routerLink="/">Wróć na stronę główną</a>

@@ -30,7 +30,7 @@ Stan na 2026-12-18. Dokument opisuje obecną implementację w `HumorNetwork.clie
 
 **Kontekst:** Użytkownik może chcieć ukryć obraz, pozostawiając odczyt uśmiechu aktywny.
 
-**Decyzja:** Opcja „Przełącz podgląd” zmienia `showPreview`, ale nie wywołuje `stopCamera()`. Element `<video>` pozostaje podłączony do strumienia i nadal jest źródłem klatek dla MediaPipe. Na `/scroll/setup` ukryty obraz zastępuje komunikat. Na `/scroll/run` panel zwija się do przycisku kamery; czerwona kropka jest widoczna tylko przy aktywnej kamerze.
+**Decyzja:** Opcja „Pokaż podgląd kamery” w sekcji Video panelu bocznego zmienia `video.showPreview` w `ScrollSettingsService`, ale nie wywołuje `stopCamera()`. Element `<video>` pozostaje podłączony do strumienia i nadal jest źródłem klatek dla MediaPipe. Na `/scroll/setup` ukryty obraz zastępuje komunikat. Na `/scroll/run` panel zwija się do przycisku kamery; czerwona kropka jest widoczna tylko przy aktywnej kamerze.
 
 **Konsekwencje:** Ukrycie podglądu nie zwalnia kamery ani nie zatrzymuje obliczeń. Kropka oznacza aktywny odczyt z kamery, a nie zapis nagrania. Kliknięcie małego przycisku przywraca podgląd. Opuszczenie `/scroll` zatrzymuje strumień.
 
@@ -38,7 +38,7 @@ Stan na 2026-12-18. Dokument opisuje obecną implementację w `HumorNetwork.clie
 
 **Kontekst:** Widoczność konturów i wyniku uśmiechu ma dać się zmieniać bez zatrzymywania analizy.
 
-**Decyzja:** `FaceContoursOverlayComponent` rysuje na `<canvas>` ramkę z punktów `faceLandmarks` oraz kontur ust z `FaceLandmarker.FACE_LANDMARKS_LIPS`. Uwzględnia rozmiar wideo, `object-fit: cover` i odbicie lustrzane. `SmileScoreOverlayComponent` wyświetla wynik tekstowy. Oba przyjmują parametr `visible`, sterowany przez dwa przełączniki w panelu zębatki.
+**Decyzja:** `FaceContoursOverlayComponent` rysuje na `<canvas>` ramkę z punktów `faceLandmarks` oraz kontur ust z `FaceLandmarker.FACE_LANDMARKS_LIPS`. Uwzględnia rozmiar wideo, `object-fit: cover` i odbicie lustrzane. `SmileScoreOverlayComponent` wyświetla wynik tekstowy. Oba przyjmują parametr `visible`, sterowany przez dwa przełączniki w sekcji Video panelu bocznego.
 
 **Konsekwencje:** Wyłączenie nakładki zmienia tylko rysowanie. Dane twarzy i uśmiechu nadal są obliczane. Gdy nie wykryto twarzy, kontur znika, a nakładka wyniku pokazuje komunikat.
 
@@ -58,8 +58,16 @@ Stan na 2026-12-18. Dokument opisuje obecną implementację w `HumorNetwork.clie
 
 **Konsekwencje:** Serwis i kamera żyją przez cały pobyt w `/scroll`, także podczas przejścia między `/scroll/setup` i `/scroll/run`. Komponenty renderowane pod `ScrollComponent` mogą użyć `inject(SmileStateService).smile` i odczytać wynik przez `smile()`. Serwis nie jest globalnym singletonem. Jeśli kamera zostanie kiedyś osadzona poza `/scroll`, jej nowy wspólny rodzic musi również dostarczyć ten serwis.
 
+## D-008 — Ustawienia Audio i Video mają wspólny stan
+
+**Kontekst:** Opcje kamery były lokalnymi polami jej komponentu, a ustawienia dźwięku należały do odtwarzacza. Panel boczny potrzebuje dostępu do obu grup ustawień bez odczytywania stanu komponentów.
+
+**Decyzja:** `ScrollSettingsService` jest dostarczany przez `ScrollComponent` i przechowuje jeden obiekt `settings` z sekcjami `audio` i `video`. Udostępnia sygnał tylko do odczytu oraz metody aktualizacji. Kamera odczytuje sekcję Video, a odtwarzacz sekcję Audio. Widok Settings w panelu bocznym `/scroll/run` renderuje obie grupy kontrolek; z podglądu kamery usunięto zębatkę i jej menu.
+
+**Konsekwencje:** Ustawienia pozostają spójne przy przejściu między `/scroll/setup` i `/scroll/run`, ponieważ serwis żyje w ich wspólnym rodzicu. Stan jest wyłącznie w pamięci: opuszczenie `/scroll` i odświeżenie strony przywracają wartości domyślne. Przełączniki Video sterują widokiem kamery i nakładkami, nie zatrzymują strumienia ani MediaPipe.
+
 ## Przepływ działania
 
 `/scroll/setup` → zgoda na kamerę → `<video>` → MediaPipe `detectForVideo` → punkty twarzy i dwa współczynniki uśmiechu → niezależne nakładki. Przejście do `/scroll/run` zmienia położenie tej samej kamery; opuszczenie `/scroll` zwalnia zasoby.
 
-Główne pliki: `HumorNetwork.client/src/app/components/controls/camera-preview/`, `HumorNetwork.client/src/app/components/controls/face-contours-overlay/`, `HumorNetwork.client/src/app/components/controls/smile-score-overlay/`, `HumorNetwork.client/src/app/pipes/smile-score.pipe.ts`, `HumorNetwork.client/src/app/utils/smile-score.ts`, `HumorNetwork.client/src/app/services/smile-state.service.ts` oraz `HumorNetwork.client/src/app/components/scroll/`.
+Główne pliki: `HumorNetwork.client/src/app/components/controls/camera-preview/`, `HumorNetwork.client/src/app/components/controls/face-contours-overlay/`, `HumorNetwork.client/src/app/components/controls/smile-score-overlay/`, `HumorNetwork.client/src/app/pipes/smile-score.pipe.ts`, `HumorNetwork.client/src/app/utils/smile-score.ts`, `HumorNetwork.client/src/app/services/smile-state.service.ts`, `HumorNetwork.client/src/app/services/scroll-settings.service.ts` oraz `HumorNetwork.client/src/app/components/scroll/`.

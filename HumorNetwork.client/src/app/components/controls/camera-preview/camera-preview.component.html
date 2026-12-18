@@ -1,40 +1,24 @@
-<div class="camera-frame" (mouseleave)="settingsOpen = false">
+<div class="camera-frame">
   <video #cameraVideo autoplay muted playsinline aria-label="Podgląd z kamery"
-         [class.mirrored]="mirrorPreview" [class.preview-hidden]="!showPreview"></video>
+         [class.mirrored]="settingsService.video().mirrorPreview"
+         [class.preview-hidden]="!settingsService.video().showPreview"></video>
   @if (!isActive) {
     <div class="camera-placeholder" aria-hidden="true">Kamera jest wyłączona</div>
-  } @else if (!showPreview) {
+  } @else if (!settingsService.video().showPreview) {
     <div class="camera-placeholder" aria-hidden="true">Podgląd wyłączony</div>
   }
-  <app-face-contours-overlay [visible]="showFaceContours && showPreview" [landmarks]="faceLandmarks"
+  <app-face-contours-overlay [visible]="settingsService.video().showFaceContours && settingsService.video().showPreview"
+                             [landmarks]="faceLandmarks"
                              [videoWidth]="videoWidth" [videoHeight]="videoHeight"
-                             [mirrored]="mirrorPreview" />
-  <div class="camera-controls">
-    <button type="button" class="settings-button" aria-label="Ustawienia kamery"
-            [attr.aria-expanded]="settingsOpen" (click)="settingsOpen = !settingsOpen">
-      <i class="fa fa-cog" aria-hidden="true"></i>
-    </button>
-    @if (settingsOpen) {
-      <div class="settings-panel">
-        <label class="d-flex align-items-center gap-2">
-          <input type="checkbox" [checked]="showPreview" (change)="togglePreview()" />
-          Przełącz podgląd
-        </label>
-        <label class="d-flex align-items-center gap-2">
-          <input type="checkbox" [checked]="mirrorPreview" (change)="mirrorPreview = !mirrorPreview" />
-          Odbicie lustrzane
-        </label>
-        <label class="d-flex align-items-center gap-2">
-          <input type="checkbox" [checked]="showFaceContours" (change)="showFaceContours = !showFaceContours" />
-          Rysuj kontury wykrytej twarzy
-        </label>
-        <label class="d-flex align-items-center gap-2">
-          <input type="checkbox" [checked]="showSmileScore" (change)="showSmileScore = !showSmileScore" />
-          Pokaż wynik uśmiechu
-        </label>
-      </div>
-    }
-  </div>
-  <app-smile-score-overlay [visible]="showSmileScore" [active]="isActive" [loading]="isLoadingModel"
+                             [mirrored]="settingsService.video().mirrorPreview" />
+  <app-smile-score-overlay [visible]="settingsService.video().showSmileScore"
+                           [active]="isActive" [loading]="isLoadingModel"
                            [error]="analysisError" [smileLeft]="smileLeft" [smileRight]="smileRight" />
+  @if (isActive && settingsService.video().showPreview) {
+    <button type="button" class="btn btn-dark btn-sm rounded-circle minimize-preview"
+            aria-label="Zminimalizuj podgląd kamery" title="Zminimalizuj podgląd"
+            (click)="settingsService.setVideoOption('showPreview', false)">
+      <i class="fa fa-minus" aria-hidden="true"></i>
+    </button>
+  }
 </div>
