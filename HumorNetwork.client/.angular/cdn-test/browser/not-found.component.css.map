@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/not-found/not-found.component.scss"],
+  "sourcesContent": ["﻿\r\n.icon-container {\r\n    font-size: 5rem;\r\n}\r\n\r\n.error-description {\r\n    font-size: 1.5rem;\r\n    padding-bottom: 10px;\r\n}\r\n"],
+  "mappings": ";AACA,CAAA;AACI,aAAA;;AAGJ,CAAA;AACI,aAAA;AACA,kBAAA;;",
+  "names": []
+}

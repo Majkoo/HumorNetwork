@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/controls/user-preferences.component.scss"],
+  "sourcesContent": ["\r\n.info-separator {\r\n  margin: 7px 5px;\r\n  border-top: 1px dashed currentColor;\r\n  background-color: inherit;\r\n}\r\n\r\n.hr-sub-separator {\r\n  margin: 4px 5px;\r\n  border-top-style: none;\r\n  height: 0;\r\n}\r\n\r\n.hr-last-separator {\r\n  margin-top: 7px;\r\n}\r\n"],
+  "mappings": ";AACA,CAAA;AACE,UAAA,IAAA;AACA,cAAA,IAAA,OAAA;AACA,oBAAA;;AAGF,CAAA;AACE,UAAA,IAAA;AACA,oBAAA;AACA,UAAA;;AAGF,CAAA;AACE,cAAA;;",
+  "names": []
+}

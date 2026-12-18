@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/controls/role-editor.component.scss"],
+  "sourcesContent": [".row:not(:last-child) {\r\n  /*border-bottom: 1px solid #ccc;*/\r\n}\r\n\r\n.edit-separator {\r\n  margin: 10px 5px;\r\n  border-top: 1px dashed currentColor;\r\n  background-color: inherit;\r\n}\r\n\r\n.last-edit-separator {\r\n  margin-top: 15px;\r\n}\r\n\r\ninput.form-control {\r\n  border-left-width: 5px;\r\n}\r\n\r\n.invalid-feedback {\r\n  display: block;\r\n}\r\n\r\n.group-name {\r\n  padding-top: 0;\r\n  font-weight: 500;\r\n  padding-right: 0;\r\n}\r\n\r\na.group-name {\r\n  color: inherit;\r\n  text-decoration: none;\r\n  align-self: start;\r\n}\r\n\r\n.permissionsColumn {\r\n  margin-bottom: 20px;\r\n}\r\n\r\n.permissionsRow {\r\n  margin: 0 15px;\r\n}\r\n\r\n\r\n.well-sm {\r\n  padding: 0.5rem;\r\n}\r\n\r\n@media (min-width: 992px) {\r\n  .user-enabled {\r\n    margin-left: 40px;\r\n  }\r\n}\r\n"],
+  "mappings": ";AAAA,CAAA,GAAA,KAAA;;AAIA,CAAA;AACE,UAAA,KAAA;AACA,cAAA,IAAA,OAAA;AACA,oBAAA;;AAGF,CAAA;AACE,cAAA;;AAGF,KAAA,CAAA;AACE,qBAAA;;AAGF,CAAA;AACE,WAAA;;AAGF,CAAA;AACE,eAAA;AACA,eAAA;AACA,iBAAA;;AAGF,CAAA,CANA;AAOE,SAAA;AACA,mBAAA;AACA,cAAA;;AAGF,CAAA;AACE,iBAAA;;AAGF,CAAA;AACE,UAAA,EAAA;;AAIF,CAAA;AACE,WAAA;;AAGF,QAAA,WAAA;AACE,GAAA;AACE,iBAAA;;;",
+  "names": []
+}

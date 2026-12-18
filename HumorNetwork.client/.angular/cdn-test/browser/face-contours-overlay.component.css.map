@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/controls/face-contours-overlay/face-contours-overlay.component.scss"],
+  "sourcesContent": [":host {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  pointer-events: none;\n}\n\ncanvas {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n"],
+  "mappings": ";AAAA;AACE,YAAA;AACA,SAAA;AACA,WAAA;AACA,kBAAA;;AAGF;AACE,WAAA;AACA,SAAA;AACA,UAAA;;",
+  "names": []
+}

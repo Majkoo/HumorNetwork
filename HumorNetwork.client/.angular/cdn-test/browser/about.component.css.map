@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/about/about.component.scss"],
+  "sourcesContent": [".reduced-font {\r\n  line-height: 1.4;\r\n}\r\n\r\n.bg-features {\r\n  position: relative;\r\n  border-radius: 0.25rem;\r\n  padding: 0.5rem;\r\n  margin-bottom: 0.5rem;\r\n}\r\n\r\n.bg-features ul {\r\n  position: relative;\r\n}\r\n\r\n.bg-features .logo {\r\n  font-size: 200px;\r\n  position: absolute;\r\n  top: 2rem;\r\n  right: 10px;\r\n}\r\n"],
+  "mappings": ";AAAA,CAAA;AACE,eAAA;;AAGF,CAAA;AACE,YAAA;AACA,iBAAA;AACA,WAAA;AACA,iBAAA;;AAGF,CAPA,YAOA;AACE,YAAA;;AAGF,CAXA,YAWA,CAAA;AACE,aAAA;AACA,YAAA;AACA,OAAA;AACA,SAAA;;",
+  "names": []
+}

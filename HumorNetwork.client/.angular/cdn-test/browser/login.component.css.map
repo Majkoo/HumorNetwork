@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/login/login.component.scss"],
+  "sourcesContent": [".boxshadow {\r\n  position: relative;\r\n  /*box-shadow: 1px 2px 4px rgba(0, 0, 0, .5);*/\r\n  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);\r\n  padding: 10px;\r\n  background: white;\r\n}\r\n\r\n.boxshadow::after {\r\n  content: '';\r\n  position: absolute;\r\n  z-index: -1; /* hide shadow behind image */\r\n  box-shadow: 0 15px 20px rgba(0, 0, 0, 0.3);\r\n  width: 70%;\r\n  left: 15%; /* one half of the remaining 30% */\r\n  height: 100px;\r\n  bottom: 0;\r\n}\r\n\r\n.card-header {\r\n  padding: 0.75rem 1.25rem;\r\n\r\n  .btn-close {\r\n    height: 1rem;\r\n  }\r\n}\r\n\r\n.last-control-group {\r\n  margin-bottom: -0.75rem;\r\n}\r\n\r\n.h-90 {\r\n  height: 90%;\r\n}\r\n\r\n\r\n@media (min-width: 768px) {\r\n  .login-container {\r\n    width: 670px;\r\n  }\r\n}\r\n\r\n@media (min-width: 1200px) {\r\n  .login-container {\r\n    width: 700px;\r\n  }\r\n}\r\n"],
+  "mappings": ";AAAA,CAAA;AACE,YAAA;AAEA,cAAA,EAAA,IAAA,IAAA,EAAA,KAAA,CAAA,EAAA,CAAA,EAAA,CAAA,EAAA,IAAA,EAAA,EAAA,IAAA,KAAA,EAAA,KAAA,CAAA,EAAA,CAAA,EAAA,CAAA,EAAA;AACA,WAAA;AACA,cAAA;;AAGF,CARA,SAQA;AACE,WAAA;AACA,YAAA;AACA,WAAA;AACA,cAAA,EAAA,KAAA,KAAA,KAAA,CAAA,EAAA,CAAA,EAAA,CAAA,EAAA;AACA,SAAA;AACA,QAAA;AACA,UAAA;AACA,UAAA;;AAGF,CAAA;AACE,WAAA,QAAA;;AAEA,CAHF,YAGE,CAAA;AACE,UAAA;;AAIJ,CAAA;AACE,iBAAA;;AAGF,CAAA;AACE,UAAA;;AAIF,QAAA,WAAA;AACE,GAAA;AACE,WAAA;;;AAIJ,QAAA,WAAA;AACE,GANA;AAOE,WAAA;;;",
+  "names": []
+}

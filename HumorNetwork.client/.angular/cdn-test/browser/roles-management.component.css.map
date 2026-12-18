@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/controls/roles-management.component.scss"],
+  "sourcesContent": ["﻿\r\n.control-box {\r\n    margin-bottom: 5px;\r\n}\r\n\r\n.search-box {\r\n    margin: 0;\r\n}\r\n\r\n.nav-item.toolbaritem a {\r\n    padding-top: 3px;\r\n    padding-bottom: 3px;\r\n    min-width: 100px;\r\n}"],
+  "mappings": ";AACA,CAAA;AACI,iBAAA;;AAGJ,CAAA;AACI,UAAA;;AAGJ,CAAA,QAAA,CAAA,YAAA;AACI,eAAA;AACA,kBAAA;AACA,aAAA;;",
+  "names": []
+}

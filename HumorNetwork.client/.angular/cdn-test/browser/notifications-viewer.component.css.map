@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/controls/notifications-viewer.component.scss"],
+  "sourcesContent": ["﻿\r\n.unread {\r\n    font-weight: bold;\r\n}\r\n"],
+  "mappings": ";AACA,CAAA;AACI,eAAA;;",
+  "names": []
+}
