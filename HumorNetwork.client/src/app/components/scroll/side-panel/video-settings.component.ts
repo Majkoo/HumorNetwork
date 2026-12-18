@@ -6,6 +6,11 @@ import { ScrollSettingsService, VideoSettings } from '../../../services/scroll-s
   host: { class: 'd-grid gap-3' },
   template: `
     <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
+      <span class="form-check-label">Włącz kamerę</span>
+      <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
+             [checked]="settingsService.video().cameraEnabled" (change)="onChange('cameraEnabled', $event)" />
+    </label>
+    <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
       <span class="form-check-label">Pokaż podgląd kamery</span>
       <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
              [checked]="settingsService.video().showPreview" (change)="onChange('showPreview', $event)" />

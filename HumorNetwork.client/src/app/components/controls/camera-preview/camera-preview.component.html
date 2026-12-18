@@ -3,7 +3,9 @@
          [class.mirrored]="settingsService.video().mirrorPreview"
          [class.preview-hidden]="!settingsService.video().showPreview"></video>
   @if (!isActive) {
-    <div class="camera-placeholder" aria-hidden="true">Kamera jest wyłączona</div>
+    <div class="camera-placeholder" [attr.role]="errorMessage ? 'alert' : null">
+      {{ errorMessage || 'Kamera jest wyłączona' }}
+    </div>
   } @else if (!settingsService.video().showPreview) {
     <div class="camera-placeholder" aria-hidden="true">Podgląd wyłączony</div>
   }

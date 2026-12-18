@@ -1,20 +1,22 @@
 <aside class="panel bg-dark text-light p-4" aria-label="Panel boczny">
   <div class="panel-switcher d-inline-flex gap-1 rounded-pill bg-secondary p-1" role="group" aria-label="Widok panelu">
-    <button type="button" class="btn rounded-pill border-0" title="Ustawienia" aria-label="Ustawienia"
+    <button type="button" class="btn rounded-pill border-0 d-inline-flex align-items-center justify-content-center gap-2 px-3"
             [class.bg-light]="activeView() === 'settings'"
             [class.text-dark]="activeView() === 'settings'"
             [class.text-white-50]="activeView() !== 'settings'"
             [attr.aria-pressed]="activeView() === 'settings'"
             (click)="activeView.set('settings')">
       <i class="fa fa-cog" aria-hidden="true"></i>
+      <span>Settings</span>
     </button>
-    <button type="button" class="btn rounded-pill border-0" title="Dane" aria-label="Dane"
+    <button type="button" class="btn rounded-pill border-0 d-inline-flex align-items-center justify-content-center gap-2 px-3"
             [class.bg-light]="activeView() === 'data'"
             [class.text-dark]="activeView() === 'data'"
             [class.text-white-50]="activeView() !== 'data'"
             [attr.aria-pressed]="activeView() === 'data'"
             (click)="activeView.set('data')">
       <i class="fa fa-database" aria-hidden="true"></i>
+      <span>Data</span>
     </button>
   </div>
 

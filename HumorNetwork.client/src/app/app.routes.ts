@@ -19,20 +19,10 @@ export const routes: Routes = [
     title: 'Login'
   },
   {
-    path: 'setup',
-    redirectTo: 'scroll/setup',
-    pathMatch: 'full'
-  },
-  {
     path: 'scroll',
     loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollComponent),
     children: [
       { path: '', redirectTo: 'run', pathMatch: 'full' },
-      {
-        path: 'setup',
-        loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollStageComponent),
-        title: 'Setup'
-      },
       {
         path: 'run',
         loadComponent: () => import('./components/scroll/scroll-run.component').then(m => m.ScrollRunComponent),

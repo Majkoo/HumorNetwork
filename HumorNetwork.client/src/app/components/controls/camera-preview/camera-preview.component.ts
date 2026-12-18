@@ -86,6 +86,7 @@ export class CameraPreviewComponent implements OnDestroy {
     this.releaseCamera();
     this.isStarting = false;
     this.isActive = false;
+    this.errorMessage = '';
   }
 
   ngOnDestroy(): void {

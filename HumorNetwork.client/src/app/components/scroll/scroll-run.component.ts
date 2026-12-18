@@ -4,7 +4,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AudioPlaybackService } from './audio-settings/audio-playback.service';
-import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.component';
 
 interface PinterestImage {
   id: number | string;
@@ -22,8 +21,6 @@ interface Sound {
   selector: 'app-scroll-run',
   templateUrl: './scroll-run.component.html',
   styleUrl: './scroll-run.component.scss',
-  imports: [ScrollSidePanelComponent],
-  providers: [AudioPlaybackService]
 })
 export class ScrollRunComponent implements OnInit {
   private readonly http = inject(HttpClient);
@@ -38,6 +35,10 @@ export class ScrollRunComponent implements OnInit {
   readonly loading = signal(true);
   readonly imageLoading = signal(false);
   readonly error = signal<string | null>(null);
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.audio.stop());
+  }
 
   ngOnInit(): void {
     forkJoin({
