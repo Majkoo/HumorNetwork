@@ -1,6 +1,33 @@
-<div class="camera-frame">
-  <video #cameraVideo autoplay muted playsinline aria-label="Podgląd z kamery"></video>
+<div class="camera-frame" (mouseleave)="settingsOpen = false">
+  <video #cameraVideo autoplay muted playsinline aria-label="Podgląd z kamery" [class.mirrored]="mirrorPreview"></video>
   @if (!isActive) {
     <div class="camera-placeholder" aria-hidden="true">Kamera jest wyłączona</div>
   }
+  <app-face-contours-overlay [visible]="showFaceContours" [landmarks]="faceLandmarks"
+                             [videoWidth]="videoWidth" [videoHeight]="videoHeight"
+                             [mirrored]="mirrorPreview" />
+  <div class="camera-controls">
+    <button type="button" class="settings-button" aria-label="Ustawienia kamery"
+            [attr.aria-expanded]="settingsOpen" (click)="settingsOpen = !settingsOpen">
+      <i class="fa fa-cog" aria-hidden="true"></i>
+    </button>
+    @if (settingsOpen) {
+      <div class="settings-panel">
+        <label class="d-flex align-items-center gap-2">
+          <input type="checkbox" [checked]="mirrorPreview" (change)="mirrorPreview = !mirrorPreview" />
+          Odbicie lustrzane
+        </label>
+        <label class="d-flex align-items-center gap-2">
+          <input type="checkbox" [checked]="showFaceContours" (change)="showFaceContours = !showFaceContours" />
+          Rysuj kontury wykrytej twarzy
+        </label>
+        <label class="d-flex align-items-center gap-2">
+          <input type="checkbox" [checked]="showSmileScore" (change)="showSmileScore = !showSmileScore" />
+          Pokaż wynik uśmiechu
+        </label>
+      </div>
+    }
+  </div>
+  <app-smile-score-overlay [visible]="showSmileScore" [active]="isActive" [loading]="isLoadingModel"
+                           [error]="analysisError" [smileLeft]="smileLeft" [smileRight]="smileRight" />
 </div>

@@ -1,18 +1,41 @@
-import { Component, ElementRef, OnDestroy, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, NgZone, OnDestroy, viewChild } from '@angular/core';
+import type { FaceLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision';
+import { FaceContoursOverlayComponent } from '../face-contours-overlay/face-contours-overlay.component';
+import { SmileScoreOverlayComponent } from '../smile-score-overlay/smile-score-overlay.component';
+
+const wasmUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm';
+const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
 @Component({
   selector: 'app-camera-preview',
   templateUrl: './camera-preview.component.html',
-  styleUrl: './camera-preview.component.scss'
+  styleUrl: './camera-preview.component.scss',
+  imports: [FaceContoursOverlayComponent, SmileScoreOverlayComponent]
 })
 export class CameraPreviewComponent implements OnDestroy {
+  private readonly zone = inject(NgZone);
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('cameraVideo');
   private stream: MediaStream | null = null;
   private requestId = 0;
+  private landmarker: FaceLandmarker | null = null;
+  private animationFrameId: number | null = null;
+  private lastVideoTime = -1;
+  private lastInferenceTime = 0;
 
   isStarting = false;
   isActive = false;
   errorMessage = '';
+  settingsOpen = false;
+  mirrorPreview = true;
+  showFaceContours = true;
+  showSmileScore = true;
+  isLoadingModel = false;
+  analysisError = '';
+  smileLeft: number | null = null;
+  smileRight: number | null = null;
+  faceLandmarks: NormalizedLandmark[] | null = null;
+  videoWidth = 0;
+  videoHeight = 0;
 
   async startCamera(): Promise<void> {
     if (this.isStarting || this.isActive) return;
@@ -38,7 +61,10 @@ export class CameraPreviewComponent implements OnDestroy {
       video.srcObject = stream;
       await video.play();
 
-      if (requestId === this.requestId) this.isActive = true;
+      if (requestId === this.requestId) {
+        this.isActive = true;
+        void this.initializeDetection(requestId);
+      }
     } catch (error) {
       if (requestId !== this.requestId) return;
 
@@ -56,6 +82,7 @@ export class CameraPreviewComponent implements OnDestroy {
 
   stopCamera(): void {
     this.requestId++;
+    this.stopDetection();
     this.releaseCamera();
     this.isStarting = false;
     this.isActive = false;
@@ -69,5 +96,86 @@ export class CameraPreviewComponent implements OnDestroy {
     this.stream?.getTracks().forEach(track => track.stop());
     this.stream = null;
     this.video().nativeElement.srcObject = null;
+  }
+
+  private async initializeDetection(requestId: number): Promise<void> {
+    this.isLoadingModel = true;
+    this.analysisError = '';
+
+    try {
+      const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
+      if (requestId !== this.requestId) return;
+
+      const vision = await FilesetResolver.forVisionTasks(wasmUrl);
+      if (requestId !== this.requestId) return;
+
+      const landmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: modelUrl },
+        runningMode: 'VIDEO',
+        numFaces: 1,
+        outputFaceBlendshapes: true
+      });
+      if (requestId !== this.requestId) {
+        landmarker.close();
+        return;
+      }
+
+      this.landmarker = landmarker;
+      this.zone.runOutsideAngular(() => this.detectFrame());
+    } catch {
+      if (requestId === this.requestId) {
+        this.analysisError = 'Nie udało się załadować modelu MediaPipe.';
+      }
+    } finally {
+      if (requestId === this.requestId) this.isLoadingModel = false;
+    }
+  }
+
+  private detectFrame = (): void => {
+    if (!this.isActive || !this.landmarker) return;
+
+    const video = this.video().nativeElement;
+    const now = performance.now();
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+        video.currentTime !== this.lastVideoTime && now - this.lastInferenceTime >= 100) {
+      this.lastVideoTime = video.currentTime;
+      this.lastInferenceTime = now;
+
+      try {
+        const result = this.landmarker.detectForVideo(video, now);
+        const categories = result.faceBlendshapes[0]?.categories;
+        this.zone.run(() => {
+          this.faceLandmarks = result.faceLandmarks[0] ?? null;
+          this.videoWidth = video.videoWidth;
+          this.videoHeight = video.videoHeight;
+          this.smileLeft = categories?.find(category => category.categoryName === 'mouthSmileLeft')?.score ?? null;
+          this.smileRight = categories?.find(category => category.categoryName === 'mouthSmileRight')?.score ?? null;
+        });
+      } catch {
+        this.zone.run(() => {
+          this.stopDetection();
+          this.analysisError = 'Nie udało się analizować obrazu z kamery.';
+        });
+        return;
+      }
+    }
+
+    this.animationFrameId = requestAnimationFrame(this.detectFrame);
+  };
+
+  private stopDetection(): void {
+    if (this.animationFrameId !== null) cancelAnimationFrame(this.animationFrameId);
+    this.animationFrameId = null;
+    this.landmarker?.close();
+    this.landmarker = null;
+    this.lastVideoTime = -1;
+    this.lastInferenceTime = 0;
+    this.smileLeft = null;
+    this.smileRight = null;
+    this.faceLandmarks = null;
+    this.videoWidth = 0;
+    this.videoHeight = 0;
+    this.isLoadingModel = false;
+    this.analysisError = '';
   }
 }

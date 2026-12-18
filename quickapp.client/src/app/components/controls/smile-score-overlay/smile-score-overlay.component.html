@@ -1,0 +1,13 @@
+@if (visible() && active()) {
+  <div class="smile-overlay" aria-live="off">
+    @if (loading()) {
+      <span>Ładowanie MediaPipe…</span>
+    } @else if (error()) {
+      <span>{{ error() }}</span>
+    } @else if (smileLeft() === null || smileRight() === null) {
+      <span>Nie wykryto twarzy</span>
+    } @else {
+      <span>Uśmiech: {{ smileLeft() | smileScore:smileRight() | number:'1.2-2' }} / 5</span>
+    }
+  </div>
+}
