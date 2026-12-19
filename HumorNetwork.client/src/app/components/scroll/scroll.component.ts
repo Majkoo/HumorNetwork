@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { CameraPreviewComponent } from '../controls/camera-preview/camera-preview.component';
 import { SmileStateService } from '../../services/smile-state.service';
 import { ScrollSettingsService } from '../../services/scroll-settings.service';
+import { ScrollPanelService } from '../../services/scroll-panel.service';
 import { LogsService } from '../../services/logs.service';
 import { ContentApiService } from '../../services/content-api.service';
 import { ContentServingService } from '../../services/content-serving.service';
@@ -22,6 +23,7 @@ import { RunReactionService } from './run-reaction.service';
   ]
 })
 export class ScrollComponent {
+  protected readonly panel = inject(ScrollPanelService);
   protected readonly settingsService = inject(ScrollSettingsService);
   private readonly camera = viewChild(CameraPreviewComponent);
 

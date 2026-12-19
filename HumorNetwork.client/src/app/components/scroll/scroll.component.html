@@ -1,4 +1,4 @@
-<main class="scroll-page">
+<main class="scroll-page" [class.panel-closed]="!panel.open()">
   @if (settingsService.video().cameraEnabled) {
     <div class="camera-shell floating-camera" [class.preview-collapsed]="previewCollapsed">
       <app-camera-preview #camera [attr.inert]="previewCollapsed ? '' : null"
@@ -18,5 +18,5 @@
   <div class="scroll-content">
     <router-outlet />
   </div>
-  <app-scroll-side-panel />
+  <app-scroll-side-panel id="scroll-side-panel" [attr.inert]="panel.open() ? null : ''" />
 </main>

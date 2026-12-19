@@ -1,7 +1,10 @@
 :host {
   display: block;
   min-height: 0;
+  transition: transform var(--panel-motion), visibility var(--panel-motion);
 }
+
+:host([inert]) { visibility: hidden; }
 
 @media (min-width: 1001px) {
   :host {
@@ -12,6 +15,9 @@
     z-index: 1040;
     width: var(--scroll-sidebar-width);
   }
+
+  :host([inert]) { transform: translateX(100%); }
+  .panel-switcher { margin-right: 3.75rem; }
 }
 
 .panel {
@@ -31,6 +37,7 @@
 }
 
 @media (max-width: 1000px) {
+  :host { height: min(48dvh, 26rem); }
   .panel {
     padding-block: .75rem !important;
     .panel-content { margin-top: .75rem !important; }

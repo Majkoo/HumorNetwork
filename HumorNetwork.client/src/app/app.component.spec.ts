@@ -8,6 +8,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { appConfig } from './app.config';
 import { AppComponent } from './app.component';
+import { ScrollPanelService } from './services/scroll-panel.service';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -34,5 +35,27 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Loaded!');
+  });
+
+  it('only replaces the info link with the sidebar control on the scroll page', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const url = spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/');
+    const header = fixture.nativeElement.querySelector('#header') as HTMLElement;
+    fixture.detectChanges();
+    expect(header.querySelector('.panel-toggle')).toBeNull();
+    expect(header.querySelector('.fa-info-circle')).toBeTruthy();
+
+    url.and.returnValue('/scroll/run');
+    fixture.detectChanges();
+    expect(header.querySelector('.fa-info-circle')).toBeNull();
+    const button = header.querySelector<HTMLButtonElement>('.panel-toggle')!;
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    button.click();
+    fixture.detectChanges();
+    expect(TestBed.inject(ScrollPanelService).open()).toBeFalse();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
   });
 });

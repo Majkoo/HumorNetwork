@@ -3,6 +3,7 @@ $footerHeight: 40px;
 .app-container {
   height: 100%;
   --scroll-sidebar-width: clamp(320px, 30vw, 440px);
+  --panel-motion: 220ms cubic-bezier(.22, .7, .3, 1);
 }
 
 main {
@@ -10,10 +11,68 @@ main {
   padding-top: 60px;
 }
 
+#header.scroll-run-header {
+  // The toggle sits above the sidebar and stays reachable when it slides away.
+  z-index: 1041;
+  min-height: 60px;
+
+  .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    color: var(--bs-dark);
+  }
+}
+
+.panel-toggle {
+  display: inline-flex;
+  position: fixed;
+  top: 8px;
+  right: .75rem;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #ffffff20;
+  border-radius: 2rem;
+  color: var(--bs-light);
+  background: var(--bs-secondary);
+  transition: background-color var(--panel-motion);
+  &:hover { background: #454069; }
+  &:focus-visible { outline: 3px solid #9183ff; outline-offset: 3px; }
+  svg { flex: none; }
+  .chevron { transform-origin: 9px 12px; transition: transform var(--panel-motion); }
+  &[aria-expanded=false] .chevron { transform: rotate(180deg); }
+}
+
 @media (min-width: 1001px) {
   #header.scroll-run-header {
     right: var(--scroll-sidebar-width);
+    padding: 24px 0 0;
+    transition: right var(--panel-motion);
+    > div { max-width: none; }
+    .navbar-brand { height: 48px; }
   }
+
+  .panel-toggle { top: 26px; right: 24px; }
+
+  .panel-closed #header.scroll-run-header {
+    right: 0;
+    padding-right: 80px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .scroll-run-header { padding-right: 56px; }
+  .panel-toggle svg { transform: rotate(90deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-container { --panel-motion: 0s; }
 }
 
 .footer-height {

@@ -19,6 +19,7 @@ import { LocalStoreManager } from './services/local-store-manager.service';
 import { AppTitleService } from './services/app-title.service';
 import { AuthService } from './services/auth.service';
 import { ConfigurationService } from './services/configuration.service';
+import { ScrollPanelService } from './services/scroll-panel.service';
 import { Alertify } from './models/Alertify';
 import { Permissions } from './models/permission.model';
 import { LoginComponent } from './components/login/login.component';
@@ -36,6 +37,7 @@ declare let alertify: Alertify;
     ]
 })
 export class AppComponent implements OnInit, OnDestroy {
+  protected readonly scrollPanel = inject(ScrollPanelService);
   private toastaService = inject(ToastaService);
   private toastaConfig = inject(ToastaConfig);
   private accountService = inject(AccountService);
