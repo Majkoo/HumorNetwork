@@ -53,6 +53,7 @@
     "bootstrap": "^5.3.8",
     "bootswatch": "^5.3.8",
     "chart.js": "^4.5.1",
+    "dexie": "^4.4.7",
     "font-awesome": "^4.7.0",
     "jest-editor-support": "*",
     "ng2-charts": "^8.0.0",

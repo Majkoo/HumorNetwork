@@ -1,5 +1,6 @@
 import { DestroyRef, effect, inject, Injectable } from '@angular/core';
-import { LogsService, ReactionLogEntry } from '../../services/logs.service';
+import { ReactionLogEntry } from '../../models/reaction-log-entry.model';
+import { LogsService } from '../../services/logs.service';
 import { SmileStateService } from '../../services/smile-state.service';
 
 export interface ServedImage {
