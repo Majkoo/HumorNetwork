@@ -7,8 +7,10 @@ foreach (var folder in new[] { "images", "sounds" })
 builder.WebHost.UseWebRoot(root);
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
-    .SetIsOriginAllowed(origin => Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.IsLoopback && uri.Scheme is "http" or "https")
-    .WithMethods("GET", "HEAD").AllowAnyHeader().WithExposedHeaders("Content-Range", "Accept-Ranges")));
+    .SetIsOriginAllowed(origin => Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri is { IsLoopback: true, Scheme: "http" or "https" })
+    .WithMethods("GET", "HEAD")
+    .AllowAnyHeader()
+    .WithExposedHeaders("Content-Range", "Accept-Ranges")));
 
 var app = builder.Build();
 app.UseCors();
