@@ -1,8 +1,8 @@
 import { inject, Injectable, OnDestroy, signal } from '@angular/core';
-import { CatalogIds, ContentId, ContentSuggestion } from '../models/content.model';
+import { CatalogIds, ContentId, ContentSuggestion, RecommendationSettings } from '../models/content.model';
 import { ModelRepository } from '../repositories/model.repository';
 import { LogsService } from './logs.service';
-import { ML_CONFIG as config } from './ml/ml-config';
+import { DEFAULT_RECOMMENDATIONS, ML_CONFIG as config } from './ml/ml-config';
 import { ReactionHistory } from './ml/reaction-history';
 import type { ReactionNetwork, Sample } from './ml/reaction-network';
 
@@ -30,6 +30,7 @@ export class MlService implements OnDestroy {
   }>({ phase: 'loading', samples: 0, pending: 0 });
   readonly training = this.progress.asReadonly();
   private readonly logs = inject(LogsService);
+  private priorLogCount?: number;
   private readonly models = inject(ModelRepository);
   private network?: ReactionNetwork;
   private trainedThrough?: string;
@@ -37,22 +38,26 @@ export class MlService implements OnDestroy {
   private pending = Promise.resolve();
 
   // Jeden katalog na czas życia scrolla. Kolejka chroni wagi przed równoległym fit/predict.
-  suggest(ids: CatalogIds, withSound: boolean): Promise<ContentSuggestion> {
-    const next = this.pending.then(() => this.select(ids, withSound));
+  suggest(ids: CatalogIds, withSound: boolean, settings = DEFAULT_RECOMMENDATIONS): Promise<ContentSuggestion> {
+    const next = this.pending.then(() => this.select(ids, withSound, settings));
     this.pending = next.then(() => undefined, () => undefined);
     return next;
   }
 
-  private async select(ids: CatalogIds, withSound: boolean): Promise<ContentSuggestion> {
+  private async select(ids: CatalogIds, withSound: boolean,
+    { explorationRate, targetSmile }: RecommendationSettings): Promise<ContentSuggestion> {
     await this.logs.ready;
     // Poprzednią ekspozycję zamykamy przed wywołaniem suggest(). Bieżącej
     // reakcji jeszcze nie ma w historii użytej do uczenia i predykcji.
-    const history = new ReactionHistory(ids, this.logs.entries());
+    const logs = this.logs.entries();
+    // MlService żyje od wejścia na scroll do wyjścia. Nowe logi trafiają na początek.
+    this.priorLogCount ??= logs.length;
+    const history = new ReactionHistory(ids, logs, logs.length - this.priorLogCount);
     const samples = history.samples.length;
     if (samples < config.warmup) {
       this.progress.set({ phase: 'warmup', samples, pending: samples });
     }
-    const { strategy, pairs } = history.candidates(withSound);
+    const { strategy, pairs } = history.candidates(withSound, explorationRate);
     let candidates = pairs;
     let predictions: number[] | undefined;
     if (!this.disabled && history.samples.length >= config.warmup) {
@@ -72,7 +77,11 @@ export class MlService implements OnDestroy {
     }
     if (this.disabled) this.progress.set({ phase: 'unavailable', samples, pending: 0 });
     const scores = predictions ?? candidates.map(pair => history.baseline(pair));
-    const best = scores.reduce((winner, value, i) => value > scores[winner] ? i : winner, 0);
+    // Cel wpływa na wybór pary. W logach i treningu pozostają faktyczne prognozy i reakcje.
+    const best = targetSmile === null
+      ? Math.floor(Math.random() * scores.length)
+      : scores.reduce((winner, value, i) =>
+        Math.abs(value - targetSmile) < Math.abs(scores[winner] - targetSmile) ? i : winner, 0);
     return {
       ...candidates[best], strategy, predictor: predictions ? 'network' : 'baseline',
       network: predictions ? this.network?.snapshot(candidates[best]) : undefined,

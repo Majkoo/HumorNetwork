@@ -7,6 +7,7 @@ import { ContentApiService } from '../../services/content-api.service';
 import { ContentServingService } from '../../services/content-serving.service';
 import { LogsService } from '../../services/logs.service';
 import { MlService } from '../../services/ml.service';
+import { ScrollSettingsService } from '../../services/scroll-settings.service';
 import { SmileStateService } from '../../services/smile-state.service';
 import { AudioPlaybackService } from './audio-settings/audio-playback.service';
 import { ScrollRunComponent } from './scroll-run.component';
@@ -29,6 +30,7 @@ describe('Scroll content and reaction collection', () => {
       providers: [
         provideHttpClient(), provideHttpClientTesting(),
         ContentApiService, ContentServingService, MlService, SmileStateService, LogsService, RunReactionService,
+        ScrollSettingsService,
         { provide: LogsRepository, useValue: { read: async () => [], insert: jasmine.createSpy() } },
         { provide: AudioPlaybackService, useValue: audio }
       ]

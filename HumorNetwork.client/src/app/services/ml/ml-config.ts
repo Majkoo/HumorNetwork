@@ -1,3 +1,5 @@
+import type { RecommendationSettings } from '../../models/content.model';
+
 /**
  * Punkt startowy eksperymentu, nie wyniki strojenia. Zmieniaj jeden parametr naraz.
  * Porównuj MAE predykcji sprzed pomiaru z MAE baseline'u na tych samych ekspozycjach.
@@ -33,12 +35,17 @@ export const ML_CONFIG = {
   // mniejszy daje większą wagę ostatnim reakcjom.
   replaySize: 64,
 
-  // Szansa odkrywania nowej treści po rozgrzewce, niezależnie od wyniku sieci.
-  explorationRate: 0.25,
+  // Szansa na wybór niewidzianego obrazu po rozgrzewce. Pozostałe losowania
+  // pozwalają sieci wracać do znanych obrazów, najlepiej w nowych parach.
+  explorationRate: 0.45,
   // Liczba ocenianych par zamiast całego iloczynu katalogów. Więcej = droższa inferencja.
   candidateCount: 48,
-  // Liczba ostatnich ekspozycji wyłączonych z losowania w miarę dostępności treści.
-  cooldown: 5,
+  // Odstęp w pokazach, także bez pomiaru uśmiechu i między sesjami.
+  imageCooldown: 30,
+  soundCooldown: 5,
+  // Limit dla obrazu niezależnie od dźwięku. Po wyczerpaniu dostępnej puli
+  // wracamy do obrazów najrzadziej pokazywanych w tej sesji.
+  maxImageViewsPerSession: 2,
   // Waga średniej użytkownika w modelu bazowym. Większa wartość zmniejsza
   // znaczenie pojedynczych ocen obrazu lub dźwięku.
   priorCount: 4
@@ -46,3 +53,9 @@ export const ML_CONFIG = {
 
 // Kontrakt detektora. Zmiana skali wymaga również zmiany etykiet i wersji modelu.
 export const MAX_SMILE = 5;
+
+// „Wszystko” nie preferuje żadnej prognozy. Zero pozostaje osobnym celem.
+export const DEFAULT_RECOMMENDATIONS: RecommendationSettings = {
+  explorationRate: ML_CONFIG.explorationRate,
+  targetSmile: null
+};

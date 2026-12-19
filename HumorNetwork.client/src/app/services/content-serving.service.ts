@@ -2,11 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { CatalogIds, ContentCatalog, ContentSuggestion, ServedImage, ServedSound } from '../models/content.model';
 import { ContentApiService } from './content-api.service';
 import { MlService } from './ml.service';
+import { ScrollSettingsService } from './scroll-settings.service';
 
 @Injectable()
 export class ContentServingService {
   private readonly api = inject(ContentApiService);
   private readonly ml = inject(MlService);
+  private readonly settings = inject(ScrollSettingsService);
   private catalog?: ContentCatalog;
   private ids?: CatalogIds;
 
@@ -18,7 +20,7 @@ export class ContentServingService {
       this.catalog = catalog;
       this.ids = { images: [...catalog.images.keys()], sounds: [...catalog.sounds.keys()] };
     }
-    return this.ml.suggest(this.ids, withSound);
+    return this.ml.suggest(this.ids, withSound, this.settings.recommendations());
   }
 
   getImg({ imageId }: ContentSuggestion): ServedImage {

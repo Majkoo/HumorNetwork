@@ -43,15 +43,18 @@ export class ReactionHistory {
   private readonly sounds = new Map<ContentId, Rating>();
   private readonly pairs = new Map<ContentId, Set<ContentId | null>>();
   private readonly seenImages = new Set<ContentId>();
+  private readonly sessionViews = new Map<ContentId, number>();
   private readonly seenSounds = new Set<ContentId>();
   private total = 0;
 
   // LogsService podaje wpisy od najnowszego. Nawet bez twarzy ekspozycja
   // liczy się do historii powtórek, ale nie jest etykietą treningową.
-  constructor(private readonly ids: CatalogIds, private readonly logs: readonly ReactionLogEntry[]) {
+  constructor(private readonly ids: CatalogIds, private readonly logs: readonly ReactionLogEntry[],
+    sessionSize = logs.length) {
     const images = new Set(ids.images);
     const sounds = new Set(ids.sounds);
-    for (const { id, imageId, soundId, peakSmile } of logs) {
+    for (const [index, { id, imageId, soundId, peakSmile }] of logs.entries()) {
+      if (index < sessionSize) this.sessionViews.set(imageId, (this.sessionViews.get(imageId) ?? 0) + 1);
       this.seenImages.add(imageId);
       if (soundId !== null) this.seenSounds.add(soundId);
       const played = this.pairs.get(imageId) ?? new Set<ContentId | null>();
@@ -85,13 +88,23 @@ export class ReactionHistory {
     return pairs.filter(pair => images.has(pair.imageId) && sounds.has(pair.soundId));
   }
 
-  candidates(withSound: boolean): { strategy: ContentSuggestion['strategy']; pairs: ContentPair[] } {
-    const recent = this.logs.slice(0, config.cooldown);
-    const images = available(this.ids.images, recent.map(log => log.imageId));
-    const sounds = withSound ? available(this.ids.sounds, recent.map(log => log.soundId)) : [];
+  private leastShown(images: ContentId[]): ContentId[] {
+    const views = (id: ContentId) => this.sessionViews.get(id) ?? 0;
+    const min = images.reduce<number>((lowest, id) => Math.min(lowest, views(id)), Infinity);
+    return images.filter(id => views(id) === min);
+  }
+
+  candidates(withSound: boolean, explorationRate: number = config.explorationRate):
+    { strategy: ContentSuggestion['strategy']; pairs: ContentPair[] } {
+    const recentImages = this.logs.slice(0, config.imageCooldown).map(log => log.imageId);
+    const recentSounds = this.logs.slice(0, config.soundCooldown).map(log => log.soundId);
+    const pool = available(this.ids.images, recentImages);
+    const belowLimit = pool.filter(id => (this.sessionViews.get(id) ?? 0) < config.maxImageViewsPerSession);
+    const images = belowLimit.length ? belowLimit : this.leastShown(pool);
+    const sounds = withSound ? available(this.ids.sounds, recentSounds) : [];
     const discovery = this.samples.length < config.warmup;
 
-    if (!discovery && Math.random() >= config.explorationRate) {
+    if (!discovery && Math.random() >= explorationRate) {
       const knownImages = images.filter(id => this.images.has(id));
       const knownSounds = sounds.length ? sounds.filter(id => this.sounds.has(id)) : [null];
       if (knownImages.length && knownSounds.length) {
@@ -102,13 +115,13 @@ export class ReactionHistory {
     }
 
     const newImages = images.filter(id => !this.seenImages.has(id));
+    const imageId = pick(newImages.length ? newImages : this.leastShown(images));
     const newSounds = sounds.filter(id => !this.seenSounds.has(id));
+    const unpaired = sounds.filter(id => !this.pairs.get(imageId)?.has(id));
+    const soundPool = newSounds.length ? newSounds : unpaired.length ? unpaired : sounds;
     return {
       strategy: discovery ? 'discovery' : 'exploration',
-      pairs: [{
-        imageId: pick(newImages.length ? newImages : images),
-        soundId: sounds.length ? pick(newSounds.length ? newSounds : sounds) : null
-      }]
+      pairs: [{ imageId, soundId: soundPool.length ? pick(soundPool) : null }]
     };
   }
 }

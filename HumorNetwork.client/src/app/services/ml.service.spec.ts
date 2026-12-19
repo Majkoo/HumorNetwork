@@ -86,6 +86,34 @@ describe('MlService', () => {
     expect((await db.models.get('reaction'))?.trainedThrough).toBe('300');
   });
 
+  it('selects the nearest predicted score and applies exploration changes on the next request', async () => {
+    const { ReactionNetwork } = await import('./ml/reaction-network');
+    const scores = new Map([['high', 5], ['near', 4.1], ['low', 1]]);
+    spyOn(ReactionNetwork.prototype, 'predict').and.callFake(pairs =>
+      pairs.map(pair => scores.get(String(pair.imageId))!));
+    const catalog = { images: ['recent', ...scores.keys(), 'new'], sounds: [] };
+    for (let i = 0; i < config.imageCooldown; i++) {
+      logs.push({ ...entry(i, 2), imageId: 'recent', soundId: null });
+    }
+    for (const [imageId, score] of scores) {
+      logs.push({ ...entry(logs.length, score), imageId, soundId: null });
+    }
+    const ml = create();
+    const known = (targetSmile: number) => ml.suggest(catalog, false, { explorationRate: 0, targetSmile });
+    expect((await known(5)).imageId).toBe('high');
+    const near = await known(4);
+    expect(near.imageId).toBe('near');
+    expect(near.predictedSmile).toBe(4.1);
+    expect((await known(0)).imageId).toBe('low');
+    const random = spyOn(Math, 'random').and.returnValue(0.55);
+    expect((await ml.suggest(catalog, false)).imageId).toBe('near');
+    random.and.returnValue(0.9);
+    expect((await ml.suggest(catalog, false)).imageId).toBe('low');
+    const fresh = await ml.suggest(catalog, false, { explorationRate: 1, targetSmile: 4 });
+    expect(fresh.imageId).toBe('new');
+    expect(fresh.strategy).toBe('exploration');
+  });
+
   it('learns different reactions to two sounds with the same image and releases tensors', async () => {
     const { ReactionNetwork } = await import('./ml/reaction-network');
     const tf = await import('@tensorflow/tfjs-core');
@@ -124,5 +152,48 @@ describe('MlService', () => {
     const selection = history.candidates(true);
     expect(selection.strategy).toBe('exploitation');
     expect(selection.pairs.every(p => p.imageId === 'other' && p.soundId === 2)).toBeTrue();
+  });
+});
+
+describe('Image rotation', () => {
+  const ids = { images: Array.from({ length: 100 }, (_, i) => i), sounds: [0, 1, 2] };
+  const recent = Array.from({ length: config.imageCooldown }, (_, i) => ({ ...entry(i, 2), imageId: i }));
+  const favorite = { ...entry(100, 5), imageId: 50, soundId: 1 };
+
+  it('uses the 45% exploration branch for unseen images and still allows a familiar one', () => {
+    const history = new ReactionHistory(ids, [...recent, favorite]);
+    const random = spyOn(Math, 'random').and.returnValue(0.449);
+    const fresh = history.candidates(false);
+    expect(fresh.strategy).toBe('exploration');
+    expect(fresh.pairs[0].imageId).not.toBe(favorite.imageId);
+    random.and.returnValue(0.45);
+    expect(history.candidates(false).pairs).toEqual([{ imageId: favorite.imageId, soundId: null }]);
+  });
+
+  it('blocks recent images across sessions even with a different sound', () => {
+    spyOn(Math, 'random').and.returnValue(0.9);
+    const history = new ReactionHistory(ids, [favorite, ...recent.slice(0, -1)], 0);
+    expect(history.candidates(true).strategy).toBe('exploration');
+  });
+
+  it('counts silent and unmeasured views towards the session limit, but not older sessions', () => {
+    const logs = [...recent, { ...favorite, id: 'silent', soundId: null, peakSmile: null }, ...recent, favorite];
+    spyOn(Math, 'random').and.returnValue(0.9);
+    const capped = new ReactionHistory(ids, logs);
+    expect(capped.candidates(true).strategy).toBe('exploration');
+    const reopened = new ReactionHistory(ids, logs, 0);
+    expect(reopened.candidates(true).pairs).toEqual([{ imageId: favorite.imageId, soundId: 1 }]);
+  });
+
+  it('still serves a small exhausted catalog and prefers a new sound pairing', () => {
+    const logs = [
+      { ...entry(0, null), imageId: 1, soundId: 0 },
+      { ...entry(1, null), imageId: 1, soundId: 0 },
+      { ...entry(2, null), imageId: 2, soundId: 1 },
+      { ...entry(3, null), imageId: 2, soundId: 1 },
+      { ...entry(4, null), imageId: 1, soundId: 2 }
+    ];
+    const history = new ReactionHistory({ images: [1, 2], sounds: ids.sounds }, logs);
+    expect(history.candidates(true).pairs).toEqual([{ imageId: 2, soundId: 2 }]);
   });
 });

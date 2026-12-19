@@ -31,7 +31,7 @@
 }
 
 @media (max-width: 1000px) {
-  .panel:has(app-panel-data-view) {
+  .panel {
     padding-block: .75rem !important;
     .panel-content { margin-top: .75rem !important; }
   }

@@ -1,4 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
+import { RecommendationSettings } from '../models/content.model';
+import { DEFAULT_RECOMMENDATIONS, MAX_SMILE } from './ml/ml-config';
 
 export interface AudioSettings {
   readonly volume: number;
@@ -15,6 +17,7 @@ export interface VideoSettings {
 }
 
 export interface ScrollSettings {
+  readonly recommendations: RecommendationSettings;
   readonly audio: AudioSettings;
   readonly video: VideoSettings;
 }
@@ -22,6 +25,7 @@ export interface ScrollSettings {
 const storageKey = 'humorNetwork.scrollSettings';
 
 const defaultSettings: ScrollSettings = {
+  recommendations: DEFAULT_RECOMMENDATIONS,
   audio: {
     volume: 20,
     lastAudibleVolume: 20,
@@ -44,8 +48,8 @@ function booleanOrDefault(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }
 
-function volumeOrDefault(value: unknown, fallback: number, allowZero = true): number {
-  return typeof value === 'number' && Number.isFinite(value) && value <= 100 && (allowZero ? value >= 0 : value > 0)
+function rangeOrDefault<T extends number | null>(value: unknown, fallback: T, max: number, allowZero = true): number | T {
+  return typeof value === 'number' && Number.isFinite(value) && value <= max && (allowZero ? value >= 0 : value > 0)
     ? value : fallback;
 }
 
@@ -59,11 +63,16 @@ function loadSettings(): ScrollSettings {
     if (!isRecord(saved)) return defaultSettings;
     const audio = isRecord(saved['audio']) ? saved['audio'] : {};
     const video = isRecord(saved['video']) ? saved['video'] : {};
+    const recommendations = isRecord(saved['recommendations']) ? saved['recommendations'] : {};
 
     return {
+      recommendations: {
+        explorationRate: rangeOrDefault(recommendations['explorationRate'], DEFAULT_RECOMMENDATIONS.explorationRate, 1),
+        targetSmile: rangeOrDefault(recommendations['targetSmile'], DEFAULT_RECOMMENDATIONS.targetSmile, MAX_SMILE)
+      },
       audio: {
-        volume: volumeOrDefault(audio['volume'], defaultSettings.audio.volume),
-        lastAudibleVolume: volumeOrDefault(audio['lastAudibleVolume'], defaultSettings.audio.lastAudibleVolume, false),
+        volume: rangeOrDefault(audio['volume'], defaultSettings.audio.volume, 100),
+        lastAudibleVolume: rangeOrDefault(audio['lastAudibleVolume'], defaultSettings.audio.lastAudibleVolume, 100, false),
         equalizeVolume: booleanOrDefault(audio['equalizeVolume'], defaultSettings.audio.equalizeVolume)
       },
       video: {
@@ -84,10 +93,19 @@ export class ScrollSettingsService {
   private readonly state = signal<ScrollSettings>(loadSettings());
 
   readonly settings = this.state.asReadonly();
+  readonly recommendations = computed(() => this.settings().recommendations);
   readonly audio = computed(() => this.settings().audio);
   readonly video = computed(() => this.settings().video);
 
   constructor() {
+    this.persistSettings();
+  }
+
+  updateRecommendations(changes: Partial<RecommendationSettings>): void {
+    this.state.update(settings => ({
+      ...settings,
+      recommendations: { ...settings.recommendations, ...changes }
+    }));
     this.persistSettings();
   }
 

@@ -1,5 +1,10 @@
 export type ContentId = string | number;
 
+export interface RecommendationSettings {
+  readonly explorationRate: number;
+  readonly targetSmile: number | null;
+}
+
 export interface ServedImage {
   readonly id: ContentId;
   readonly url: string;
