@@ -57,20 +57,32 @@ export class AudioPlaybackService {
     this.updateOutputGain();
     if (enabled && !this.audio.paused) this.startAnalysis();
     else this.stopAnalysis();
-    if (this.context?.state === 'suspended') void this.context.resume().catch(() => {});
+    this.resumeContext();
   }
 
-  play(url: string): void {
+  async play(url: string): Promise<boolean> {
     this.audio ??= this.createAudio();
     this.audio.pause();
     if (this.equalizeVolume()) this.ensureGraph();
     this.gainAdjustment = 1;
     this.updateOutputGain();
     this.audio.src = url;
-    if (this.context?.state === 'suspended') void this.context.resume().catch(() => {});
-    void this.audio.play().catch(() => {
-      // Playback before a user interaction may be blocked by the browser.
-    });
+    this.resumeContext();
+    try {
+      await this.audio.play();
+      return this.volume() > 0 && this.context?.state !== 'suspended';
+    } catch {
+      // Autoplay can be blocked before the first user interaction.
+      return false;
+    }
+  }
+
+  private resumeContext(): void {
+    if (this.context?.state === 'suspended') {
+      void this.context.resume().catch(() => {
+        // The browser may require another user gesture.
+      });
+    }
   }
 
   stop(): void {

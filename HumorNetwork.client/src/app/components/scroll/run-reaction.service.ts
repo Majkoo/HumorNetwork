@@ -1,61 +1,62 @@
-import { DestroyRef, effect, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ServedContent } from '../../models/content.model';
 import { ReactionLogEntry } from '../../models/reaction-log-entry.model';
 import { LogsService } from '../../services/logs.service';
 import { SmileStateService } from '../../services/smile-state.service';
 
-export interface ServedImage {
-  readonly id: number | string;
-  readonly url: string;
-  readonly vendorUrl: string | null;
-}
-
-export interface ServedSound {
-  readonly id: number | string;
-  readonly name: string;
-  readonly url: string;
-}
-
 @Injectable()
 export class RunReactionService {
-  private readonly destroyRef = inject(DestroyRef);
   private readonly logs = inject(LogsService);
-  private readonly smileState = inject(SmileStateService);
-  private current: {
-    image: ServedImage;
-    sound: ServedSound | null;
+  private readonly current = signal<{
+    content: ServedContent;
     startedAt: string;
+    soundPlayed: boolean;
     peakSmile: number | null;
-  } | null = null;
+  } | null>(null);
+
+  readonly peakSmile = computed(() => this.current()?.peakSmile ?? null);
+  readonly suggestion = computed(() => {
+    const active = this.current();
+    if (!active || (active.content.sound && !active.soundPlayed)) return null;
+    return active.content.suggestion;
+  });
+  readonly awaitingSound = computed(() => !!this.current()?.content.sound && !this.current()?.soundPlayed);
 
   constructor() {
-    effect(() => {
-      const score = this.smileState.smile();
-      if (this.current && score !== null) {
-        this.current.peakSmile = Math.max(this.current.peakSmile ?? 0, score);
+    inject(SmileStateService).measurements.pipe(takeUntilDestroyed()).subscribe(score => {
+      // Okno pomiaru: od załadowania obrazu do Next/wyjścia. Agregacja: maksimum.
+      // Nie przenosimy ostatniej klatki poprzedniego obrazu na nową ekspozycję.
+      const active = this.current();
+      if (active && (active.peakSmile === null || score > active.peakSmile)) {
+        this.current.set({ ...active, peakSmile: score });
       }
     });
-    this.destroyRef.onDestroy(() => this.finish());
   }
 
-  start(image: ServedImage, sound: ServedSound | null): void {
+  start(content: ServedContent): void {
     this.finish();
-    this.current = {
-      image,
-      sound,
-      startedAt: new Date().toISOString(),
-      peakSmile: this.smileState.smile()
-    };
+    this.current.set({ content, startedAt: new Date().toISOString(), soundPlayed: false, peakSmile: null });
+  }
+
+  soundStarted(content: ServedContent): void {
+    const active = this.current();
+    if (active?.content === content) this.current.set({ ...active, soundPlayed: true });
   }
 
   finish(): void {
-    if (!this.current) return;
-    const latestSmile = this.smileState.smile();
-    if (latestSmile !== null) {
-      this.current.peakSmile = Math.max(this.current.peakSmile ?? 0, latestSmile);
-    }
-    const { image, sound, startedAt, peakSmile } = this.current;
+    const active = this.current();
+    if (!active) return;
+    const { content, startedAt, peakSmile, soundPlayed } = active;
+    const suggestion = this.suggestion();
+    this.current.set(null);
+    const image = content.image;
+    const sound = soundPlayed ? content.sound : null;
+    // Jeśli przeglądarka zablokowała dźwięk, zachowujemy próbkę samego obrazu.
+    // Predykcji dla innej pary nie wolno wliczać do błędu.
+    const predictedSmile = suggestion?.predictedSmile ?? null;
     const entry: ReactionLogEntry = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      id: crypto.randomUUID(),
       imageId: image.id,
       imageUrl: image.url,
       vendorUrl: image.vendorUrl,
@@ -64,9 +65,13 @@ export class RunReactionService {
       soundUrl: sound?.url ?? null,
       startedAt,
       endedAt: new Date().toISOString(),
-      peakSmile
+      peakSmile,
+      strategy: content.suggestion.strategy,
+      predictor: suggestion?.predictor ?? null,
+      baselineSmile: suggestion?.baselineSmile ?? null,
+      predictedSmile,
+      absoluteError: predictedSmile === null || peakSmile === null ? null : Math.abs(peakSmile - predictedSmile)
     };
-    this.current = null;
-    this.logs.add(entry);
+    void this.logs.add(entry);
   }
 }

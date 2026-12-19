@@ -1,0 +1,123 @@
+@let suggestion = reactions.suggestion();
+@let status = training();
+@let prediction = suggestion?.predictedSmile ?? null;
+@let peak = reactions.peakSmile();
+@let diagram = graph();
+<section aria-labelledby="network-title">
+  <header>
+    <h2 id="network-title">Twoja sieć</h2>
+    <span class="mode" [class.active]="suggestion?.network">
+      {{ suggestion?.network ? 'Sieć aktywna' : suggestion ? 'Model bazowy' : 'Brak prognozy' }}
+    </span>
+    <button class="info" type="button" aria-label="Jak czytać graf?" aria-controls="graph-help"
+            [attr.aria-expanded]="help()" (click)="help.set(!help())">
+      <i class="fa fa-info-circle" aria-hidden="true"></i>
+    </button>
+  </header>
+  @if (help()) {
+    <p id="graph-help">
+      Górne punkty to cechy obrazu, dolne to cechy dźwięku lub ciszy.
+      Środkowe punkty mnożą cechy w parach. Każda cecha i każdy iloczyn trafiają do wyjścia.
+      Jasność pokazuje wielkość aktywacji w grupie, grubość przerywanych linii – wartość bezwzględną wagi.
+      Puste węzły oznaczają nieaktywną sieć.
+    </p>
+  }
+
+  <div class="diagram" [class.idle]="!suggestion?.network">
+    <svg viewBox="0 0 332 200" role="img" [attr.aria-label]="suggestion?.network
+      ? 'Aktywacje i wagi dla bieżącego obrazu i dźwięku' : 'Schemat sieci bez aktywnych połączeń'">
+      @for (link of diagram.links; track $index) {
+        <path class="weighted" [attr.d]="link.path" [attr.stroke-width]="0.8 + link.strength * 2"
+              [attr.opacity]="0.24 + link.strength * 0.62">
+          <title>{{ link.weight === undefined ? 'Połączenie z wyjściem' : 'Waga ' + (link.weight | number:'1.4-4') }}</title>
+        </path>
+      }
+      @for (node of diagram.nodes; track $index) {
+        @if (node.targetY !== undefined) {
+          <line x1="38" [attr.y1]="node.y" x2="166" [attr.y2]="node.targetY"
+                [attr.opacity]="0.32 + node.intensity * 0.55" />
+        }
+      }
+      @for (node of diagram.nodes; track $index) {
+        <circle [attr.cx]="node.targetY === undefined ? 166 : 38" [attr.cy]="node.y" [class.product]="node.targetY === undefined"
+                [attr.r]="diagram.radius * (0.66 + node.intensity * 0.34)"
+                [style.--brightness]="(28 + node.intensity * 72) + '%'">
+          <title>{{ node.label }} · {{ node.value === undefined ? '—' : (node.value | number:'1.4-4') }}</title>
+        </circle>
+      }
+      <circle class="output" cx="294" cy="100" r="21" [style.--brightness]="(60 + (prediction ?? 0) * 40 / scale) + '%'">
+        <title>Prognoza sieci · {{ suggestion?.network ? score(prediction) : '—' }}</title>
+      </circle>
+    </svg>
+    <i class="fa fa-picture-o" aria-hidden="true"></i>
+    <i class="fa fa-music" aria-hidden="true"></i>
+    <div class="captions"><span>Wejścia</span><span>Interakcje</span><span>Prognoza</span></div>
+  </div>
+</section>
+
+<section aria-labelledby="comparison-title">
+  <header>
+    <h2 id="comparison-title">Prognoza a reakcja</h2><span>0–{{ scale }}</span>
+  </header>
+  <div class="meter">
+    <span>Prognoza</span>
+    <div class="track"><div [style.width.%]="(prediction ?? 0) / scale * 100"></div></div>
+    <strong>{{ score(prediction) }}</strong>
+  </div>
+  <div class="meter measured">
+    <span>Uśmiech</span>
+    <div class="track"><div [style.width.%]="(peak ?? 0) / scale * 100"></div></div>
+    <strong>{{ score(peak) }}</strong>
+  </div>
+  <p>
+    @if (reactions.awaitingSound()) {
+      Bez dźwięku pomijamy prognozę dla pary.
+    } @else if (prediction === null) {
+      Pomiar rozpocznie się po załadowaniu obrazu.
+    } @else if (peak === null) {
+      Brak pomiaru uśmiechu dla tego obrazu.
+    } @else {
+      Różnica względem szczytu uśmiechu · {{ difference(prediction, peak) }}
+    }
+  </p>
+</section>
+
+<section aria-labelledby="training-title">
+  <h2 id="training-title">Uczenie</h2>
+  <div class="summary">
+    <strong>{{ status.phase === 'loading' ? '—' : status.samples }}</strong>
+    <span>{{ sampleLabel() }}</span>
+    @if (history(); as stats) {
+      @if (stats.count > 1) {
+        <svg viewBox="0 0 122 38" class="spark" role="img" aria-label="Błąd bezwzględny kolejnych prognoz od najstarszej">
+          <polyline [attr.points]="stats.points" />
+        </svg>
+      }
+    }
+  </div>
+  @if (status.phase === 'warmup' || status.phase === 'ready') {
+    @let target = status.phase === 'warmup' ? warmup : interval;
+    <div class="track progress-track" role="progressbar" aria-label="Próbki do treningu"
+         [attr.aria-valuenow]="status.pending" [attr.aria-valuemax]="target">
+      <div [style.width.%]="100 * status.pending / target"></div>
+    </div>
+    <p class="progress-label">
+      <span>{{ status.phase === 'warmup' ? 'Pierwszy trening' : 'Kolejny trening' }}</span>
+      <span>{{ status.pending }} / {{ target }}</span>
+    </p>
+  }
+  <p>
+    @switch (status.phase) {
+      @case ('loading') { Wczytywanie danych… }
+      @case ('warmup') { Sieć czeka na próbki. Wstępną prognozę podaje model bazowy. }
+      @case ('training') { Trwa trening na urządzeniu… }
+      @case ('unavailable') { Sieć jest niedostępna. Działa model bazowy. }
+      @case ('ready') {
+        @if (suggestion?.predictor === 'baseline') { Sieć jeszcze nie zna wszystkich elementów tej pary. }
+      }
+    }
+  </p>
+  @if (history(); as stats) {
+    <p>Średni błąd bezwzględny · {{ score(stats.mae) }} (n = {{ stats.count }})</p>
+  }
+</section>

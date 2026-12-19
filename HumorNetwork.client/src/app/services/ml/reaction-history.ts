@@ -1,0 +1,114 @@
+import { CatalogIds, ContentId, ContentPair, ContentSuggestion } from '../../models/content.model';
+import { ReactionLogEntry } from '../../models/reaction-log-entry.model';
+import { ML_CONFIG as config, MAX_SMILE } from './ml-config';
+import type { Sample } from './reaction-network';
+
+interface Rating {
+  sum: number;
+  count: number;
+}
+
+function record(ratings: Map<ContentId, Rating>, id: ContentId, value: number) {
+  const rating = ratings.get(id) ?? { sum: 0, count: 0 };
+  rating.sum += value;
+  rating.count++;
+  ratings.set(id, rating);
+}
+
+function pick<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function available(ids: readonly ContentId[], recent: (ContentId | null)[]): ContentId[] {
+  const excluded = new Set(recent.slice(0, Math.max(0, ids.length - 1)));
+  return ids.filter(id => !excluded.has(id));
+}
+
+// Losujemy różne pozycje w iloczynie kartezjańskim bez budowania całej listy par.
+function samplePairs(images: ContentId[], sounds: (ContentId | null)[]): ContentPair[] {
+  const count = images.length * sounds.length;
+  const indices = new Set<number>();
+  for (let i = Math.max(0, count - config.candidateCount); i < count; i++) {
+    const index = Math.floor(Math.random() * (i + 1));
+    indices.add(indices.has(index) ? i : index);
+  }
+  return Array.from(indices, i => ({
+    imageId: images[Math.floor(i / sounds.length)], soundId: sounds[i % sounds.length]
+  }));
+}
+
+export class ReactionHistory {
+  readonly samples: Sample[] = [];
+  private readonly images = new Map<ContentId, Rating>();
+  private readonly sounds = new Map<ContentId, Rating>();
+  private readonly pairs = new Map<ContentId, Set<ContentId | null>>();
+  private readonly seenImages = new Set<ContentId>();
+  private readonly seenSounds = new Set<ContentId>();
+  private total = 0;
+
+  // LogsService podaje wpisy od najnowszego. Nawet bez twarzy ekspozycja
+  // liczy się do historii powtórek, ale nie jest etykietą treningową.
+  constructor(private readonly ids: CatalogIds, private readonly logs: readonly ReactionLogEntry[]) {
+    const images = new Set(ids.images);
+    const sounds = new Set(ids.sounds);
+    for (const { id, imageId, soundId, peakSmile } of logs) {
+      this.seenImages.add(imageId);
+      if (soundId !== null) this.seenSounds.add(soundId);
+      const played = this.pairs.get(imageId) ?? new Set<ContentId | null>();
+      played.add(soundId);
+      this.pairs.set(imageId, played);
+      if (peakSmile === null || !Number.isFinite(peakSmile) || peakSmile < 0 || peakSmile > MAX_SMILE ||
+          !images.has(imageId) || (soundId !== null && !sounds.has(soundId))) continue;
+      this.samples.push({ id, imageId, soundId, peakSmile });
+      this.total += peakSmile;
+      record(this.images, imageId, peakSmile);
+      if (soundId !== null) record(this.sounds, soundId, peakSmile);
+    }
+  }
+
+  baseline(pair: ContentPair): number {
+    const mean = this.samples.length ? this.total / this.samples.length : MAX_SMILE / 2;
+    const image = this.images.get(pair.imageId);
+    const sound = pair.soundId === null ? undefined : this.sounds.get(pair.soundId);
+    return (config.priorCount * mean + (image?.sum ?? 0) + (sound?.sum ?? 0)) /
+      (config.priorCount + (image?.count ?? 0) + (sound?.count ?? 0));
+  }
+
+  // Najnowsze oceny mogą nadal czekać na kolejny fit(). Nie oceniamy par
+  // na podstawie losowych wag, także gdy pierwszy raz wyłączono dźwięk.
+  trainedPairs(pairs: ContentPair[], trainedThrough: string): ContentPair[] {
+    const first = this.samples.findIndex(sample => sample.id === trainedThrough);
+    if (first < 0) return [];
+    const trained = this.samples.slice(first);
+    const images = new Set(trained.map(sample => sample.imageId));
+    const sounds = new Set(trained.map(sample => sample.soundId));
+    return pairs.filter(pair => images.has(pair.imageId) && sounds.has(pair.soundId));
+  }
+
+  candidates(withSound: boolean): { strategy: ContentSuggestion['strategy']; pairs: ContentPair[] } {
+    const recent = this.logs.slice(0, config.cooldown);
+    const images = available(this.ids.images, recent.map(log => log.imageId));
+    const sounds = withSound ? available(this.ids.sounds, recent.map(log => log.soundId)) : [];
+    const discovery = this.samples.length < config.warmup;
+
+    if (!discovery && Math.random() >= config.explorationRate) {
+      const knownImages = images.filter(id => this.images.has(id));
+      const knownSounds = sounds.length ? sounds.filter(id => this.sounds.has(id)) : [null];
+      if (knownImages.length && knownSounds.length) {
+        const pairs = samplePairs(knownImages, knownSounds);
+        const novel = pairs.filter(p => !this.pairs.get(p.imageId)?.has(p.soundId));
+        return { strategy: 'exploitation', pairs: novel.length ? novel : pairs };
+      }
+    }
+
+    const newImages = images.filter(id => !this.seenImages.has(id));
+    const newSounds = sounds.filter(id => !this.seenSounds.has(id));
+    return {
+      strategy: discovery ? 'discovery' : 'exploration',
+      pairs: [{
+        imageId: pick(newImages.length ? newImages : images),
+        soundId: sounds.length ? pick(newSounds.length ? newSounds : sounds) : null
+      }]
+    };
+  }
+}

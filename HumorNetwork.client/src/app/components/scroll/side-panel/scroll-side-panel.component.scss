@@ -26,6 +26,15 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #58517e transparent;
+}
+
+@media (max-width: 1000px) {
+  .panel:has(app-panel-data-view) {
+    padding-block: .75rem !important;
+    .panel-content { margin-top: .75rem !important; }
+  }
 }
 
 .panel-content.logs-view {

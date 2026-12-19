@@ -1,0 +1,123 @@
+import { inject, Injectable, OnDestroy, signal } from '@angular/core';
+import { CatalogIds, ContentId, ContentSuggestion } from '../models/content.model';
+import { ModelRepository } from '../repositories/model.repository';
+import { LogsService } from './logs.service';
+import { ML_CONFIG as config } from './ml/ml-config';
+import { ReactionHistory } from './ml/reaction-history';
+import type { ReactionNetwork, Sample } from './ml/reaction-network';
+
+function sameIds(a: readonly ContentId[], b: readonly ContentId[]): boolean {
+  return a.length === b.length && a.every((id, i) => id === b[i]);
+}
+
+// Losowanie bez zwracania. Najnowsze reakcje zawsze wchodzą do treningu.
+function trainingBatch(samples: Sample[], fresh: number): Sample[] {
+  const end = Math.min(samples.length, fresh + config.replaySize);
+  const batch = samples.slice();
+  for (let i = fresh; i < end; i++) {
+    const j = i + Math.floor(Math.random() * (batch.length - i));
+    [batch[i], batch[j]] = [batch[j], batch[i]];
+  }
+  return batch.slice(0, end);
+}
+
+@Injectable()
+export class MlService implements OnDestroy {
+  private readonly progress = signal<{
+    phase: 'loading' | 'warmup' | 'training' | 'ready' | 'unavailable';
+    samples: number;
+    pending: number;
+  }>({ phase: 'loading', samples: 0, pending: 0 });
+  readonly training = this.progress.asReadonly();
+  private readonly logs = inject(LogsService);
+  private readonly models = inject(ModelRepository);
+  private network?: ReactionNetwork;
+  private trainedThrough?: string;
+  private disabled = false;
+  private pending = Promise.resolve();
+
+  // Jeden katalog na czas życia scrolla. Kolejka chroni wagi przed równoległym fit/predict.
+  suggest(ids: CatalogIds, withSound: boolean): Promise<ContentSuggestion> {
+    const next = this.pending.then(() => this.select(ids, withSound));
+    this.pending = next.then(() => undefined, () => undefined);
+    return next;
+  }
+
+  private async select(ids: CatalogIds, withSound: boolean): Promise<ContentSuggestion> {
+    await this.logs.ready;
+    // Poprzednią ekspozycję zamykamy przed wywołaniem suggest(). Bieżącej
+    // reakcji jeszcze nie ma w historii użytej do uczenia i predykcji.
+    const history = new ReactionHistory(ids, this.logs.entries());
+    const samples = history.samples.length;
+    if (samples < config.warmup) {
+      this.progress.set({ phase: 'warmup', samples, pending: samples });
+    }
+    const { strategy, pairs } = history.candidates(withSound);
+    let candidates = pairs;
+    let predictions: number[] | undefined;
+    if (!this.disabled && history.samples.length >= config.warmup) {
+      try {
+        const network = await this.update(ids, history.samples);
+        const trained = history.trainedPairs(pairs, this.trainedThrough!);
+        if (trained.length) {
+          const scores = network.predict(trained);
+          if (!scores.every(Number.isFinite)) throw new Error('Invalid network output');
+          candidates = trained;
+          predictions = scores;
+        }
+      } catch (error) {
+        this.disabled = true;
+        console.warn('Using baseline for this scroll session', error);
+      }
+    }
+    if (this.disabled) this.progress.set({ phase: 'unavailable', samples, pending: 0 });
+    const scores = predictions ?? candidates.map(pair => history.baseline(pair));
+    const best = scores.reduce((winner, value, i) => value > scores[winner] ? i : winner, 0);
+    return {
+      ...candidates[best], strategy, predictor: predictions ? 'network' : 'baseline',
+      network: predictions ? this.network?.snapshot(candidates[best]) : undefined,
+      predictedSmile: scores[best], baselineSmile: history.baseline(candidates[best])
+    };
+  }
+
+  private async update(ids: CatalogIds, samples: Sample[]): Promise<ReactionNetwork> {
+    if (!this.network) {
+      // TensorFlow.js pobieramy dopiero, gdy jest co trenować.
+      const { ReactionNetwork } = await import('./ml/reaction-network');
+      this.network = new ReactionNetwork(ids);
+      try {
+        const saved = await this.models.read();
+        if (saved?.version === config.modelVersion &&
+            sameIds(saved.ids.images, ids.images) && sameIds(saved.ids.sounds, ids.sounds) &&
+            samples.some(sample => sample.id === saved.trainedThrough)) {
+          this.network.restore(saved.weights);
+          this.trainedThrough = saved.trainedThrough;
+        }
+      } catch (error) {
+        console.warn('Could not restore model, training from logs', error);
+      }
+    }
+
+    const last = samples.findIndex(sample => sample.id === this.trainedThrough);
+    if (last >= 0 && last < config.updateEvery) {
+      this.progress.set({ phase: 'ready', samples: samples.length, pending: last });
+      return this.network;
+    }
+    this.progress.set({ phase: 'training', samples: samples.length, pending: 0 });
+    await this.network.train(trainingBatch(samples, last < 0 ? samples.length : last));
+    this.trainedThrough = samples[0].id;
+    this.progress.set({ phase: 'ready', samples: samples.length, pending: 0 });
+    try {
+      await this.models.save({
+        version: config.modelVersion, ids, trainedThrough: this.trainedThrough, weights: this.network.weights()
+      });
+    } catch (error) {
+      console.warn('Could not persist model, continuing in memory', error);
+    }
+    return this.network;
+  }
+
+  ngOnDestroy(): void {
+    void this.pending.then(() => this.network?.dispose());
+  }
+}

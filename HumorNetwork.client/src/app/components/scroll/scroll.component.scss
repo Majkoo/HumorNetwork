@@ -84,4 +84,14 @@
     grid-template-rows: minmax(0, 1fr) minmax(0, 12rem);
     gap: 0.75rem;
   }
+
+  .scroll-page:has(app-panel-data-view) {
+    grid-template-rows: minmax(0, 1fr) min(48dvh, 26rem);
+
+    .floating-camera {
+      top: 4.25rem;
+      bottom: auto;
+      &:not(.preview-collapsed) { width: min(32vw, 11rem); }
+    }
+  }
 }

@@ -1,16 +1,19 @@
-<section class="image-browser" aria-label="Losowe obrazki z Pinterest">
+<section class="image-browser" aria-label="Obrazy i dźwięki">
   <div class="image-stage">
     <div class="image-host">
       @if (loading()) {
-        <p class="load-status" role="status">Ładowanie listy obrazów…</p>
+        <p class="load-status" role="status">Dobieranie treści…</p>
       }
 
-      @if (currentImage(); as image) {
+      @if (current(); as content) {
         @if (imageLoading()) {
           <p class="load-status" role="status">Ładowanie obrazu…</p>
         }
-        <img [src]="image['img-url']" [alt]="'Obraz z Pinterest, ID ' + image.id"
-             (load)="onImageLoad()" (error)="onImageError()" />
+        <!-- A repeated URL still needs its own load event and measurement window. -->
+        @for (item of [content]; track item) {
+          <img [src]="item.image.url" [alt]="'Obraz z Pinterest, ID ' + item.image.id"
+               (load)="onImageLoad(item)" (error)="onImageError(item)" />
+        }
       }
 
       @if (error()) {
@@ -19,6 +22,6 @@
     </div>
 
     <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold next-button" (click)="next()"
-            [disabled]="loading() || !currentImage()">Next</button>
+            [disabled]="loading()">Next</button>
   </div>
 </section>

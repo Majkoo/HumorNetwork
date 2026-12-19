@@ -1,0 +1,50 @@
+export type ContentId = string | number;
+
+export interface ServedImage {
+  readonly id: ContentId;
+  readonly url: string;
+  readonly vendorUrl: string | null;
+}
+
+export interface ServedSound {
+  readonly id: ContentId;
+  readonly url: string;
+  readonly name: string;
+}
+
+export interface CatalogIds {
+  readonly images: readonly ContentId[];
+  readonly sounds: readonly ContentId[];
+}
+
+export interface ContentCatalog {
+  readonly images: ReadonlyMap<ContentId, ServedImage>;
+  readonly sounds: ReadonlyMap<ContentId, ServedSound>;
+}
+
+export interface ContentPair {
+  readonly imageId: ContentId;
+  readonly soundId: ContentId | null;
+}
+
+// Only the two rows used in this prediction. Never persisted with reaction logs.
+export interface NetworkSnapshot {
+  readonly image: number[];
+  readonly sound: number[];
+  readonly outputWeights: number[];
+  readonly bias: number;
+}
+
+export interface ContentSuggestion extends ContentPair {
+  readonly network?: NetworkSnapshot;
+  readonly strategy: 'discovery' | 'exploration' | 'exploitation';
+  readonly predictor: 'baseline' | 'network';
+  readonly baselineSmile: number;
+  readonly predictedSmile: number;
+}
+
+export interface ServedContent {
+  readonly image: ServedImage;
+  readonly sound: ServedSound | null;
+  readonly suggestion: ContentSuggestion;
+}
