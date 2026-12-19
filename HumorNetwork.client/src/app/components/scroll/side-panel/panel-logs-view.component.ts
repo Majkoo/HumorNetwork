@@ -8,7 +8,7 @@ import { LogsService } from '../../../services/logs.service';
   host: { class: 'd-block' },
   template: `
     @if (logs.entries().length === 0) {
-      <p class="small text-white-50">Logi pojawią się po przejściu do następnego obrazka.</p>
+      <p class="small text-white-50">Start watching and logs will appear</p>
     } @else {
       <ol class="list-unstyled m-0" aria-label="Historia reakcji">
         @for (entry of logs.entries(); track entry.id) {
@@ -18,7 +18,7 @@ import { LogsService } from '../../../services/logs.service';
                    width="52" height="52" loading="lazy" />
               <div class="flex-grow-1 overflow-hidden">
                 <div class="d-flex align-items-center justify-content-between gap-2">
-                  <span class="fw-semibold text-truncate">Obraz #{{ entry.imageId }}</span>
+                  <span class="fw-semibold text-truncate">Img #{{ entry.imageId }}</span>
                   <span class="badge text-bg-success flex-shrink-0"
                         [attr.aria-label]="entry.peakSmile === null ? 'Brak odczytu uśmiechu' : 'Szczyt uśmiechu: ' + entry.peakSmile">
                     {{ entry.peakSmile === null ? '—' : (entry.peakSmile | number:'1.2-2') }}
