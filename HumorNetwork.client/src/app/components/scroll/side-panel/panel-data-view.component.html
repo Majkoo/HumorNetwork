@@ -2,58 +2,7 @@
 @let status = training();
 @let prediction = suggestion?.predictedSmile ?? null;
 @let peak = reactions.peakSmile();
-@let diagram = graph();
-<section aria-labelledby="network-title">
-  <header>
-    <h2 id="network-title">Twoja sieć</h2>
-    <span class="mode" [class.active]="suggestion?.network">
-      {{ suggestion?.network ? 'Sieć aktywna' : suggestion ? 'Model bazowy' : 'Brak prognozy' }}
-    </span>
-    <button class="info" type="button" aria-label="Jak czytać graf?" aria-controls="graph-help"
-            [attr.aria-expanded]="help()" (click)="help.set(!help())">
-      <i class="fa fa-info-circle" aria-hidden="true"></i>
-    </button>
-  </header>
-  @if (help()) {
-    <p id="graph-help">
-      Górne punkty to cechy obrazu, dolne to cechy dźwięku lub ciszy.
-      Środkowe punkty mnożą cechy w parach. Każda cecha i każdy iloczyn trafiają do wyjścia.
-      Jasność pokazuje wielkość aktywacji w grupie, grubość przerywanych linii – wartość bezwzględną wagi.
-      Puste węzły oznaczają nieaktywną sieć.
-    </p>
-  }
-
-  <div class="diagram" [class.idle]="!suggestion?.network">
-    <svg viewBox="0 0 332 200" role="img" [attr.aria-label]="suggestion?.network
-      ? 'Aktywacje i wagi dla bieżącego obrazu i dźwięku' : 'Schemat sieci bez aktywnych połączeń'">
-      @for (link of diagram.links; track $index) {
-        <path class="weighted" [attr.d]="link.path" [attr.stroke-width]="0.8 + link.strength * 2"
-              [attr.opacity]="0.24 + link.strength * 0.62">
-          <title>{{ link.weight === undefined ? 'Połączenie z wyjściem' : 'Waga ' + (link.weight | number:'1.4-4') }}</title>
-        </path>
-      }
-      @for (node of diagram.nodes; track $index) {
-        @if (node.targetY !== undefined) {
-          <line x1="38" [attr.y1]="node.y" x2="166" [attr.y2]="node.targetY"
-                [attr.opacity]="0.32 + node.intensity * 0.55" />
-        }
-      }
-      @for (node of diagram.nodes; track $index) {
-        <circle [attr.cx]="node.targetY === undefined ? 166 : 38" [attr.cy]="node.y" [class.product]="node.targetY === undefined"
-                [attr.r]="diagram.radius * (0.66 + node.intensity * 0.34)"
-                [style.--brightness]="(28 + node.intensity * 72) + '%'">
-          <title>{{ node.label }} · {{ node.value === undefined ? '—' : (node.value | number:'1.4-4') }}</title>
-        </circle>
-      }
-      <circle class="output" cx="294" cy="100" r="21" [style.--brightness]="(60 + (prediction ?? 0) * 40 / scale) + '%'">
-        <title>Prognoza sieci · {{ suggestion?.network ? score(prediction) : '—' }}</title>
-      </circle>
-    </svg>
-    <i class="fa fa-picture-o" aria-hidden="true"></i>
-    <i class="fa fa-music" aria-hidden="true"></i>
-    <div class="captions"><span>Wejścia</span><span>Interakcje</span><span>Prognoza</span></div>
-  </div>
-</section>
+<app-reaction-network [suggestion]="suggestion" />
 
 <section aria-labelledby="comparison-title">
   <header>

@@ -1,0 +1,167 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  margin: auto;
+  --accent: #b7adff;
+  --panel: #262342;
+  --positive: #62e8b5;
+  --negative: #ff8283;
+}
+
+header, .score, .neurons, b, button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+header, b, .score { gap: .45rem; }
+
+h2 {
+  margin: 0 auto 0 0;
+  color: inherit;
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.mode {
+  font-size: .74rem;
+  color: #c3b9ff;
+  padding: .18rem .55rem;
+  background: #302b51;
+  border-radius: 2rem;
+  &.active { color: var(--positive); background: #1d383a; }
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  &:focus-visible { outline: 2px solid white; }
+}
+
+.info {
+  font-size: 1rem;
+  &:hover, &[aria-expanded=true] { color: white; }
+}
+
+p { margin: .55rem 0 0; }
+
+.visual {
+  position: relative;
+  margin-top: .9rem;
+  height: 298px;
+}
+
+.diagram { touch-action: pan-y; }
+// Foblex renders a handle even on read-only connections.
+:host ::ng-deep .diagram .f-connection-drag-handle { display: none; }
+
+.positive { --accent: var(--positive); }
+.negative { --accent: var(--negative); }
+
+f-connection {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.block, .score {
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid #494566;
+  color: #f3ede2;
+}
+
+.block {
+  display: grid;
+  width: var(--box-width);
+  padding: 7px 4px;
+  height: 84px;
+  text-align: center;
+  strong { color: var(--accent); font-size: .89rem; }
+  .fa { color: #b7adff; }
+}
+
+.neurons span, .in, .out {
+  border-radius: 50%;
+  background: #ae9aff;
+}
+
+.neurons span {
+  width: .74rem;
+  aspect-ratio: 1;
+}
+
+.neurons button:enabled:is(:hover, :focus) span {
+  box-shadow: 0 0 0 2px white;
+}
+
+.in, .out {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  left: 50%;
+  margin-left: -3.5px;
+  &.left { left: 23%; }
+  &.right { left: 77%; }
+}
+
+.in { top: -4px; }
+.out { bottom: -4px; }
+.direct { background: var(--accent); }
+
+.score {
+  width: calc(2 * var(--box-width) + 16px);
+  height: 50px;
+  padding: 0 1rem;
+  background: #35273b;
+  border-color: #9c564f;
+  border-radius: 24px;
+  .fa { color: #ff886d; font-size: 1.4rem; }
+  strong { margin-left: auto; font-size: 1.45rem; }
+  .in { background: #ff886d; }
+  .in:first-child { left: 12%; }
+  .in:nth-child(3) { left: 88%; }
+}
+
+.hint {
+  position: absolute;
+  display: flex;
+  justify-content: space-evenly;
+  text-align: center;
+  inset: 96px 4px auto;
+  background: #f3ede2;
+  color: #17152b;
+  box-shadow: 0 4px 15px #10102b99;
+  font-size: .76rem;
+  padding: .4rem;
+  border-radius: 8px;
+  pointer-events: none;
+  &.above { top: 55px; }
+}
+
+.idle {
+  .neurons span { background: none; border: 1px solid #9284d6; }
+  f-connection { stroke-dasharray: 3 5; opacity: .5; }
+  .score { background: var(--panel); border-color: #605791; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .diagram:not(.idle) f-connection { animation: flow .85s ease-out; }
+  .changed span { animation: update 1.2s ease-out; }
+}
+
+@keyframes flow {
+  0% { stroke-dasharray: 5 9; stroke-dashoffset: 56; }
+  100% { stroke-dasharray: 14 0; stroke-dashoffset: 0; }
+}
+@keyframes update {
+  20%, 55% { background: white; box-shadow: 0 0 9px 2px #bcafff; }
+}

@@ -33,7 +33,13 @@
     @if (activeView() === 'settings') {
       <app-panel-settings-view />
     } @else if (activeView() === 'data') {
-      <app-panel-data-view />
+      @defer (on immediate) {
+        <app-panel-data-view />
+      } @loading (after 150ms) {
+        <p role="status">Ładowanie wykresu…</p>
+      } @error {
+        <p role="alert">Nie udało się wczytać wykresu. Odśwież stronę.</p>
+      }
     } @else {
       <app-panel-logs-view />
     }

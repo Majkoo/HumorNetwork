@@ -37,6 +37,8 @@ export interface NetworkSnapshot {
   readonly image: number[];
   readonly sound: number[];
   readonly outputWeights: number[];
+  // Signed differences for the output weights, only on the step that ran fit().
+  readonly weightChanges?: readonly number[];
   readonly bias: number;
 }
 

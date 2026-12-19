@@ -1,0 +1,81 @@
+@let current = suggestion();
+@let active = !!current?.network;
+<header>
+  <h2>Twoja sieć</h2>
+  <span class="mode" [class.active]="active">{{ active ? 'Sieć aktywna' : current ? 'Model bazowy' : 'Brak prognozy' }}</span>
+  <button type="button" class="info" aria-label="Jak czytać graf?" [attr.aria-expanded]="help()"
+          (click)="help.set(!help())">
+    <i class="fa fa-info-circle" aria-hidden="true"></i>
+  </button>
+</header>
+@if (help()) {
+  <p>
+    Liczba przy grupie pokazuje, o ile punktów jej wkład podnosi lub obniża prognozę.
+    Porównujemy wynik sieci z wynikiem po pominięciu tego składnika. Te różnice nie sumują się do prognozy.
+    Zieleń oznacza wzrost, czerwień spadek. Grubsza linia oznacza większy wpływ,
+    a jaśniejszy punkt silniejszą aktywację w grupie.
+    Wybierz punkt, aby sprawdzić jego wagę. Błysk oznacza zmianę wagi po treningu.
+  </p>
+}
+<div class="visual">
+  <f-flow class="diagram" [class.idle]="!active" aria-label="Wkład cech w prognozę uśmiechu"
+          [style.--box-width.px]="boxWidth()">
+    <f-canvas>
+      @for (id of ['image', 'sound']; track id) {
+        <f-connection [fOutputId]="id + '-feature'" [fInputId]="id + '-product'"
+                      fType="bezier" [fOffset]="18" fBehavior="fixed" [fReassignDisabled]="true" />
+      }
+      @for (group of groups(); track group.id) {
+        <f-connection [fOutputId]="group.id + '-direct'" [fInputId]="group.id + '-result'"
+                      fType="straight" fBehavior="fixed" [fReassignDisabled]="true"
+                      [class.positive]="(group.impact ?? 0) > 0" [class.negative]="(group.impact ?? 0) < 0"
+                      [style.stroke-width]="1.4 + group.strength * 3.2" />
+      }
+      @for (group of groups(); track group.id) {
+        <div fNode [fNodeId]="group.id" [fNodePosition]="positions()[group.id]" class="block"
+             [class.positive]="(group.impact ?? 0) > 0"
+             [class.negative]="(group.impact ?? 0) < 0">
+          <b><i class="fa {{ group.icon }}" aria-hidden="true"></i>
+            {{ group.id === 'sound' && current?.soundId === null ? 'Cisza' : group.label }}
+          </b>
+          <div class="neurons">
+            @for (feature of group.features; track $index) {
+              <button type="button" [disabled]="!feature" [class.changed]="feature?.change"
+                      [attr.aria-label]="group.label + ' ' + ($index + 1) + (feature ? ' · ' + describe(feature) : '')"
+                      (mouseenter)="selected.set(feature)" (mouseleave)="selected.set(null)"
+                      (focus)="selected.set(feature)" (blur)="selected.set(null)"
+                      (click)="selected.set(feature)" (keydown.escape)="selected.set(null)">
+                <span [style.opacity]="feature && group.peak ? 0.35 + 0.65 * abs(feature.activation) / group.peak : 1"></span>
+              </button>
+            }
+          </div>
+          <strong>{{ group.impact === null ? '—' : signed(group.impact) }}</strong>
+          @if (group.id === 'pair') {
+            <i fNodeInput fInputId="image-product" fInputConnectableSide="top" class="in left"></i>
+            <i fNodeInput fInputId="sound-product" fInputConnectableSide="top" class="in right"></i>
+          } @else {
+            <i fNodeOutput [fOutputId]="group.id + '-feature'" fOutputConnectableSide="bottom"
+               class="out" [class.right]="group.id === 'image'" [class.left]="group.id === 'sound'"></i>
+          }
+          <i fNodeOutput [fOutputId]="group.id + '-direct'" fOutputConnectableSide="bottom"
+             class="out direct" [class.left]="group.id === 'image'" [class.right]="group.id === 'sound'"></i>
+        </div>
+      }
+      <div fNode fNodeId="score" [fNodePosition]="{ x: 4, y: 241 }" class="score">
+        <i fNodeInput fInputId="image-result" fInputConnectableSide="top" class="in"></i>
+        <i fNodeInput fInputId="pair-result" fInputConnectableSide="top" class="in"></i>
+        <i fNodeInput fInputId="sound-result" fInputConnectableSide="top" class="in"></i>
+        <i class="fa fa-smile-o" aria-hidden="true"></i> Prognoza <strong>{{ score() }}</strong> / {{ maxSmile }}
+      </div>
+    </f-canvas>
+  </f-flow>
+  @if (selected(); as feature) {
+    <div class="hint" role="tooltip" [class.above]="groups()[2].features.includes(feature)">
+      <span>Aktywacja<b>{{ signed(feature.activation) }}</b></span>
+      <span>Waga<b>{{ signed(feature.weight) }}</b></span>
+      @if (feature.change !== undefined) {
+        <span>Zmiana<b>{{ signed(feature.change) }}</b></span>
+      }
+    </div>
+  }
+</div>

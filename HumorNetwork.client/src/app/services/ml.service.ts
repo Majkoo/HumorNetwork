@@ -60,12 +60,14 @@ export class MlService implements OnDestroy {
     const { strategy, pairs } = history.candidates(withSound, explorationRate);
     let candidates = pairs;
     let predictions: number[] | undefined;
+    let weightChanges: number[] | undefined;
     if (!this.disabled && history.samples.length >= config.warmup) {
       try {
-        const network = await this.update(ids, history.samples);
+        const updated = await this.update(ids, history.samples);
+        weightChanges = updated.weightChanges;
         const trained = history.trainedPairs(pairs, this.trainedThrough!);
         if (trained.length) {
-          const scores = network.predict(trained);
+          const scores = updated.network.predict(trained);
           if (!scores.every(Number.isFinite)) throw new Error('Invalid network output');
           candidates = trained;
           predictions = scores;
@@ -84,12 +86,12 @@ export class MlService implements OnDestroy {
         Math.abs(value - targetSmile) < Math.abs(scores[winner] - targetSmile) ? i : winner, 0);
     return {
       ...candidates[best], strategy, predictor: predictions ? 'network' : 'baseline',
-      network: predictions ? this.network?.snapshot(candidates[best]) : undefined,
+      network: predictions ? this.network?.snapshot(candidates[best], weightChanges) : undefined,
       predictedSmile: scores[best], baselineSmile: history.baseline(candidates[best])
     };
   }
 
-  private async update(ids: CatalogIds, samples: Sample[]): Promise<ReactionNetwork> {
+  private async update(ids: CatalogIds, samples: Sample[]): Promise<{ network: ReactionNetwork; weightChanges?: number[] }> {
     if (!this.network) {
       // TensorFlow.js pobieramy dopiero, gdy jest co trenować.
       const { ReactionNetwork } = await import('./ml/reaction-network');
@@ -110,10 +112,10 @@ export class MlService implements OnDestroy {
     const last = samples.findIndex(sample => sample.id === this.trainedThrough);
     if (last >= 0 && last < config.updateEvery) {
       this.progress.set({ phase: 'ready', samples: samples.length, pending: last });
-      return this.network;
+      return { network: this.network };
     }
     this.progress.set({ phase: 'training', samples: samples.length, pending: 0 });
-    await this.network.train(trainingBatch(samples, last < 0 ? samples.length : last));
+    const weightChanges = await this.network.train(trainingBatch(samples, last < 0 ? samples.length : last));
     this.trainedThrough = samples[0].id;
     this.progress.set({ phase: 'ready', samples: samples.length, pending: 0 });
     try {
@@ -123,7 +125,7 @@ export class MlService implements OnDestroy {
     } catch (error) {
       console.warn('Could not persist model, continuing in memory', error);
     }
-    return this.network;
+    return { network: this.network, weightChanges };
   }
 
   ngOnDestroy(): void {

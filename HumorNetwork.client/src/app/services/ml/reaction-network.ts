@@ -60,7 +60,8 @@ export class ReactionNetwork {
     ];
   }
 
-  async train(samples: readonly Sample[]): Promise<void> {
+  async train(samples: readonly Sample[]): Promise<number[]> {
+    const before = this.outputWeights();
     const inputs = this.inputs(samples);
     const targets = tf.tensor2d(samples.map(s => s.peakSmile / MAX_SMILE), [samples.length, 1]);
     try {
@@ -68,6 +69,7 @@ export class ReactionNetwork {
       await this.model.fit(inputs, targets, {
         epochs: config.epochs, batchSize: config.batchSize, shuffle: true, verbose: 0
       });
+      return this.outputWeights().map((weight, i) => weight - before[i]);
     } finally {
       tf.dispose([...inputs, targets]);
     }
@@ -80,9 +82,13 @@ export class ReactionNetwork {
     });
   }
 
+  private outputWeights(): number[] {
+    return Array.from(this.model.getLayer('smile').getWeights()[0].dataSync());
+  }
+
   // Embedding to odczyt jednego wiersza. Zachowujemy aktywacje i wagi
   // zwycięskiej pary przed kolejnym fit(), bez dodatkowego wywołania predict().
-  snapshot(pair: ContentPair): NetworkSnapshot {
+  snapshot(pair: ContentPair, weightChanges?: readonly number[]): NetworkSnapshot {
     const row = (layer: string, index: number) => {
       const start = index * config.embeddingSize;
       const values = this.model.getLayer(layer).getWeights()[0].dataSync();
@@ -93,6 +99,7 @@ export class ReactionNetwork {
       image: row('imageEmbedding', this.images.get(pair.imageId)!),
       sound: row('soundEmbedding', this.sounds.get(pair.soundId)!),
       outputWeights: Array.from(kernel.dataSync()),
+      weightChanges,
       bias: bias.dataSync()[0]
     };
   }

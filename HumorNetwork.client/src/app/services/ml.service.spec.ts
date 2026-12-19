@@ -56,6 +56,7 @@ describe('MlService', () => {
     const first = await ml.suggest(ids, true);
     expect(first.predictor).toBe('network');
     const snapshot = first.network!;
+    expect(snapshot.weightChanges?.some(change => change !== 0)).toBeTrue();
     const products = snapshot.image.map((v, i) => v * snapshot.sound[i]);
     const logit = [...snapshot.image, ...snapshot.sound, ...products].reduce(
       (sum, v, i) => sum + v * snapshot.outputWeights[i], snapshot.bias);
@@ -69,6 +70,7 @@ describe('MlService', () => {
     const save = spyOn(TestBed.inject(ModelRepository), 'save').and.callThrough();
     const next = await reopened.suggest(ids, true);
     expect(next.predictor).toBe('network');
+    expect(next.network?.weightChanges).toBeUndefined();
     expect(next.predictedSmile).toBeCloseTo(first.predictedSmile, 6);
     // The silence embedding has never been trained.
     const silent = await reopened.suggest(ids, false);
@@ -80,7 +82,9 @@ describe('MlService', () => {
     expect(save).not.toHaveBeenCalled();
     expect(reopened.training().pending).toBe(config.updateEvery - 1);
     logs.unshift(entry(300, 0));
-    await reopened.suggest(ids, true);
+    const updated = await reopened.suggest(ids, true);
+    expect(updated.network?.weightChanges).toEqual(updated.network!.outputWeights.map(
+      (weight, i) => weight - snapshot.outputWeights[i]));
     expect(save).toHaveBeenCalledTimes(1);
     expect(reopened.training().pending).toBe(0);
     expect((await db.models.get('reaction'))?.trainedThrough).toBe('300');

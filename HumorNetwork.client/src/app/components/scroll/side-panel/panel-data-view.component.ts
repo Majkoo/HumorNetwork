@@ -1,17 +1,16 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { LogsService } from '../../../services/logs.service';
 import { MlService } from '../../../services/ml.service';
 import { MAX_SMILE, ML_CONFIG } from '../../../services/ml/ml-config';
 import { RunReactionService } from '../run-reaction.service';
-import { networkDiagram } from './network-diagram';
+import { ReactionNetworkComponent } from './reaction-network/reaction-network.component';
 
 const numberFormat = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const plurals = new Intl.PluralRules('pl-PL');
 
 @Component({
   selector: 'app-panel-data-view',
-  imports: [DecimalPipe],
+  imports: [ReactionNetworkComponent],
   templateUrl: './panel-data-view.component.html',
   styleUrl: './panel-data-view.component.scss'
 })
@@ -19,11 +18,9 @@ export class PanelDataViewComponent {
   private readonly logs = inject(LogsService);
   protected readonly reactions = inject(RunReactionService);
   protected readonly training = inject(MlService).training;
-  protected readonly help = signal(false);
   protected readonly scale = MAX_SMILE;
   protected readonly warmup = ML_CONFIG.warmup;
   protected readonly interval = ML_CONFIG.updateEvery;
-  protected readonly graph = computed(() => networkDiagram(this.reactions.suggestion()?.network));
   protected readonly sampleLabel = computed(() => {
     switch (plurals.select(this.training().samples)) {
       case 'one': return 'zebrana próbka';
