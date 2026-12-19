@@ -7,6 +7,7 @@ import { SmileStateService } from '../../services/smile-state.service';
 
 @Injectable()
 export class RunReactionService {
+  paused = false;
   private readonly logs = inject(LogsService);
   private readonly current = signal<{
     content: ServedContent;
@@ -25,6 +26,7 @@ export class RunReactionService {
 
   constructor() {
     inject(SmileStateService).measurements.pipe(takeUntilDestroyed()).subscribe(score => {
+      if (this.paused) return;
       // Okno pomiaru: od załadowania obrazu do Next/wyjścia. Agregacja: maksimum.
       // Nie przenosimy ostatniej klatki poprzedniego obrazu na nową ekspozycję.
       const active = this.current();

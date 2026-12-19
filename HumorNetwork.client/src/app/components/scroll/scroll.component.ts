@@ -10,13 +10,14 @@ import { ContentServingService } from '../../services/content-serving.service';
 import { MlService } from '../../services/ml.service';
 import { AudioPlaybackService } from './audio-settings/audio-playback.service';
 import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.component';
+import { ScrollRunComponent } from './scroll-run.component';
 import { RunReactionService } from './run-reaction.service';
 
 @Component({
   selector: 'app-scroll',
   templateUrl: './scroll.component.html',
   styleUrl: './scroll.component.scss',
-  imports: [CameraPreviewComponent, RouterOutlet, ScrollSidePanelComponent],
+  imports: [CameraPreviewComponent, RouterOutlet, ScrollRunComponent, ScrollSidePanelComponent],
   providers: [
     SmileStateService, ScrollSettingsService, AudioPlaybackService, LogsService,
     ContentApiService, MlService, ContentServingService, RunReactionService

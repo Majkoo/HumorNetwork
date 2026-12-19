@@ -22,9 +22,10 @@ describe('Scroll content and reaction collection', () => {
   let logs: LogsService;
 
   beforeEach(() => {
-    audio = jasmine.createSpyObj('audio', ['play', 'stop', 'volume']);
+    audio = jasmine.createSpyObj('audio', ['play', 'pause', 'resume', 'stop', 'volume']);
     audio.volume.and.returnValue(20);
     audio.play.and.resolveTo(true);
+    audio.resume.and.resolveTo(true);
     TestBed.configureTestingModule({
       imports: [ScrollRunComponent],
       providers: [
@@ -85,6 +86,47 @@ describe('Scroll content and reaction collection', () => {
     expect(logs.entries()[0]).toEqual(jasmine.objectContaining({
       soundId: null, peakSmile: 0, predictedSmile: null, absoluteError: null
     }));
+  });
+
+  it('keeps one exposure across Statistics and ignores measurements and advancement while paused', async () => {
+    const content = await load();
+    await component.onImageLoad(content);
+    smile.update(.6, .6);
+    component.paused = true;
+    expect(audio.pause).toHaveBeenCalledTimes(1);
+    smile.update(1, 1);
+    const space = new KeyboardEvent('keydown', { code: 'Space', cancelable: true });
+    component.onKeyDown(space);
+    expect(space.defaultPrevented).toBeFalse();
+    await component.next();
+    expect(component.current()).toBe(content);
+    expect(logs.entries()).toEqual([]);
+
+    component.paused = false;
+    expect(audio.resume).toHaveBeenCalledTimes(1);
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(TestBed.inject(RunReactionService).peakSmile()).toBe(3);
+    smile.update(.8, .8);
+    await component.next();
+    expect(logs.entries()).toEqual([jasmine.objectContaining({ imageId: 8, soundId: 's', peakSmile: 4 })]);
+    expect(TestBed.inject(LogsRepository).insert).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the return from Statistics if the image loads while paused', async () => {
+    const content = await load();
+    component.paused = true;
+    await component.onImageLoad(content);
+    smile.update(1, 1);
+    expect(audio.play).not.toHaveBeenCalled();
+    expect(TestBed.inject(RunReactionService).awaitingSound()).toBeFalse();
+
+    component.paused = false;
+    await audio.play.calls.mostRecent().returnValue;
+    expect(audio.play).toHaveBeenCalledOnceWith(content.sound!.url);
+    expect(audio.resume).not.toHaveBeenCalled();
+    smile.update(.2, .2);
+    await component.next();
+    expect(logs.entries()).toEqual([jasmine.objectContaining({ soundId: 's', peakSmile: 1 })]);
   });
 
   it('requests a silent prediction when muted and ignores late load events', async () => {

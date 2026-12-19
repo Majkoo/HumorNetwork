@@ -37,12 +37,13 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Loaded!');
   });
 
-  it('only replaces the info link with the sidebar control on the scroll page', () => {
+  it('keeps the statistics link beside the toggle even when the sidebar is collapsed', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const url = spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/');
     const header = fixture.nativeElement.querySelector('#header') as HTMLElement;
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle')).toBeNull();
+    expect(header.querySelector('.stats-link')).toBeNull();
     expect(header.querySelector('.fa-info-circle')).toBeTruthy();
 
     url.and.returnValue('/scroll/run');
@@ -54,8 +55,24 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     expect(TestBed.inject(ScrollPanelService).open()).toBeFalse();
     expect(button.getAttribute('aria-expanded')).toBe('false');
-    button.click();
+    const stats = header.querySelector<HTMLAnchorElement>('.stats-link')!;
+    expect(stats.getAttribute('aria-label')).toBe('Statistics');
+    expect(stats.title).toBe('Statistics');
+    expect(stats.pathname).toBe('/scroll/stats');
+    expect(stats.nextElementSibling).toBe(button);
+
+    url.and.returnValue('/scroll/stats');
     fixture.detectChanges();
-    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(header.querySelector('.panel-toggle')).toBeNull();
+    expect(header.querySelector('.stats-link')).toBeNull();
+    expect(header.querySelector<HTMLAnchorElement>('.back-to-scroll')?.pathname).toBe('/scroll/run');
+
+    url.and.returnValue('/scroll/run');
+    fixture.detectChanges();
+    expect(header.querySelector('.panel-toggle')?.getAttribute('aria-expanded')).toBe('false');
+    const restored = header.querySelector<HTMLButtonElement>('.panel-toggle')!;
+    restored.click();
+    fixture.detectChanges();
+    expect(restored.getAttribute('aria-expanded')).toBe('true');
   });
 });

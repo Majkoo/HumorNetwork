@@ -11,8 +11,8 @@ main {
   padding-top: 60px;
 }
 
-#header.scroll-run-header {
-  // The toggle sits above the sidebar and stays reachable when it slides away.
+#header.scroll-run-header, #header.stats-header {
+  // Both actions stay reachable when the sidebar slides away.
   z-index: 1041;
   min-height: 60px;
 
@@ -26,11 +26,16 @@ main {
   }
 }
 
-.panel-toggle {
-  display: inline-flex;
+.scroll-actions {
+  display: flex;
+  gap: 8px;
   position: fixed;
   top: 8px;
   right: .75rem;
+}
+
+.stats-link, .panel-toggle {
+  display: inline-flex;
   justify-content: center;
   align-items: center;
   width: 44px;
@@ -45,30 +50,51 @@ main {
   &:hover { background: #454069; }
   &:focus-visible { outline: 3px solid #9183ff; outline-offset: 3px; }
   svg { flex: none; }
+}
+
+.panel-toggle {
   .chevron { transform-origin: 9px 12px; transition: transform var(--panel-motion); }
   &[aria-expanded=false] .chevron { transform: rotate(180deg); }
 }
 
+.back-to-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: var(--bs-dark);
+  font-weight: 600;
+  text-decoration: none;
+  &:hover { text-decoration: underline; text-underline-offset: .25em; }
+}
+
 @media (min-width: 1001px) {
-  #header.scroll-run-header {
-    right: var(--scroll-sidebar-width);
+  #header.scroll-run-header, #header.stats-header {
     padding: 24px 0 0;
-    transition: right var(--panel-motion);
     > div { max-width: none; }
     .navbar-brand { height: 48px; }
   }
 
-  .panel-toggle { top: 26px; right: 24px; }
+  #header.scroll-run-header {
+    right: var(--scroll-sidebar-width);
+    transition: right var(--panel-motion);
+  }
+
+  .scroll-actions { top: 26px; right: 24px; }
 
   .panel-closed #header.scroll-run-header {
     right: 0;
-    padding-right: 80px;
+    padding-right: 132px;
   }
 }
 
 @media (max-width: 1000px) {
-  .scroll-run-header { padding-right: 56px; }
+  .scroll-run-header { padding-right: 108px; }
   .panel-toggle svg { transform: rotate(90deg); }
+}
+
+@media (max-width: 420px) {
+  #header.stats-header .navbar-brand span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,6 +7,7 @@ export class AudioPlaybackService {
   private readonly settingsService = inject(ScrollSettingsService);
   private readonly samples = new Float32Array(2048);
   private audio: HTMLAudioElement | null = null;
+  private resumeOnReturn = false;
   private context: AudioContext | null = null;
   private source: MediaElementAudioSourceNode | null = null;
   private compressor: DynamicsCompressorNode | null = null;
@@ -61,15 +62,32 @@ export class AudioPlaybackService {
   }
 
   async play(url: string): Promise<boolean> {
+    this.resumeOnReturn = false;
     this.audio ??= this.createAudio();
     this.audio.pause();
     if (this.equalizeVolume()) this.ensureGraph();
     this.gainAdjustment = 1;
     this.updateOutputGain();
     this.audio.src = url;
+    return this.startPlayback(this.audio);
+  }
+
+  pause(): void {
+    if (!this.audio || this.audio.paused || this.audio.ended) return;
+    this.resumeOnReturn = true;
+    this.audio.pause();
+  }
+
+  async resume(): Promise<boolean> {
+    if (!this.resumeOnReturn || !this.audio) return false;
+    this.resumeOnReturn = false;
+    return this.startPlayback(this.audio);
+  }
+
+  private async startPlayback(audio: HTMLAudioElement): Promise<boolean> {
     this.resumeContext();
     try {
-      await this.audio.play();
+      await audio.play();
       return this.volume() > 0 && this.context?.state !== 'suspended';
     } catch {
       // Autoplay can be blocked before the first user interaction.
@@ -86,6 +104,7 @@ export class AudioPlaybackService {
   }
 
   stop(): void {
+    this.resumeOnReturn = false;
     if (!this.audio) return;
     this.audio.pause();
     this.audio.currentTime = 0;

@@ -1,0 +1,34 @@
+@let stats = summary();
+<h1>Statistics</h1>
+<section aria-labelledby="reactions-title">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+      <g transform="rotate(-12 120 90)">
+        <circle cx="120" cy="90" r="63" fill="#ffda70" />
+        <path d="M101 68v12m38-12v12" stroke-width="9" />
+        <path d="M90 100a32 32 0 0 0 60 0" />
+      </g>
+      <path d="M37 33v24M25 45h24m145 81v16m-8-8h16" />
+      <circle cx="202" cy="48" r="10" fill="#9183ff" />
+      <circle cx="38" cy="124" r="7" fill="#62e8b5" />
+    </svg>
+  </div>
+  <div class="summary">
+    <h2 id="reactions-title">Your reactions</h2>
+    @if (stats.count) {
+      <dl>
+        <div>
+          <dt>Measured reactions</dt>
+          <dd>{{ stats.count | number }}</dd>
+        </div>
+        <div>
+          <dt>Average peak smile</dt>
+          <dd>{{ stats.average | number:'1.1-1' }} <small>/ {{ maxSmile }}</small></dd>
+        </div>
+      </dl>
+    } @else {
+      <p>Your first reaction will appear here after you scroll to the next image with the camera enabled.</p>
+    }
+  </div>
+</section>
+<p class="privacy"><i class="fa fa-lock" aria-hidden="true"></i> Your reactions stay on this device.</p>

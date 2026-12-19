@@ -11,11 +11,10 @@ The mockups use illustrative scores. This plan follows the [local learning and p
 [View the Scroll mockup with the Data tab open](claude-design-scroll-data.png)
 
 - Add a bar chart icon in the Scroll header, immediately to the left of the panel toggle. Match the toggle's size and style. Give it a “Statistics” tooltip and accessible name. Keep it visible when the panel is collapsed.
-- Add a second entry point below **Training** in the **Data** tab. The link reads “View your preferences →”.
-- Both entries open the same full-page Statistics view. Pause playback, automatic advancement and reaction measurement while the user is away from Scroll.
+- The header icon opens the full-page Statistics view. Pause playback, automatic advancement and reaction measurement while the user is away from Scroll.
 - Offer **Back to scrolling** in the header. Restore the current image and sound, the selected panel tab and the panel's expanded or collapsed state.
 
-**Ready when** both entry points work and a round trip preserves the current pair without recording a duplicate reaction.
+**Ready when** the header icon works with the panel open or collapsed and a round trip preserves the current pair without recording a duplicate reaction.
 
 ## Phase 2 — Show the best pairs and personal preferences
 
@@ -62,4 +61,4 @@ After the first successful training run on this device, show a one-time, dismiss
 >
 > **View predictions →**
 
-**Ready when** the hint opens **Best pairs**, never interrupts playback and stays dismissed across sessions. Both permanent entry points remain available.
+**Ready when** the hint opens **Best pairs**, never interrupts playback and stays dismissed across sessions. The header icon remains available.

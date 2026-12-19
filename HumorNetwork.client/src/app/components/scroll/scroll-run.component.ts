@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, Input, OnInit, signal } from '@angular/core';
 import { ServedContent } from '../../models/content.model';
 import { ContentServingService } from '../../services/content-serving.service';
 import { AudioPlaybackService } from './audio-settings/audio-playback.service';
@@ -14,11 +14,19 @@ export class ScrollRunComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly audio = inject(AudioPlaybackService);
   private readonly reactions = inject(RunReactionService);
+  private loadedWhilePaused = false;
 
   readonly current = signal<ServedContent | null>(null);
   readonly loading = signal(false);
   readonly imageLoading = signal(false);
   readonly error = signal<string | null>(null);
+
+  @Input() set paused(value: boolean) {
+    if (this.reactions.paused === value) return;
+    this.reactions.paused = value;
+    if (value) this.audio.pause();
+    else void this.resume();
+  }
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -31,8 +39,21 @@ export class ScrollRunComponent implements OnInit {
     void this.next();
   }
 
+  private async resume(): Promise<void> {
+    const content = this.current();
+    if (!content) {
+      // The deferred run may have mounted after navigation to Statistics.
+      if (!this.error()) await this.next();
+    } else if (this.loadedWhilePaused) {
+      this.loadedWhilePaused = false;
+      await this.onImageLoad(content);
+    } else if (content.sound && await this.audio.resume()) {
+      this.reactions.soundStarted(content);
+    }
+  }
+
   async next(): Promise<void> {
-    if (this.loading()) return;
+    if (this.reactions.paused || this.loading()) return;
     this.reactions.finish();
     this.audio.stop();
     this.loading.set(true);
@@ -54,7 +75,7 @@ export class ScrollRunComponent implements OnInit {
 
   @HostListener('document:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
-    if (event.code !== 'Space' || event.repeat || !this.current() ||
+    if (this.reactions.paused || event.code !== 'Space' || event.repeat || !this.current() ||
         event.altKey || event.ctrlKey || event.metaKey) return;
 
     const target = event.target;
@@ -67,6 +88,10 @@ export class ScrollRunComponent implements OnInit {
 
   async onImageLoad(content: ServedContent): Promise<void> {
     if (this.current() !== content || !this.imageLoading()) return;
+    if (this.reactions.paused) {
+      this.loadedWhilePaused = true;
+      return;
+    }
     this.imageLoading.set(false);
     this.reactions.start(content);
     if (content.sound && await this.audio.play(content.sound.url)) {

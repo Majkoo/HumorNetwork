@@ -5,7 +5,6 @@
 // ---------------------------------------
 
 import { Routes } from '@angular/router';
-import { AuthGuard } from './services/auth-guard';
 
 export const routes: Routes = [
   {
@@ -23,10 +22,12 @@ export const routes: Routes = [
     loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollComponent),
     children: [
       { path: '', redirectTo: 'run', pathMatch: 'full' },
+      // The parent keeps the run mounted while a child page is open.
+      { path: 'run', children: [], title: 'Scroll' },
       {
-        path: 'run',
-        loadComponent: () => import('./components/scroll/scroll-run.component').then(m => m.ScrollRunComponent),
-        title: 'Scroll'
+        path: 'stats',
+        loadComponent: () => import('./components/scroll/statistics/statistics.component').then(m => m.StatisticsComponent),
+        title: 'Statistics'
       }
     ]
   },
