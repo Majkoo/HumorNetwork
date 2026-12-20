@@ -1,6 +1,7 @@
 import { inject, Injectable, OnDestroy, signal } from '@angular/core';
-import { CatalogIds, ContentId, ContentSuggestion, RankedPair, RecommendationSettings } from '../models/content.model';
+import { CatalogIds, ContentId, ContentPair, ContentSuggestion, RankedPair, RecommendationSettings } from '../models/content.model';
 import { ModelRepository } from '../repositories/model.repository';
+import { isValidSmile } from '../utils/smile-score';
 import { LogsService } from './logs.service';
 import { DEFAULT_RECOMMENDATIONS, ML_CONFIG as config } from './ml/ml-config';
 import { ReactionHistory } from './ml/reaction-history';
@@ -50,16 +51,30 @@ export class MlService implements OnDestroy {
   }
 
   // Statistics can restore a checkpoint, but never train, sample a suggestion or advance the session.
-  bestPairs(ids: CatalogIds, signal: AbortSignal): Promise<RankedPair[]> {
+  private readModel<T>(ids: CatalogIds, signal: AbortSignal,
+    read: (history: ReactionHistory, through: string, network: ReactionNetwork) => T | Promise<T>): Promise<T | null> {
     return this.enqueue(async () => {
       await this.logs.ready;
-      if (signal.aborted) return [];
+      if (signal.aborted) return null;
       if (this.disabled) throw new Error('Model unavailable');
       const history = new ReactionHistory(ids, this.logs.entries());
-      if (history.samples.length < config.warmup) return [];
+      if (history.samples.length < config.warmup) return null;
       const network = await this.loadNetwork(ids, history.samples);
-      if (signal.aborted || this.trainedThrough === undefined) return [];
-      return rankPairs(history, this.trainedThrough, network, signal);
+      if (signal.aborted || this.trainedThrough === undefined) return null;
+      return read(history, this.trainedThrough, network);
+    });
+  }
+
+  async bestPairs(ids: CatalogIds, signal: AbortSignal): Promise<RankedPair[]> {
+    return await this.readModel(ids, signal, (history, through, network) =>
+      rankPairs(history, through, network, signal)) ?? [];
+  }
+
+  predictionFor(ids: CatalogIds, pair: ContentPair, signal: AbortSignal): Promise<number | null> {
+    return this.readModel(ids, signal, (history, through, network) => {
+      if (!history.trainedPairs([pair], through).length) return null;
+      const [score] = network.predict([pair]);
+      return isValidSmile(score) ? score : null;
     });
   }
 

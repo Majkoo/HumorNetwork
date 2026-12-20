@@ -1,21 +1,26 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, resource } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, resource } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { ContentServingService } from '../../../services/content-serving.service';
 import { LogsService } from '../../../services/logs.service';
 import { MAX_SMILE, ML_CONFIG } from '../../../services/ml/ml-config';
+import { ScrollPanelService } from '../../../services/scroll-panel.service';
 import { BestPairsComponent } from './best-pairs.component';
 import { preferences } from './preferences';
+import { ReactionRatingComponent } from './reaction-rating.component';
 
 @Component({
   selector: 'app-statistics',
-  imports: [DecimalPipe, RouterLink, BestPairsComponent],
+  imports: [DecimalPipe, RouterLink, RouterOutlet, BestPairsComponent, ReactionRatingComponent],
   templateUrl: './statistics.component.html',
   styleUrl: './statistics.component.scss'
 })
 export class StatisticsComponent {
   private readonly logs = inject(LogsService);
   private readonly serving = inject(ContentServingService);
+  private readonly injector = inject(Injector);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  protected readonly panel = inject(ScrollPanelService);
   protected readonly maxSmile = MAX_SMILE;
   protected readonly warmup = ML_CONFIG.warmup;
   protected readonly summary = computed(() => preferences(this.logs.entries()));
@@ -27,4 +32,11 @@ export class StatisticsComponent {
       return this.serving.bestPairs(abortSignal);
     }
   });
+  protected readonly pairs = computed(() => this.ranking.hasValue() ? this.ranking.value() : []);
+
+  protected restoreSelection(): void {
+    afterNextRender(() => {
+      this.host.querySelector<HTMLAnchorElement>('a[aria-current="true"]')?.focus({ preventScroll: true });
+    }, { injector: this.injector });
+  }
 }

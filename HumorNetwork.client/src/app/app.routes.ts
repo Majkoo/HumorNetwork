@@ -9,6 +9,7 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
     loadComponent: () => import('./components/home/home.component').then(m => m.HomeComponent),
     title: 'Home'
   },
@@ -18,16 +19,23 @@ export const routes: Routes = [
     title: 'Login'
   },
   {
-    path: 'scroll',
+    // Keep the paused run and its local services alive for both /scroll and /pair.
+    path: '',
     loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollComponent),
     children: [
-      { path: '', redirectTo: 'run', pathMatch: 'full' },
-      // The parent keeps the run mounted while a child page is open.
-      { path: 'run', children: [], title: 'Scroll' },
+      { path: 'scroll', redirectTo: 'scroll/run', pathMatch: 'full' },
+      { path: 'scroll/run', children: [], title: 'Scroll' },
       {
-        path: 'stats',
+        path: '',
         loadComponent: () => import('./components/scroll/statistics/statistics.component').then(m => m.StatisticsComponent),
-        title: 'Statistics'
+        children: [
+          { path: 'scroll/stats', children: [], title: 'Statistics' },
+          {
+            path: 'pair/:imageId/:soundId',
+            loadComponent: () => import('./components/scroll/statistics/pair-player.component').then(m => m.PairPlayerComponent),
+            title: 'Play pair'
+          }
+        ]
       }
     ]
   },

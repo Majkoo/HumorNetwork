@@ -1,4 +1,4 @@
-import { ContentId } from '../../../models/content.model';
+import { ContentId, PairMedia } from '../../../models/content.model';
 import { ReactionLogEntry } from '../../../models/reaction-log-entry.model';
 import { isValidSmile } from '../../../utils/smile-score';
 
@@ -8,6 +8,34 @@ interface Rating {
   thumbnail?: string;
   count: number;
   total: number;
+}
+
+export type MeasuredRating = Rating & { average: number };
+
+export function pairHistory(logs: readonly ReactionLogEntry[], pair: PairMedia) {
+  const other: ReactionLogEntry[] = [];
+  let seen = false;
+  let count = 0;
+  let total = 0;
+  for (const log of logs) {
+    const image = log.imageId === pair.image.id;
+    const sound = log.soundId === pair.sound.id;
+    if (image && sound) {
+      seen = true;
+      if (isValidSmile(log.peakSmile)) {
+        count++;
+        total += log.peakSmile;
+      }
+    } else if (image || sound) {
+      other.push(log);
+    }
+  }
+  const { images, sounds } = preferences(other);
+  return {
+    seen, count, average: count ? total / count : null,
+    image: images.find(item => item.id === pair.image.id),
+    sound: sounds.find(item => item.id === pair.sound.id)
+  };
 }
 
 // The CDN often uses a filename (ID, slug and upload suffix) as the display name.

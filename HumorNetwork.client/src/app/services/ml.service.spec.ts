@@ -69,6 +69,10 @@ describe('MlService', () => {
     TestBed.resetTestingModule();
     const reopened = create();
     const save = spyOn(TestBed.inject(ModelRepository), 'save').and.callThrough();
+    const signal = new AbortController().signal;
+    const forecast = await reopened.predictionFor(ids, { imageId: 'meme', soundId: 0 }, signal);
+    expect(forecast).toBeCloseTo(first.predictedSmile, 6);
+    expect(await reopened.predictionFor(ids, { imageId: 'untrained', soundId: 0 }, signal)).toBeNull();
     const ranking = await reopened.bestPairs(ids, new AbortController().signal);
     expect(ranking.length).toBe(1);
     expect(ranking[0].seen).toBeTrue();

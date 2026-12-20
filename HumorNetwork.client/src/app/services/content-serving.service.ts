@@ -1,10 +1,16 @@
 import { inject, Injectable } from '@angular/core';
 import {
-  CatalogIds, ContentCatalog, ContentPair, ContentSuggestion, RankedContent, ServedImage, ServedSound
+  CatalogIds, ContentCatalog, ContentId, ContentPair, ContentSuggestion, PairMedia, RankedContent, ServedImage, ServedSound
 } from '../models/content.model';
 import { ContentApiService } from './content-api.service';
 import { MlService } from './ml.service';
 import { ScrollSettingsService } from './scroll-settings.service';
+
+function catalogId(segment: string, ids: readonly ContentId[]): ContentId {
+  // Match a numeric ID only if it round-trips exactly (no exponents or leading zeros).
+  const numeric = Number(segment);
+  return String(numeric) === segment && ids.includes(numeric) ? numeric : segment;
+}
 
 @Injectable()
 export class ContentServingService {
@@ -34,9 +40,33 @@ export class ContentServingService {
   async bestPairs(signal: AbortSignal): Promise<RankedContent[]> {
     const pairs = await this.ml.bestPairs(await this.catalogIds(), signal);
     return pairs.map(pair => ({
-      image: this.getImg(pair), sound: this.getSound(pair)!,
+      ...this.media(pair),
       predictedSmile: pair.predictedSmile, seen: pair.seen
     }));
+  }
+
+  // Resolve the exact pair and a fallback for visitors without a personal ranking.
+  async resolvePair(imageId: string, soundId: string) {
+    const { images, sounds } = await this.catalogIds();
+    const pair = this.media({ imageId: catalogId(imageId, images), soundId: catalogId(soundId, sounds) });
+    const next = images.length * sounds.length <= 1 ? null : this.media({
+      imageId: images[(images.indexOf(pair.image.id) + 1) % images.length],
+      soundId: sounds[(sounds.indexOf(pair.sound.id) + 1) % sounds.length]
+    });
+    return { pair, next };
+  }
+
+  async predictionFor(pair: PairMedia, signal: AbortSignal): Promise<number | null> {
+    return this.ml.predictionFor(await this.catalogIds(), {
+      imageId: pair.image.id, soundId: pair.sound.id
+    }, signal);
+  }
+
+  private media(pair: ContentPair): PairMedia {
+    const image = this.getImg(pair);
+    const sound = this.getSound(pair);
+    if (!sound) throw new Error('Missing sound');
+    return { image, sound };
   }
 
   getImg({ imageId }: ContentPair): ServedImage {

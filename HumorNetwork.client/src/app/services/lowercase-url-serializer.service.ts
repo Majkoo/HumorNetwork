@@ -11,6 +11,8 @@ import { Utilities } from "./utilities";
 @Injectable()
 export class LowerCaseUrlSerializer extends DefaultUrlSerializer {
   override parse(url: string): UrlTree {
+    // The catalog can contain case-sensitive string IDs.
+    if (/^\/pair\//i.test(url)) return super.parse('/pair/' + url.slice(6));
     const possibleSeparators = /[?;#]/;
     const indexOfSeparator = url.search(possibleSeparators);
     let processedUrl: string;

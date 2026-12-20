@@ -1,5 +1,5 @@
 import { ReactionLogEntry } from '../../../models/reaction-log-entry.model';
-import { preferences, soundLabel } from './preferences';
+import { pairHistory, preferences, soundLabel } from './preferences';
 
 describe('Measured preferences', () => {
   const entry: ReactionLogEntry = {
@@ -25,5 +25,22 @@ describe('Measured preferences', () => {
     expect(stats.sounds.map(s => s.label)).toEqual(['Huh?', '#1']);
     expect(soundLabel(102777, '102777-vine-boom-sound-effect_KT89XIq')).toBe('Vine boom');
     expect(soundLabel(0, 'DJ Stop')).toBe('DJ Stop');
+  });
+
+  it('distinguishes exact replays from reactions to the same media in other combinations', () => {
+    const pair = {
+      image: { id: 1, url: 'a.jpg', vendorUrl: null },
+      sound: { id: 0, url: 'huh.mp3', name: 'Huh?' }
+    };
+    const others = [{ ...entry, imageId: 2, peakSmile: 1 }, { ...entry, soundId: 2, peakSmile: 3 }];
+    expect(pairHistory(others, pair).seen).toBeFalse();
+    const unmeasured = pairHistory([...others, { ...entry, peakSmile: null }], pair);
+    expect(unmeasured.seen).toBeTrue();
+    expect(unmeasured.average).toBeNull();
+    const stats = pairHistory([...others, entry, { ...entry, peakSmile: 0 }], pair);
+    expect(stats.average).toBe(2);
+    expect(stats.count).toBe(2);
+    expect(stats.image?.average).toBe(3);
+    expect(stats.sound?.average).toBe(1);
   });
 });

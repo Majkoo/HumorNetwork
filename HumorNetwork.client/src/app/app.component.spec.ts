@@ -67,6 +67,11 @@ describe('AppComponent', () => {
     expect(header.querySelector('.stats-link')).toBeNull();
     expect(header.querySelector<HTMLAnchorElement>('.back-to-scroll')?.pathname).toBe('/scroll/run');
 
+    url.and.returnValue('/pair/1042/102777');
+    fixture.detectChanges();
+    expect(header.querySelector('.panel-toggle')).toBeNull();
+    expect(header.querySelector<HTMLAnchorElement>('.back-to-scroll')?.pathname).toBe('/scroll/stats');
+
     url.and.returnValue('/scroll/run');
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle')?.getAttribute('aria-expanded')).toBe('false');

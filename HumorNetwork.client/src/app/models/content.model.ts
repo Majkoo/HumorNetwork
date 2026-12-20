@@ -38,9 +38,12 @@ export interface RankedPair extends ContentPair {
   readonly seen: boolean;
 }
 
-export interface RankedContent {
+export interface PairMedia {
   readonly image: ServedImage;
   readonly sound: ServedSound;
+}
+
+export interface RankedContent extends PairMedia {
   readonly predictedSmile: number;
   readonly seen: boolean;
 }

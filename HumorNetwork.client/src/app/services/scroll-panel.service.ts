@@ -8,7 +8,11 @@ export class ScrollPanelService {
   readonly open = this.expanded.asReadonly();
 
   get showingStatistics(): boolean {
-    return this.router.url.startsWith('/scroll/stats');
+    return this.router.url.startsWith('/scroll/stats') || this.showingPair;
+  }
+
+  get showingPair(): boolean {
+    return this.router.url.startsWith('/pair/');
   }
 
   toggle(): void {

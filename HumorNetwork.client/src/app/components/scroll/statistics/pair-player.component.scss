@@ -1,0 +1,85 @@
+:host {
+  position: fixed;
+  inset: 60px 0 0;
+  overflow-y: auto;
+  background: var(--bs-body-bg);
+}
+
+.player {
+  padding: clamp(2rem, 5vh, 4rem) var(--gap);
+  max-width: 76rem;
+  margin: auto;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  padding: 2.5rem 1.5rem 1.5rem;
+  gap: clamp(1.5rem, 4vh, 3rem);
+  background: var(--bs-dark);
+  color: #cbc8df;
+}
+
+h2, strong {
+  font-weight: 750;
+  letter-spacing: -.035em;
+  color: var(--bs-light);
+}
+
+h2 { font-size: clamp(1.6rem, 2.5vw, 2.1rem); margin: 0; }
+h3 { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .12em; color: #c5b7ff; }
+p { margin: .65rem 0 0; }
+
+.score {
+  display: block;
+  line-height: 1.15;
+  font-size: clamp(3rem, 4.5vw, 4.25rem);
+  color: var(--bs-success);
+  small { font-size: .55em; color: var(--bs-light); }
+}
+
+.previous {
+  padding-top: 1.75rem;
+  border-top: 1px solid #ffffff50;
+  h2 { font-size: 1.45rem; }
+  app-reaction-rating { margin-top: 1.25rem; }
+}
+
+.next {
+  margin-top: auto;
+  a {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .8rem;
+    color: var(--bs-dark);
+    border-radius: 1rem;
+    background: #d3c7ff;
+    font-weight: 700;
+    text-decoration: none;
+    &:hover { background: #e6dfff; }
+    &:focus-visible { outline: 3px solid var(--bs-success); outline-offset: 3px; }
+  }
+  img { width: 3.25rem; aspect-ratio: 1; object-fit: cover; border-radius: .65rem; }
+  span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  strong { color: inherit; }
+}
+
+.privacy { margin-top: 0; font-size: .85rem; i { margin-right: .4rem; } }
+
+@media (min-width: 1001px) {
+  :host { right: var(--scroll-sidebar-width); }
+  .player { height: 100%; min-height: 32rem; }
+  aside {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: var(--scroll-sidebar-width);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 1000px) {
+  aside { padding-inline: var(--gap); }
+  .player { padding-top: 1.75rem; }
+}

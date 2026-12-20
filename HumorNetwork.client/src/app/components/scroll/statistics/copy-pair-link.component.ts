@@ -1,0 +1,67 @@
+import { DOCUMENT, Location } from '@angular/common';
+import { Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { PairMedia } from '../../../models/content.model';
+
+// Keep the shareable URL independent of the sender's ranking, history and model.
+export function pairRoute(pair: PairMedia) {
+  return ['/pair', pair.image.id, pair.sound.id];
+}
+
+@Component({
+  selector: 'app-copy-pair-link',
+  template: `
+    <button type="button" (click)="copy()" [class.compact]="compact()" title="Copy link" aria-label="Copy link">
+      <i class="fa" [class.fa-link]="!copied()" [class.fa-check]="copied()" aria-hidden="true"></i>
+      @if (!compact()) { {{ copied() ? 'Copied!' : 'Copy link' }} }
+    </button>
+    <span role="status" class="visually-hidden">{{ copied() ? 'Link copied' : '' }}</span>
+  `,
+  styles: `
+    :host { display: inline-flex; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      min-height: 44px;
+      padding: .5rem 1.1rem;
+      border: 2px solid var(--bs-dark);
+      border-radius: 2rem;
+      color: var(--bs-dark);
+      background: transparent;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .compact { width: 44px; padding: 0; font-size: 1.2rem; }
+    button:hover { background: #e6e1f4; }
+    button:focus-visible { outline: 3px solid #7666d6; outline-offset: 3px; }
+    @media (max-width: 380px) { button { padding-inline: .75rem; } }
+  `
+})
+export class CopyPairLinkComponent {
+  readonly pair = input.required<PairMedia>();
+  readonly compact = input(false);
+  protected readonly copied = signal(false);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly document = inject(DOCUMENT);
+  private timer?: number;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => window.clearTimeout(this.timer));
+  }
+
+  protected async copy(): Promise<void> {
+    const path = this.router.serializeUrl(this.router.createUrlTree(pairRoute(this.pair())));
+    const url = new URL(this.location.prepareExternalUrl(path), this.document.baseURI).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      this.copied.set(true);
+      window.clearTimeout(this.timer);
+      this.timer = window.setTimeout(() => this.copied.set(false), 2000);
+    } catch {
+      window.prompt('Copy this link', url);
+    }
+  }
+}

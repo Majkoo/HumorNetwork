@@ -1,0 +1,27 @@
+@let media = pair();
+<div class="frame">
+  @if (image() === 'error') {
+    <p role="alert">This image couldn’t be loaded.</p>
+    <button type="button" (click)="image.set('loading')">Try again</button>
+  } @else {
+    <img [src]="media.image.url" [alt]="'Image #' + media.image.id" (load)="imageReady()" (error)="image.set('error')">
+  }
+</div>
+<h1>
+  <i class="fa fa-volume-up" aria-hidden="true"></i>
+  <span>{{ soundLabel(media.sound.id, media.sound.name) }}</span>
+  <img src="images/sound-wave.svg" alt="">
+</h1>
+<div class="actions">
+  <button type="button" class="play" (click)="play()" [disabled]="image() !== 'ready' || playback() === 'starting'">
+    @if (playback() === 'played') {
+      <i class="fa fa-repeat" aria-hidden="true"></i> Play again
+    } @else {
+      <i class="fa fa-play" aria-hidden="true"></i> {{ audio.volume() ? 'Play pair' : 'Play with sound' }}
+    }
+  </button>
+  <app-copy-pair-link [pair]="media" />
+</div>
+@if (playback() === 'blocked') {
+  <p role="alert">Sound couldn’t start. Press Play to try again.</p>
+}

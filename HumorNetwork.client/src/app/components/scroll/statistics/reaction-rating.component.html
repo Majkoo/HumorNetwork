@@ -1,0 +1,12 @@
+@let item = rating();
+@if (item.thumbnail) {
+  <img [src]="item.thumbnail" alt="">
+} @else {
+  <i class="fa fa-volume-up" aria-hidden="true"></i>
+}
+<div>
+  <div class="item-title" [title]="item.label">{{ item.label }}</div>
+  {{ item.count | number }} {{ item.count === 1 ? 'reaction' : 'reactions' }}
+</div>
+<strong><span class="visually-hidden">Average peak smile</span>{{ item.average | number:'1.1-1' }}</strong>
+<span class="track" aria-hidden="true"><span [style.width.%]="100 * item.average / maxSmile"></span></span>

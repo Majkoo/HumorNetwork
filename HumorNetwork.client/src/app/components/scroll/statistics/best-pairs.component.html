@@ -1,6 +1,6 @@
 <ol class="pairs">
   @for (pair of visible(); track $index; let i = $index) {
-    <li [class.featured]="i === 0">
+    <li [class.featured]="i === 0" [class.selected]="selected() === i">
       <span class="rank">#{{ i + 1 }}</span>
       <div class="picture">
         <img [src]="pair.image.url" [alt]="'Image #' + pair.image.id">
@@ -13,14 +13,19 @@
         <span class="new">New pair</span>
       }
       @if (i === 0) {
-        <svg class="wave" viewBox="0 0 230 36" aria-hidden="true">
-          <path d="M3 17v2m11-6v10m11-15v20m11-23v26m11-20v14m11-9v4m11-7v10m11-18v26m11-28v30m11-25v20m11-14v8m11-6v4m11-11v18m11-23v28m11-23v18m11-12v6m11-8v10m11-15v20m11-17v14m11-9v4m11-3v2"/>
-        </svg>
+        <img class="wave" src="images/sound-wave.svg" alt="">
       }
       <strong class="prediction">
         <span class="visually-hidden">Predicted smile</span>
         {{ pair.predictedSmile | number:'1.2-2' }} <small>/ {{ maxSmile }}</small>
       </strong>
+      <div class="actions">
+        <a [routerLink]="pairRoute(pair)" info="play-pair" (click)="selected.set(i)"
+           [attr.aria-label]="'Play pair ' + (i + 1) + ', ' + pair.label" [attr.aria-current]="selected() === i">
+          <i class="fa fa-play" aria-hidden="true"></i> <span>Play pair</span>
+        </a>
+        <app-copy-pair-link [pair]="pair" [compact]="true" />
+      </div>
     </li>
   }
 </ol>

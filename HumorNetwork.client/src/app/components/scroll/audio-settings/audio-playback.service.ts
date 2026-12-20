@@ -8,6 +8,7 @@ export class AudioPlaybackService {
   private readonly samples = new Float32Array(2048);
   private audio: HTMLAudioElement | null = null;
   private resumeOnReturn = false;
+  private overrideMute = false;
   private context: AudioContext | null = null;
   private source: MediaElementAudioSourceNode | null = null;
   private compressor: DynamicsCompressorNode | null = null;
@@ -61,7 +62,12 @@ export class AudioPlaybackService {
     this.resumeContext();
   }
 
-  async play(url: string): Promise<boolean> {
+  private playbackVolume(): number {
+    return this.overrideMute && !this.volume() ? this.settingsService.audio().lastAudibleVolume : this.volume();
+  }
+
+  async play(url: string, overrideMute = false): Promise<boolean> {
+    this.overrideMute = overrideMute;
     this.resumeOnReturn = false;
     this.audio ??= this.createAudio();
     this.audio.pause();
@@ -88,7 +94,7 @@ export class AudioPlaybackService {
     this.resumeContext();
     try {
       await audio.play();
-      return this.volume() > 0 && this.context?.state !== 'suspended';
+      return this.playbackVolume() > 0 && this.context?.state !== 'suspended';
     } catch {
       // Autoplay can be blocked before the first user interaction.
       return false;
@@ -136,7 +142,7 @@ export class AudioPlaybackService {
     const analyser = context.createAnalyser();
     analyser.fftSize = this.samples.length;
     const outputGain = context.createGain();
-    outputGain.gain.value = this.volume() / 100;
+    outputGain.gain.value = this.playbackVolume() / 100;
     const limiter = context.createDynamicsCompressor();
     limiter.threshold.value = -6;
     limiter.knee.value = 0;
@@ -203,7 +209,7 @@ export class AudioPlaybackService {
   }
 
   private updateOutputGain(): void {
-    const level = this.volume() / 100;
+    const level = this.playbackVolume() / 100;
     if (!this.context || !this.outputGain) {
       if (this.audio) this.audio.volume = level;
       return;

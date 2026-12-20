@@ -1,0 +1,64 @@
+<section class="player">
+  @if (media.error()) {
+    <div role="alert">
+      <h1>Pair unavailable</h1>
+      <p>Check the link or try loading the catalog again.</p>
+      <button type="button" class="btn btn-primary rounded-pill" (click)="media.reload()">Try again</button>
+    </div>
+  } @else if (pair(); as current) {
+    <!-- A new pair owns a fresh audio element, even if it shares the previous image. -->
+    @for (item of [current]; track item) {
+      <app-pair-playback [pair]="item" />
+    }
+  } @else {
+    <p role="status">Loading pair…</p>
+  }
+</section>
+
+<aside aria-labelledby="pair-title">
+  <h2 id="pair-title">About this pair</h2>
+  @if (history(); as stats) {
+    <section>
+      <h3>Model prediction</h3>
+      @if (prediction.isLoading()) {
+        <p role="status">Checking your local model…</p>
+      } @else if (prediction.hasValue() && prediction.value() !== null) {
+        <strong class="score">{{ prediction.value() | number:'1.2-2' }} <small>/ {{ maxSmile }}</small></strong>
+      } @else {
+        <p>No prediction for this pair on this device yet.</p>
+      }
+      @if (stats.count) {
+        <p>Average peak smile for this pair <strong>{{ stats.average | number:'1.1-1' }} / {{ maxSmile }}</strong>
+          ({{ stats.count }} {{ stats.count === 1 ? 'reaction' : 'reactions' }})</p>
+      } @else if (!stats.seen) {
+        <p>New pair on this device.</p>
+      } @else {
+        <p>No measured reaction for this pair yet.</p>
+      }
+    </section>
+
+    @if (stats.image || stats.sound) {
+      <section class="previous">
+        <h2>Your previous reactions</h2>
+        <p>Average peak smile in other combinations</p>
+        @if (stats.image) { <app-reaction-rating [rating]="stats.image" /> }
+        @if (stats.sound) { <app-reaction-rating [rating]="stats.sound" /> }
+      </section>
+    }
+
+    @if (next(); as following) {
+      <section class="next">
+        <h3>Next pair</h3>
+        <a [routerLink]="pairRoute(following)" info="play-pair" [replaceUrl]="true" aria-label="Next pair">
+          <img [src]="following.image.url" alt="">
+          <span>{{ soundLabel(following.sound.id, following.sound.name) }}</span>
+          @if (following.predictedSmile !== null) {
+            <strong>{{ following.predictedSmile | number:'1.2-2' }} / {{ maxSmile }}</strong>
+          }
+          <i class="fa fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </section>
+    }
+  }
+  <p class="privacy"><i class="fa fa-lock" aria-hidden="true"></i> Replays don’t train your model.</p>
+</aside>
