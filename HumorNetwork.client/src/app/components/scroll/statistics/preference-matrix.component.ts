@@ -1,34 +1,26 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, resource, signal, viewChildren } from '@angular/core';
 import { ContentId } from '../../../models/content.model';
 import { ContentServingService } from '../../../services/content-serving.service';
 import { MAX_SMILE } from '../../../services/ml/ml-config';
 import { MatrixSelectionComponent } from './matrix-selection.component';
 import { MeasuredRating, preferences, soundLabel } from './preferences';
 
-const pageSize = 3;
+const matrixSize = 9;
 
-function axis<T>(label: string, ratings: () => MeasuredRating[], catalog: () => ReadonlyMap<ContentId, T> | undefined) {
-  const items = computed(() => {
-    const media = catalog();
-    if (!media) return [];
-    const ids = new Set(ratings().map(item => item.id).filter(id => media.has(id)));
-    // A short history can still show playable examples with no prediction.
-    for (const id of media.keys()) {
-      if (ids.size >= pageSize) break;
-      ids.add(id);
-    }
-    return Array.from(ids, id => media.get(id)!);
-  });
-  const page = signal(0);
-  const pages = computed(() => Math.ceil(items().length / pageSize));
-  const visible = computed(() => {
-    // Keep three choices on the last page when possible.
-    const start = Math.max(0, Math.min(page() * pageSize, items().length - pageSize));
-    return items().slice(start, start + pageSize);
-  });
-  const selected = linkedSignal({ source: visible, computation: () => 0 });
-  return { label, page, pages, visible, selected };
+function topMedia<T>(ratings: readonly MeasuredRating[], catalog: ReadonlyMap<ContentId, T> | undefined): T[] {
+  if (!catalog) return [];
+  const ids = new Set<ContentId>();
+  for (const { id } of ratings) {
+    if (catalog.has(id)) ids.add(id);
+    if (ids.size === matrixSize) break;
+  }
+  // Fill a short history with playable catalog items, leaving untrained scores blank.
+  for (const id of catalog.keys()) {
+    if (ids.size === matrixSize) break;
+    ids.add(id);
+  }
+  return Array.from(ids, id => catalog.get(id)!);
 }
 
 @Component({
@@ -42,12 +34,10 @@ export class PreferenceMatrixComponent {
   private readonly serving = inject(ContentServingService);
   protected readonly media = resource({ loader: () => this.serving.availableMedia() });
   private readonly catalog = computed(() => this.media.hasValue() ? this.media.value() : undefined);
-  protected readonly images = axis('Images', () => this.ratings().images, () => this.catalog()?.images);
-  protected readonly sounds = axis('Sounds', () => this.ratings().sounds, () => this.catalog()?.sounds);
-  protected readonly axes = [this.images, this.sounds];
-
-  private readonly pairs = computed(() => this.images.visible().flatMap(image =>
-    this.sounds.visible().map(sound => ({ image, sound }))));
+  private readonly images = computed(() => topMedia(this.ratings().images, this.catalog()?.images));
+  private readonly sounds = computed(() => topMedia(this.ratings().sounds, this.catalog()?.sounds));
+  private readonly pairs = computed(() => this.images().flatMap(image =>
+    this.sounds().map(sound => ({ image, sound }))));
   protected readonly predictions = resource({
     params: () => this.pairs().length ? this.pairs() : undefined,
     loader: ({ params, abortSignal }) => this.serving.predictionsFor(params, abortSignal)
@@ -66,18 +56,34 @@ export class PreferenceMatrixComponent {
   });
   protected readonly rows = computed(() => {
     const { low, high } = this.scale();
-    const sounds = this.sounds.visible();
-    return this.images.visible().map((image, i) => sounds.map((sound, j) => {
+    const sounds = this.sounds();
+    return this.images().map((image, i) => sounds.map((sound, j) => {
       const predictedSmile = this.scores()[i * sounds.length + j] ?? null;
       const strength = predictedSmile === null ? null : (predictedSmile - low) / (high - low);
       return { image, sound, label: soundLabel(sound.id, sound.name), predictedSmile, strength };
     }));
   });
-  protected readonly row = computed(() => this.rows()[this.images.selected()]);
-  protected readonly selected = computed(() => this.row()?.[this.sounds.selected()]);
+  protected readonly selection = signal({ row: 0, column: 0 });
+  protected readonly row = computed(() => this.rows()[this.selection().row]);
+  protected readonly selected = computed(() => this.row()?.[this.selection().column]);
+  private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('cellButton');
 
-  protected select(i: number, j: number): void {
-    this.images.selected.set(i);
-    this.sounds.selected.set(j);
+  // One tab stop for the matrix, with arrow keys to compare adjacent pairs.
+  protected move(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    let { row, column } = this.selection();
+    switch (event.key) {
+      case 'ArrowUp': row--; break;
+      case 'ArrowDown': row++; break;
+      case 'ArrowLeft': column--; break;
+      case 'ArrowRight': column++; break;
+      default: return;
+    }
+    event.preventDefault();
+    if (!this.rows()[row]?.[column]) return;
+    this.selection.set({ row, column });
+    const button = this.buttons()[row * this.sounds().length + column].nativeElement;
+    button.focus({ preventScroll: true });
+    button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 }
