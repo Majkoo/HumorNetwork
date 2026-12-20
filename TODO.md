@@ -9,6 +9,7 @@
 9. When going onto "stats" - if there is little data, the app should tell the user that there is very little data saved and the predictions are not that good.
 10. in preference matrix - double click on a match should automatically redirect to it.
 11. split scroll/stats into another route - /stats/predictions, /stats/historical, /stats/preferences - etc
+12. Have a good README.MD, focusing on the same thing as the homepage (see 7)
 
 Once the app is ready-ish;
 
