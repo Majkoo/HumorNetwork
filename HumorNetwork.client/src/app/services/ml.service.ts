@@ -70,10 +70,16 @@ export class MlService implements OnDestroy {
       rankPairs(history, through, network, signal)) ?? [];
   }
 
-  predictionFor(ids: CatalogIds, pair: ContentPair, signal: AbortSignal): Promise<number | null> {
-    return this.readModel(ids, signal, (history, through, network) => {
-      if (!history.trainedPairs([pair], through).length) return null;
-      const [score] = network.predict([pair]);
+  async predictionsFor(ids: CatalogIds, pairs: ContentPair[], signal: AbortSignal): Promise<(number | null)[]> {
+    // Keep the input order, including gaps for media outside the last training run.
+    const scores = await this.readModel(ids, signal, (history, through, network) => {
+      const trained = history.trainedPairs(pairs, through);
+      if (!trained.length) return null;
+      const values = network.predict(trained);
+      return new Map(trained.map((pair, i) => [pair, values[i]]));
+    });
+    return pairs.map(pair => {
+      const score = scores?.get(pair) ?? null;
       return isValidSmile(score) ? score : null;
     });
   }

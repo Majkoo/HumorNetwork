@@ -1,0 +1,79 @@
+<section aria-labelledby="stats-title">
+  @if (media.error()) {
+    <p role="alert">Couldn’t load the images and sounds. <button type="button" (click)="media.reload()">Try again</button></p>
+  } @else if (media.isLoading()) {
+    <p role="status">Loading images and sounds…</p>
+  } @else if (selected(); as pair) {
+    <div class="pages">
+      @for (axis of axes; track axis.label) {
+        @if (axis.pages() > 1) {
+          <div>
+            <button type="button" [disabled]="!axis.page()" (click)="axis.page.set(axis.page() - 1)"
+                    [attr.aria-label]="'Previous ' + axis.label.toLowerCase()">
+              <i class="fa fa-angle-left" aria-hidden="true"></i>
+            </button>
+            <span>{{ axis.label }} {{ axis.page() + 1 }}/{{ axis.pages() }}</span>
+            <button type="button" [disabled]="axis.page() + 1 >= axis.pages()" (click)="axis.page.set(axis.page() + 1)"
+                    [attr.aria-label]="'Next ' + axis.label.toLowerCase()">
+              <i class="fa fa-angle-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        }
+      }
+    </div>
+    <table aria-label="Predicted smile by image and sound" [attr.aria-busy]="predictions.isLoading()">
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Image</span></th>
+          @for (column of rows()[0]; track column.sound.id) {
+            <th scope="col" [title]="column.label">
+              <span class="sound"><i class="fa fa-volume-up" aria-hidden="true"></i> {{ column.label }}</span>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (cells of rows(); track cells[0].image.id; let i = $index) {
+          @let image = cells[0].image;
+          <tr>
+            <th scope="row">
+              <div class="image"><span>#{{ image.id }}</span><img [src]="image.url" alt=""></div>
+            </th>
+            @for (cell of cells; track cell.sound.id; let j = $index) {
+              <td>
+                <button type="button" [attr.aria-pressed]="cell === pair" (click)="select(i, j)"
+                        [class.missing]="cell.predictedSmile === null" [style.--strength]="cell.strength">
+                  <span class="visually-hidden">Image #{{ image.id }}, {{ cell.label }}, </span>
+                  @if (cell.predictedSmile !== null) {
+                    {{ cell.predictedSmile | number:'1.2-2' }}
+                  } @else {
+                    <span aria-hidden="true">—</span><span class="visually-hidden">No prediction</span>
+                  }
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (predictions.isLoading()) {
+      <p role="status">Checking your local model…</p>
+    } @else if (predictions.error()) {
+      <p role="alert">Couldn’t load predictions. <button type="button" (click)="predictions.reload()">Try again</button></p>
+    } @else if (hasScores()) {
+      <div class="legend">
+        Lower {{ scale().low | number:'1.2-2' }} <span></span> Higher {{ scale().high | number:'1.2-2' }}
+      </div>
+      @if (scores().includes(null)) {
+        <p>— No prediction yet</p>
+      }
+    } @else {
+      <p>— No predictions yet. Keep scrolling with the camera and sound on to train your model.</p>
+    }
+  } @else {
+    <p>No sounds are available for comparison.</p>
+  }
+</section>
+@if (selected(); as pair) {
+  <app-matrix-selection [pair]="pair" [row]="row()" />
+}

@@ -70,9 +70,11 @@ describe('MlService', () => {
     const reopened = create();
     const save = spyOn(TestBed.inject(ModelRepository), 'save').and.callThrough();
     const signal = new AbortController().signal;
-    const forecast = await reopened.predictionFor(ids, { imageId: 'meme', soundId: 0 }, signal);
+    const [forecast, missing] = await reopened.predictionsFor(ids, [
+      { imageId: 'meme', soundId: 0 }, { imageId: 'untrained', soundId: 0 }
+    ], signal);
     expect(forecast).toBeCloseTo(first.predictedSmile, 6);
-    expect(await reopened.predictionFor(ids, { imageId: 'untrained', soundId: 0 }, signal)).toBeNull();
+    expect(missing).toBeNull();
     const ranking = await reopened.bestPairs(ids, new AbortController().signal);
     expect(ranking.length).toBe(1);
     expect(ranking[0].seen).toBeTrue();
@@ -103,9 +105,30 @@ describe('MlService', () => {
   it('does not train or rank random weights when opening Statistics without a checkpoint', async () => {
     const ml = create();
     logs.push(...Array.from({ length: config.warmup }, (_, i) => entry(i, 4)));
-    expect(await ml.bestPairs(ids, new AbortController().signal)).toEqual([]);
+    const signal = new AbortController().signal;
+    expect(await ml.bestPairs(ids, signal)).toEqual([]);
+    expect(await ml.predictionsFor(ids, [{ imageId: 'meme', soundId: 0 }], signal)).toEqual([null]);
     expect(await db.models.count()).toBe(0);
     expect((await ml.suggest(ids, true)).predictor).toBe('network');
+  });
+
+  it('scores known matrix inputs in one batch, keeping zero, pending and invalid results distinct', async () => {
+    const { ReactionNetwork } = await import('./ml/reaction-network');
+    const ml = create();
+    const catalog = { images: ['meme', 'cat'], sounds: [0, 1, 2] };
+    logs.push(...Array.from({ length: config.warmup }, (_, i) => i % 2
+      ? entry(i, 0) : { ...entry(i, 4), imageId: 'cat', soundId: 1 }));
+    await ml.suggest(catalog, true);
+    logs.unshift({ ...entry(100, 5), soundId: 2 });
+    const predict = spyOn(ReactionNetwork.prototype, 'predict').and.returnValue([0, NaN, 4.5]);
+    const pairs = [
+      { imageId: 'cat', soundId: 0 }, { imageId: 'cat', soundId: 2 },
+      { imageId: 'cat', soundId: 1 }, { imageId: 'meme', soundId: 1 }
+    ];
+    const signal = new AbortController().signal;
+    expect(await ml.predictionsFor(catalog, pairs, signal)).toEqual([0, null, null, 4.5]);
+    expect(await ml.predictionsFor(catalog, [pairs[1]], signal)).toEqual([null]);
+    expect(predict).toHaveBeenCalledOnceWith([pairs[0], pairs[2], pairs[3]]);
   });
 
   it('selects the nearest predicted score and applies exploration changes on the next request', async () => {

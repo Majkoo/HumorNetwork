@@ -1,0 +1,37 @@
+@let current = pair();
+<aside aria-labelledby="selected-pair">
+  <h2 id="selected-pair">Selected pair</h2>
+  <div class="preview" aria-live="polite">
+    <img [src]="current.image.url" [alt]="'Image #' + current.image.id">
+    <h3><i class="fa fa-volume-up" aria-hidden="true"></i> {{ current.label }}</h3>
+    @if (current.predictedSmile !== null) {
+      <strong><span class="visually-hidden">Predicted smile</span>
+        {{ current.predictedSmile | number:'1.2-2' }} <small>/ {{ maxSmile }}</small>
+      </strong>
+    } @else {
+      <p>No prediction for this pair yet.</p>
+    }
+  </div>
+  <div class="actions">
+    <a [routerLink]="pairRoute(current)" info="play-pair">
+      <i class="fa fa-play" aria-hidden="true"></i> Play pair
+    </a>
+    <app-copy-pair-link [pair]="current" [compact]="true" />
+  </div>
+  <section aria-live="polite">
+    <h3>What changes with sound?</h3>
+    @if (comparison(); as other) {
+      @if (other.difference) {
+        <p>For this image, the model predicts a smile score
+          <b>{{ other.difference | number:'1.0-2' }} {{ other.difference === 1 ? 'point' : 'points' }}
+          {{ other.higher ? 'higher' : 'lower' }}</b> with “{{ current.label }}” than with “{{ other.label }}”.</p>
+      } @else {
+        <p>For this image, the model predicts the same score with “{{ current.label }}” and “{{ other.label }}”.</p>
+      }
+    } @else if (current.predictedSmile === null) {
+      <p>Choose two scores in the same row to see how switching sounds changes the prediction.</p>
+    } @else {
+      <p>To compare sounds, the model needs predictions for at least two sounds with this image.</p>
+    }
+  </section>
+</aside>

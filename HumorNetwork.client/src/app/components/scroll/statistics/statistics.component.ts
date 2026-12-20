@@ -1,17 +1,18 @@
 import { DecimalPipe } from '@angular/common';
-import { afterNextRender, Component, computed, ElementRef, inject, Injector, resource } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, resource, signal } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { ContentServingService } from '../../../services/content-serving.service';
 import { LogsService } from '../../../services/logs.service';
 import { MAX_SMILE, ML_CONFIG } from '../../../services/ml/ml-config';
 import { ScrollPanelService } from '../../../services/scroll-panel.service';
 import { BestPairsComponent } from './best-pairs.component';
+import { PreferenceMatrixComponent } from './preference-matrix.component';
 import { preferences } from './preferences';
 import { ReactionRatingComponent } from './reaction-rating.component';
 
 @Component({
   selector: 'app-statistics',
-  imports: [DecimalPipe, RouterLink, RouterOutlet, BestPairsComponent, ReactionRatingComponent],
+  imports: [DecimalPipe, RouterLink, RouterOutlet, BestPairsComponent, PreferenceMatrixComponent, ReactionRatingComponent],
   templateUrl: './statistics.component.html',
   styleUrl: './statistics.component.scss'
 })
@@ -23,6 +24,7 @@ export class StatisticsComponent {
   protected readonly panel = inject(ScrollPanelService);
   protected readonly maxSmile = MAX_SMILE;
   protected readonly warmup = ML_CONFIG.warmup;
+  protected readonly matrixOpen = signal(false);
   protected readonly summary = computed(() => preferences(this.logs.entries()));
   protected readonly ranking = resource({
     loader: async ({ abortSignal }) => {
@@ -36,7 +38,8 @@ export class StatisticsComponent {
 
   protected restoreSelection(): void {
     afterNextRender(() => {
-      this.host.querySelector<HTMLAnchorElement>('a[aria-current="true"]')?.focus({ preventScroll: true });
+      const selected = this.matrixOpen() ? 'td button[aria-pressed="true"]' : 'a[aria-current="true"]';
+      this.host.querySelector<HTMLElement>(selected)?.focus({ preventScroll: true });
     }, { injector: this.injector });
   }
 }

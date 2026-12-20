@@ -45,6 +45,11 @@ export class ContentServingService {
     }));
   }
 
+  async availableMedia(): Promise<ContentCatalog> {
+    await this.catalogIds();
+    return this.catalog!;
+  }
+
   // Resolve the exact pair and a fallback for visitors without a personal ranking.
   async resolvePair(imageId: string, soundId: string) {
     const { images, sounds } = await this.catalogIds();
@@ -57,9 +62,14 @@ export class ContentServingService {
   }
 
   async predictionFor(pair: PairMedia, signal: AbortSignal): Promise<number | null> {
-    return this.ml.predictionFor(await this.catalogIds(), {
-      imageId: pair.image.id, soundId: pair.sound.id
-    }, signal);
+    const [score] = await this.predictionsFor([pair], signal);
+    return score;
+  }
+
+  async predictionsFor(pairs: readonly PairMedia[], signal: AbortSignal): Promise<(number | null)[]> {
+    return this.ml.predictionsFor(await this.catalogIds(), pairs.map(({ image, sound }) => ({
+      imageId: image.id, soundId: sound.id
+    })), signal);
   }
 
   private media(pair: ContentPair): PairMedia {

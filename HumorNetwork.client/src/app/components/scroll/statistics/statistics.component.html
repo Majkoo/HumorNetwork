@@ -1,10 +1,23 @@
 @let stats = summary();
 @let playing = panel.showingPair;
 <div class="stats-view" [class.inactive]="playing" [attr.inert]="playing ? '' : null">
-  <section class="ranking" aria-labelledby="best-pairs">
-    <h1 id="best-pairs">Best pairs</h1>
+  <header>
+    <nav aria-label="Statistics view">
+      <button type="button" [attr.aria-pressed]="!matrixOpen()" (click)="matrixOpen.set(false)">
+        <i class="fa fa-trophy" aria-hidden="true"></i> Best pairs
+      </button>
+      <button type="button" [attr.aria-pressed]="matrixOpen()" (click)="matrixOpen.set(true)">
+        <i class="fa fa-th" aria-hidden="true"></i> Preference matrix
+      </button>
+    </nav>
+    <h1 id="stats-title">{{ matrixOpen() ? 'What works together?' : 'Best pairs' }}</h1>
     <p class="subtitle">Predicted smile on a scale of 0–{{ maxSmile }}</p>
+  </header>
 
+  @if (matrixOpen()) {
+    <app-preference-matrix [ratings]="stats" />
+  }
+  <section class="ranking" [hidden]="matrixOpen()" aria-labelledby="stats-title">
     @if (ranking.isLoading()) {
       <p role="status" class="loading"><span class="spinner-border spinner-border-sm"></span> Ranking pairs…</p>
     } @else if (pairs().length) {
@@ -46,7 +59,7 @@
     }
   </section>
 
-  <aside aria-labelledby="preferences">
+  <aside [hidden]="matrixOpen()" aria-labelledby="preferences">
     <h2 id="preferences">Your preferences</h2>
     @if (stats.count) {
       <dl>

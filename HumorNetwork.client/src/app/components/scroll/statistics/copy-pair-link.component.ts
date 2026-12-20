@@ -1,5 +1,5 @@
 import { DOCUMENT, Location } from '@angular/common';
-import { Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, linkedSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { PairMedia } from '../../../models/content.model';
 
@@ -26,15 +26,15 @@ export function pairRoute(pair: PairMedia) {
       gap: .55rem;
       min-height: 44px;
       padding: .5rem 1.1rem;
-      border: 2px solid var(--bs-dark);
+      border: 2px solid currentColor;
       border-radius: 2rem;
-      color: var(--bs-dark);
+      color: var(--copy-color, var(--bs-dark));
       background: transparent;
       font-weight: 650;
       white-space: nowrap;
     }
     .compact { width: 44px; padding: 0; font-size: 1.2rem; }
-    button:hover { background: #e6e1f4; }
+    button:hover { background: #e6e1f4; color: var(--bs-dark); }
     button:focus-visible { outline: 3px solid #7666d6; outline-offset: 3px; }
     @media (max-width: 380px) { button { padding-inline: .75rem; } }
   `
@@ -42,7 +42,7 @@ export function pairRoute(pair: PairMedia) {
 export class CopyPairLinkComponent {
   readonly pair = input.required<PairMedia>();
   readonly compact = input(false);
-  protected readonly copied = signal(false);
+  protected readonly copied = linkedSignal({ source: this.pair, computation: () => false });
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly document = inject(DOCUMENT);

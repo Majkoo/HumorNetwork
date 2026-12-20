@@ -3,8 +3,11 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { CatalogIds, ContentPair } from '../../models/content.model';
 import { LogsRepository } from '../../repositories/logs.repository';
+import { ContentApiService } from '../../services/content-api.service';
 import { ContentServingService } from '../../services/content-serving.service';
+import { MlService } from '../../services/ml.service';
 import { ScrollPanelService } from '../../services/scroll-panel.service';
 import { ScrollSettingsService } from '../../services/scroll-settings.service';
 import { SmileStateService } from '../../services/smile-state.service';
@@ -14,6 +17,65 @@ import { ScrollComponent } from './scroll.component';
 import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.component';
 
 describe('Statistics navigation', () => {
+  it('compares sounds for one image and restores the selected cell after playback', async () => {
+    const url = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+    const images = new Map([7, 8].map(id => [id, { id, url, vendorUrl: null }]));
+    const sounds = new Map(['Huh?', 'Boom', 'Bell'].map((name, id) => [id, { id, name, url: name + '.mp3' }]));
+    const predictionsFor = jasmine.createSpy().and.callFake(async (_ids: CatalogIds, pairs: ContentPair[]) =>
+      pairs.map(({ imageId, soundId }) => (imageId === 7 ? [0, 2.7, null] : [1, 5, 2])[Number(soundId)]));
+    const insert = jasmine.createSpy();
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [
+        provideRouter(routes),
+        { provide: LogsRepository, useValue: {
+          read: async () => [{ imageId: 7, soundId: 1, soundName: 'Boom', peakSmile: 4 }], insert
+        } }
+      ]
+    });
+    TestBed.overrideProvider(ContentApiService, { useValue: { loadCatalog: async () => ({ images, sounds }) } });
+    TestBed.overrideProvider(MlService, { useValue: { predictionsFor } });
+    spyOn(AudioPlaybackService.prototype, 'play').and.resolveTo(true);
+
+    const harness = await RouterTestingHarness.create('/scroll/stats');
+    const page = harness.routeNativeElement!;
+    harness.fixture.autoDetectChanges();
+    const settled = () => harness.fixture.whenStable();
+    await settled();
+    expect(page.querySelector('table')).toBeNull();
+    page.querySelector<HTMLButtonElement>('nav button:last-child')!.click();
+    await settled();
+    const [high, zero, missing, , low, middle] = page.querySelectorAll<HTMLButtonElement>('td button');
+    const panel = page.querySelector('app-matrix-selection')!;
+    expect(high.textContent).toContain('2.70');
+    expect(zero.textContent).toContain('0.00');
+    expect(missing.textContent).toContain('—');
+    expect(panel.textContent).toContain('2.7 points higher');
+    low.click();
+    await settled();
+    expect(panel.textContent).toContain('4 points lower');
+    middle.click();
+    await settled();
+    expect(panel.textContent).toContain('1 point higher');
+    missing.click();
+    await settled();
+    expect(panel.textContent).toContain('No prediction');
+    expect(panel.querySelector('a')!.pathname).toBe('/pair/7/2');
+    zero.click();
+    await settled();
+    expect(panel.textContent).toContain('2.7 points lower');
+    expect(panel.querySelector('a')!.pathname).toBe('/pair/7/0');
+    expect(predictionsFor).toHaveBeenCalledTimes(1);
+    panel.querySelector('a')!.click();
+    await settled();
+    expect(page.querySelector('app-pair-playback')).not.toBeNull();
+    await harness.navigateByUrl('/scroll/stats');
+    await settled();
+    expect(page.querySelector('td button[aria-pressed=true]')).toBe(zero);
+    expect(document.activeElement).toBe(zero);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
   it('opens a shared pair without a model, waits for Play and never records replays', async () => {
     const insert = jasmine.createSpy('insert');
     const play = spyOn(AudioPlaybackService.prototype, 'play').and.resolveTo(true);
