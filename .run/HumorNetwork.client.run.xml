@@ -1,5 +1,5 @@
 ﻿<component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="HumorNetwork.client" type="js.build_tools.npm" factoryName="npm">
+  <configuration default="false" name="HumorNetwork.client" type="js.build_tools.npm">
     <package-json value="$PROJECT_DIR$/HumorNetwork.client/package.json" />
     <command value="run" />
     <scripts>
