@@ -2,7 +2,7 @@
 
 The **Data** tab answers “How is my model learning?” The **Statistics** page answers “What has it learned about my sense of humor?”
 
-The main journey starts in **Scroll**. Open **Statistics**, browse **Best pairs** or **Preference matrix**, then play a pair. Back returns to the same selection. **Back to scrolling** resumes the original session.
+The main journey starts in **Scroll**. Open **Statistics**, browse **Best predictions**, **Best historical matches** or **Preference matrix**, then play a pair. Back returns to the same selection. **Back to scrolling** resumes the original session.
 
 The mockups use illustrative scores. This plan follows the [local learning and privacy assumptions](../ZALOZENIA.md).
 
@@ -16,13 +16,14 @@ The mockups use illustrative scores. This plan follows the [local learning and p
 
 **Ready when** the header icon works with the panel open or collapsed and a round trip preserves the current pair without recording a duplicate reaction.
 
-## Phase 2 — Show the best pairs and personal preferences
+## Phase 2 — Show predictions, historical matches and personal preferences
 
 [View the ranking and preferences mockup](codex-design-stats.png)
 
-- Open **Best pairs** by default. Rank image and sound combinations by predicted smile on a 0–5 scale. Feature the highest prediction and show the remaining pairs in compact rows.
+- Open **Best predictions** by default. Rank image and sound combinations by predicted smile on a 0–5 scale. Feature the highest prediction and show the remaining pairs in compact rows.
 - Show the image thumbnail, sound name and predicted score for each pair. Mark combinations the user has never seen together as **New pair**.
-- Use the right panel for **Your preferences**. Rank images and sounds separately by average measured peak smile. Include the number of valid reactions behind each average.
+- In **Best historical matches**, group measured reactions by the exact image and sound. Show up to ten pairs, even before training. Count a measured zero and skip silent or unmeasured plays.
+- Use the right panel for **Your preferences**. Rank images and sounds separately. For both preferences and historical matches, order by the average peak smile multiplied by `n / (n + 1)`, where `n` is the number of valid reactions. Display the measured average and the count.
 - Keep predictions visually separate from recorded reactions. An unseen pair can have a prediction even when the user has encountered its image and sound only in other combinations.
 - Before personalized predictions are available, explain that the model is still learning. Show any available reaction history and a **Continue scrolling** action.
 
@@ -44,7 +45,7 @@ The mockups use illustrative scores. This plan follows the [local learning and p
 
 [View the preference matrix mockup](codex-design-stats-matrix.png)
 
-- Add **Preference matrix** alongside **Best pairs**. Use images as rows and sounds as columns.
+- Add **Preference matrix** alongside the two rankings. Use up to nine images as rows and nine sounds as columns.
 - Show the predicted smile in each cell using both a number and a color. Mark unavailable predictions with a dash so they are distinct from a predicted zero.
 - Selecting a cell updates the right panel with the image, sound, prediction, **Play pair** and **Copy link**.
 - Explain the effect of changing one component. For example, “For this image, the model predicts a smile score 2.7 points higher with Vine Boom than with Huh?”
@@ -61,4 +62,4 @@ After the first successful training run on this device, show a one-time, dismiss
 >
 > **View predictions →**
 
-**Ready when** the hint opens **Best pairs**, never interrupts playback and stays dismissed across sessions. The header icon remains available.
+**Ready when** the hint opens **Best predictions**, never interrupts playback and stays dismissed across sessions. The header icon remains available.

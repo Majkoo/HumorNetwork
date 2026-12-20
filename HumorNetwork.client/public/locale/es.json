@@ -1,5 +1,15 @@
 {
   "statistics": {
+    "BestPredictions": "Mejores predicciones",
+    "BestHistoricalMatches": "Mejores pares anteriores",
+    "PreferenceMatrix": "Matriz de preferencias",
+    "HistorySubtitle": "Promedio de la sonrisa máxima de cada par en una escala de 0 a {{max}}",
+    "NoMatches": "Aún no hay pares evaluados",
+    "HistoryHint": "Desplázate con la cámara y el sonido activados para registrar tu primera reacción a una imagen con sonido.",
+    "ContinueScrolling": "Seguir explorando",
+    "AveragePeak": "Promedio de la sonrisa máxima",
+    "OneReaction": "1 reacción",
+    "Reactions": "{{count}} reacciones",
     "PreferenceRanking": "Los promedios basados en más reacciones tienen más peso en la clasificación."
   },
   "app": {

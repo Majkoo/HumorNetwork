@@ -1,5 +1,5 @@
 import { ReactionLogEntry } from '../../../models/reaction-log-entry.model';
-import { pairHistory, preferences, soundLabel } from './preferences';
+import { historicalMatches, pairHistory, preferences, soundLabel } from './preferences';
 
 describe('Measured preferences', () => {
   const entry: ReactionLogEntry = {
@@ -43,6 +43,27 @@ describe('Measured preferences', () => {
     const stats = preferences([entry, { ...entry, imageId: 2, soundId: 2, peakSmile: 5 }]);
     expect(stats.images.map(s => s.id)).toEqual([2, 1]);
     expect(stats.sounds.map(s => s.id)).toEqual([2, 0]);
+  });
+
+  it('ranks exact historical pairs by repeated measured smiles, including a measured zero', () => {
+    const matches = historicalMatches([
+      { ...entry, peakSmile: 3, predictedSmile: 0 },
+      { ...entry, peakSmile: 5, predictedSmile: 0 },
+      { ...entry, soundId: 2, peakSmile: 5 },
+      { ...entry, imageId: 2, peakSmile: 0 },
+      { ...entry, imageId: 2, soundId: 2, peakSmile: null },
+      { ...entry, soundId: null, peakSmile: 5 },
+      { ...entry, peakSmile: NaN }
+    ]);
+    expect(matches.map(pair => [pair.image.id, pair.sound.id, pair.average, pair.count])).toEqual([
+      [1, 0, 4, 2], [1, 2, 5, 1], [2, 0, 0, 1]
+    ]);
+  });
+
+  it('keeps only the ten best measured pairs, even when the strongest reactions come last', () => {
+    const matches = historicalMatches(Array.from({ length: 12 }, (_, i) =>
+      ({ ...entry, imageId: i, peakSmile: i / 3 })));
+    expect(matches.map(pair => pair.image.id)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
   });
 
   it('distinguishes exact replays from reactions to the same media in other combinations', () => {

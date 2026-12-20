@@ -1,24 +1,37 @@
 @let stats = summary();
 @let playing = panel.showingPair;
+@let historyOpen = view() === 'history';
+@let matrixOpen = view() === 'matrix';
+@let predictionsTitle = 'statistics.BestPredictions' | translate;
+@let historyTitle = 'statistics.BestHistoricalMatches' | translate;
 <div class="stats-view" [class.inactive]="playing" [attr.inert]="playing ? '' : null">
   <header>
     <nav aria-label="Statistics view">
-      <button type="button" [attr.aria-pressed]="!matrixOpen()" (click)="matrixOpen.set(false)">
-        <i class="fa fa-trophy" aria-hidden="true"></i> Best pairs
+      <button type="button" [attr.aria-pressed]="view() === 'predictions'" (click)="view.set('predictions')">
+        {{ predictionsTitle }}
       </button>
-      <button type="button" [attr.aria-pressed]="matrixOpen()" (click)="matrixOpen.set(true)">
-        <i class="fa fa-th" aria-hidden="true"></i> Preference matrix
+      <button type="button" [attr.aria-pressed]="historyOpen" (click)="view.set('history')">
+        {{ historyTitle }}
+      </button>
+      <button type="button" [attr.aria-pressed]="matrixOpen" (click)="view.set('matrix')">
+        {{ 'statistics.PreferenceMatrix' | translate }}
       </button>
     </nav>
-    <h1 id="stats-title">{{ matrixOpen() ? 'What works together?' : 'Best pairs' }}</h1>
-    <p class="subtitle">Predicted smile on a scale of 0–{{ maxSmile }}</p>
+    <h1 id="stats-title">{{ matrixOpen ? 'What works together?' : historyOpen ? historyTitle : predictionsTitle }}</h1>
+    <p class="subtitle">
+      @if (historyOpen) {
+        {{ 'statistics.HistorySubtitle' | translate: { max: maxSmile } }}
+      } @else {
+        Predicted smile on a scale of 0–{{ maxSmile }}
+      }
+    </p>
   </header>
 
-  @if (matrixOpen()) {
+  @if (matrixOpen) {
     <app-preference-matrix [ratings]="stats" />
   }
-  <section class="ranking" [hidden]="matrixOpen()" aria-labelledby="stats-title">
-    @if (ranking.isLoading()) {
+  <section class="ranking" [hidden]="matrixOpen" aria-labelledby="stats-title">
+    @if (ranking.isLoading() && (!historyOpen || !stats.count)) {
       <p role="status" class="loading"><span class="spinner-border spinner-border-sm"></span> Ranking pairs…</p>
     } @else if (pairs().length) {
       <app-best-pairs [pairs]="pairs()" />
@@ -37,7 +50,10 @@
           </svg>
         </div>
         <div class="message">
-          @if (ranking.error()) {
+          @if (historyOpen) {
+            <h2>{{ 'statistics.NoMatches' | translate }}</h2>
+            <p>{{ 'statistics.HistoryHint' | translate }}</p>
+          } @else if (ranking.error()) {
             <h2>Predictions are unavailable</h2>
             <p>We couldn’t load the ranking. Your saved reactions are still available.</p>
             <button type="button" class="action" (click)="ranking.reload()">Try again</button>
@@ -52,14 +68,18 @@
             } @else {
               <p>Keep scrolling to train the model on the current collection of images and sounds.</p>
             }
-            <a class="action" routerLink="/scroll/run">Continue scrolling <span aria-hidden="true">→</span></a>
+          }
+          @if (historyOpen || !ranking.error()) {
+            <a class="action" routerLink="/scroll/run">
+              {{ 'statistics.ContinueScrolling' | translate }} <span aria-hidden="true">→</span>
+            </a>
           }
         </div>
       </div>
     }
   </section>
 
-  <aside [hidden]="matrixOpen()" aria-labelledby="preferences">
+  <aside [hidden]="matrixOpen" aria-labelledby="preferences">
     <h2 id="preferences">Your preferences</h2>
     @if (stats.count) {
       <div>

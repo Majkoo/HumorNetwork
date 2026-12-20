@@ -52,7 +52,7 @@
         <a [routerLink]="pairRoute(following)" info="play-pair" [replaceUrl]="true" aria-label="Next pair">
           <img [src]="following.image.url" alt="">
           <span>{{ soundLabel(following.sound.id, following.sound.name) }}</span>
-          @if (following.predictedSmile !== null) {
+          @if ('predictedSmile' in following && following.predictedSmile !== null) {
             <strong>{{ following.predictedSmile | number:'1.2-2' }} / {{ maxSmile }}</strong>
           }
           <i class="fa fa-arrow-right" aria-hidden="true"></i>

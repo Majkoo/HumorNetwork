@@ -1,5 +1,15 @@
 {
   "statistics": {
+    "BestPredictions": "Melhores previsões",
+    "BestHistoricalMatches": "Melhores pares anteriores",
+    "PreferenceMatrix": "Matriz de preferências",
+    "HistorySubtitle": "Média dos picos de sorriso de cada par numa escala de 0 a {{max}}",
+    "NoMatches": "Ainda não há pares avaliados",
+    "HistoryHint": "Ative a câmera e o som ao rolar para registrar sua primeira reação a uma imagem com som.",
+    "ContinueScrolling": "Continuar rolando",
+    "AveragePeak": "Média dos picos de sorriso",
+    "OneReaction": "1 reação",
+    "Reactions": "{{count}} reações",
     "PreferenceRanking": "As médias baseadas em mais reações têm mais peso na classificação."
   },
   "app": {

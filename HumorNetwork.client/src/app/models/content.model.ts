@@ -48,6 +48,16 @@ export interface RankedContent extends PairMedia {
   readonly seen: boolean;
 }
 
+// Historical rankings use the saved thumbnail and name. Playback resolves the IDs in the current catalog.
+export interface HistoricalMatch {
+  readonly image: Pick<ServedImage, 'id' | 'url'>;
+  readonly sound: { readonly id: ContentId; readonly name: string | null };
+  readonly count: number;
+  readonly average: number;
+}
+
+export type StatisticsPair = RankedContent | HistoricalMatch;
+
 // Only the two rows used in this prediction. Never persisted with reaction logs.
 export interface NetworkSnapshot {
   readonly image: number[];

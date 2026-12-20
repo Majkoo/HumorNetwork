@@ -1,5 +1,15 @@
 {
   "statistics": {
+    "BestPredictions": "最佳预测",
+    "BestHistoricalMatches": "历史最佳组合",
+    "PreferenceMatrix": "偏好矩阵",
+    "HistorySubtitle": "每个组合的平均微笑峰值，范围为 0–{{max}}",
+    "NoMatches": "还没有组合的反应记录",
+    "HistoryHint": "开启摄像头和声音并继续浏览，记录你对图片和声音组合的首次反应。",
+    "ContinueScrolling": "继续浏览",
+    "AveragePeak": "平均微笑峰值",
+    "OneReaction": "1 次反应",
+    "Reactions": "{{count}} 次反应",
     "PreferenceRanking": "计算平均分时参考的反应次数越多，该平均分在排名中的权重就越高。"
   },
   "app": {

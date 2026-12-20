@@ -1,5 +1,15 @@
 {
   "statistics": {
+    "BestPredictions": "최고 예측",
+    "BestHistoricalMatches": "역대 최고의 조합",
+    "PreferenceMatrix": "선호도 행렬",
+    "HistorySubtitle": "조합별 미소 최고점의 평균 (0~{{max}}점)",
+    "NoMatches": "아직 측정한 조합이 없습니다",
+    "HistoryHint": "카메라와 소리를 켜고 스크롤하여 이미지와 소리 조합에 대한 첫 반응을 기록하세요.",
+    "ContinueScrolling": "계속 스크롤",
+    "AveragePeak": "미소 최고점의 평균",
+    "OneReaction": "반응 1회",
+    "Reactions": "반응 {{count}}회",
     "PreferenceRanking": "더 많은 반응을 바탕으로 한 평균 점수에 더 큰 가중치를 두어 순위를 매깁니다."
   },
   "app": {

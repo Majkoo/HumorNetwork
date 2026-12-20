@@ -22,6 +22,50 @@ describe('Statistics navigation', () => {
     TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
   });
 
+  it('opens measured matches before training and keeps playback in historical order', async () => {
+    const url = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+    const image = { id: 7, url, vendorUrl: null };
+    const sound = { id: 0, name: 'Huh?', url: 'huh.mp3' };
+    const log = { imageId: 7, imageUrl: url, soundId: 0, soundName: 'Huh?', peakSmile: 4, predictedSmile: 1 };
+    const resolvePair = jasmine.createSpy().and.resolveTo({ pair: { image, sound }, next: null });
+    const bestPairs = jasmine.createSpy();
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [
+        provideRouter(routes),
+        { provide: LogsRepository, useValue: {
+          read: async () => [log, log, { ...log, soundId: 2, soundName: 'Boom', peakSmile: 5 }]
+        } }
+      ]
+    });
+    TestBed.overrideProvider(ContentServingService, { useValue: {
+      resolvePair, bestPairs, predictionFor: async () => null
+    } });
+    spyOn(AudioPlaybackService.prototype, 'play').and.resolveTo(true);
+
+    const harness = await RouterTestingHarness.create('/stats');
+    harness.fixture.autoDetectChanges();
+    await harness.fixture.whenStable();
+    const page = harness.routeNativeElement!;
+    const tabs = page.querySelectorAll<HTMLButtonElement>('nav button');
+    expect(tabs[0].getAttribute('aria-pressed')).toBe('true');
+    tabs[1].click();
+    await harness.fixture.whenStable();
+    expect(page.querySelectorAll('.pairs li').length).toBe(2);
+    expect(page.querySelector('.featured .score')!.textContent).toContain('4.00');
+    expect(page.querySelector('.new')).toBeNull();
+    expect(bestPairs).not.toHaveBeenCalled();
+    const play = page.querySelector<HTMLAnchorElement>('.featured a')!;
+    expect(play.pathname).toBe('/pair/7/0');
+    play.click();
+    await harness.fixture.whenStable();
+    expect(page.querySelector<HTMLAnchorElement>('.next a')!.pathname).toBe('/pair/7/2');
+    await harness.navigateByUrl('/scroll/stats');
+    await harness.fixture.whenStable();
+    expect(tabs[1].getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(play);
+  });
+
   it('compares sounds for one image and restores the selected cell after playback', async () => {
     const url = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
     const images = new Map([7, 8].map(id => [id, { id, url, vendorUrl: null }]));

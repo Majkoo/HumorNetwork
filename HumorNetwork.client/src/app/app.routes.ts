@@ -18,6 +18,7 @@ export const routes: Routes = [
     loadComponent: () => import('./components/login/login.component').then(m => m.LoginComponent),
     title: 'Login'
   },
+  { path: 'stats', redirectTo: 'scroll/stats', pathMatch: 'full' },
   {
     // Keep the paused run and its local services alive for both /scroll and /pair.
     path: '',

@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, resource, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ROUTER_OUTLET_DATA, RouterLink } from '@angular/router';
-import { RankedContent } from '../../../models/content.model';
+import { StatisticsPair } from '../../../models/content.model';
 import { ContentServingService } from '../../../services/content-serving.service';
 import { LogsService } from '../../../services/logs.service';
 import { MAX_SMILE } from '../../../services/ml/ml-config';
@@ -20,7 +20,7 @@ import { ReactionRatingComponent } from './reaction-rating.component';
 })
 export class PairPlayerComponent {
   private readonly params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
-  private readonly ranking = inject(ROUTER_OUTLET_DATA) as Signal<readonly RankedContent[]>;
+  private readonly ranking = inject(ROUTER_OUTLET_DATA) as Signal<readonly StatisticsPair[]>;
   private readonly serving = inject(ContentServingService);
   private readonly logs = inject(LogsService);
   private readonly reactions = inject(RunReactionService);
@@ -57,6 +57,7 @@ export class PairPlayerComponent {
     if (!this.media.hasValue()) return null;
     const { pair, next } = this.media.value();
     const ranked = this.ranking();
+    if (ranked.length === 1 && 'average' in ranked[0]) return null;
     const index = ranked.findIndex(item => item.image.id === pair.image.id && item.sound.id === pair.sound.id);
     if (ranked.length && (index < 0 || ranked.length > 1)) {
       return ranked[(index + 1) % ranked.length];

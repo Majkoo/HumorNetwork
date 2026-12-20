@@ -64,10 +64,17 @@ h2, strong { font-weight: 750; letter-spacing: -.035em; }
   }
 }
 
-li:not(.featured) .sound:has(+ .new) {
+li:not(.featured) .sound:has(+ .detail) {
   grid-row: 1;
   align-self: end;
   margin-bottom: .35rem;
+}
+
+.detail {
+  font-size: .875rem;
+  grid-area: 2 / 3;
+  align-self: start;
+  color: var(--muted);
 }
 
 .new {
@@ -75,12 +82,9 @@ li:not(.featured) .sound:has(+ .new) {
   letter-spacing: .12em;
   font-weight: 700;
   font-size: .78rem;
-  grid-area: 2 / 3;
-  align-self: start;
-  color: var(--muted);
 }
 
-.prediction {
+.score {
   grid-area: 1 / 4 / 3;
   font-size: clamp(1.5rem, 2.8vw, 2.4rem);
   white-space: nowrap;
@@ -111,9 +115,9 @@ li:not(.featured) .sound:has(+ .new) {
     img { position: absolute; inset: 0; }
   }
   .rank { grid-area: 2 / 2; font-size: 1rem; }
-  .new { grid-area: 2 / 3; align-self: center; }
+  .detail { grid-area: 2 / 3; align-self: center; }
   .sound { grid-area: 3 / 2 / 4 / -1; font-size: clamp(1.5rem, 3vw, 3rem); gap: .4em; }
-  .prediction { grid-area: 5 / 2 / 6 / -1; font-size: clamp(3.2rem, 5vw, 5rem); }
+  .score { grid-area: 5 / 2 / 6 / -1; font-size: clamp(3.2rem, 5vw, 5rem); }
   .actions {
     grid-area: 6 / 2 / 7 / -1;
     a {
@@ -157,6 +161,7 @@ li:not(.featured) .sound:has(+ .new) {
   .rank { font-size: .95rem; }
   .picture { aspect-ratio: 1; border-radius: .65rem; }
   .sound { font-size: 1rem; gap: .35rem; }
+  .detail { font-size: .75rem; }
   .new { font-size: .65rem; }
   .actions { grid-area: 3 / 3 / 4 / -1; justify-self: end; }
   .pairs .featured {
@@ -170,9 +175,9 @@ li:not(.featured) .sound:has(+ .new) {
       height: clamp(12rem, 54vw, 18rem);
     }
     .rank { grid-area: 2 / 1; }
-    .new { grid-area: 2 / 2; }
+    .detail { grid-area: 2 / 2; }
     .sound { grid-area: 3 / 1 / 4 / 3; font-size: 1.25rem; }
-    .prediction { grid-area: 2 / 3 / 4; font-size: 2rem; }
+    .score { grid-area: 2 / 3 / 4; font-size: 2rem; }
     .actions { grid-area: 4 / 1 / 5 / -1; justify-self: start; margin-top: .5rem; }
   }
   .wave { display: none; }

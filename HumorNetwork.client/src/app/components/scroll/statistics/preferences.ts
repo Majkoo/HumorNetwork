@@ -1,13 +1,16 @@
-import { ContentId, PairMedia } from '../../../models/content.model';
+import { ContentId, HistoricalMatch, PairMedia } from '../../../models/content.model';
 import { ReactionLogEntry } from '../../../models/reaction-log-entry.model';
 import { isValidSmile } from '../../../utils/smile-score';
 
-interface Rating {
+interface Measurements {
+  count: number;
+  total: number;
+}
+
+interface Rating extends Measurements {
   id: ContentId;
   label: string;
   thumbnail?: string;
-  count: number;
-  total: number;
 }
 
 export type MeasuredRating = Rating & { average: number };
@@ -60,13 +63,30 @@ function record(items: Map<ContentId, Rating>, id: ContentId, score: number, lab
 
 // Weight the average by n / (n + 1) for ordering only. One reaction carries
 // half the weight, four carry 80%, and extra observations have diminishing impact.
-function rankingScore({ total, count }: Rating): number {
+function rankingScore({ total, count }: Measurements): number {
   return total / (count + 1);
 }
 
-function ranked(items: Map<ContentId, Rating>) {
+function ranked<T extends Measurements>(items: Map<ContentId, T>) {
   return Array.from(items.values(), item => ({ ...item, average: item.total / item.count }))
     .sort((a, b) => rankingScore(b) - rankingScore(a) || b.count - a.count);
+}
+
+export function historicalMatches(logs: readonly ReactionLogEntry[]): HistoricalMatch[] {
+  const pairs = new Map<ContentId, Measurements & Pick<HistoricalMatch, 'image' | 'sound'>>();
+  for (const { imageId, imageUrl, soundId, soundName, peakSmile } of logs) {
+    if (soundId == null || !isValidSmile(peakSmile)) continue;
+    // Keep numeric and string IDs distinct, including IDs containing separators.
+    const key = JSON.stringify([imageId, soundId]);
+    let pair = pairs.get(key);
+    if (!pair) {
+      pair = { image: { id: imageId, url: imageUrl }, sound: { id: soundId, name: soundName }, count: 0, total: 0 };
+      pairs.set(key, pair);
+    }
+    pair.count++;
+    pair.total += peakSmile;
+  }
+  return ranked(pairs).slice(0, 10);
 }
 
 // Keep measured history available even when the catalog or the model is offline.

@@ -1,10 +1,15 @@
 import { DOCUMENT, Location } from '@angular/common';
 import { Component, DestroyRef, inject, input, linkedSignal } from '@angular/core';
 import { Router } from '@angular/router';
-import { PairMedia } from '../../../models/content.model';
+import { ContentId } from '../../../models/content.model';
 
 // Keep the shareable URL independent of the sender's ranking, history and model.
-export function pairRoute(pair: PairMedia) {
+interface PairLink {
+  readonly image: { readonly id: ContentId };
+  readonly sound: { readonly id: ContentId };
+}
+
+export function pairRoute(pair: PairLink) {
   return ['/pair', pair.image.id, pair.sound.id];
 }
 
@@ -40,7 +45,7 @@ export function pairRoute(pair: PairMedia) {
   `
 })
 export class CopyPairLinkComponent {
-  readonly pair = input.required<PairMedia>();
+  readonly pair = input.required<PairLink>();
   readonly compact = input(false);
   protected readonly copied = linkedSignal({ source: this.pair, computation: () => false });
   private readonly router = inject(Router);

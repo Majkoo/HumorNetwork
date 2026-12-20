@@ -1,5 +1,15 @@
 {
   "statistics": {
+    "BestPredictions": "أفضل التوقعات",
+    "BestHistoricalMatches": "أفضل الثنائيات السابقة",
+    "PreferenceMatrix": "مصفوفة التفضيلات",
+    "HistorySubtitle": "متوسط ذروة الابتسامة لكل ثنائي على مقياس من 0 إلى {{max}}",
+    "NoMatches": "لم تُسجّل أي استجابة لثنائي بعد",
+    "HistoryHint": "تابع التمرير مع تشغيل الكاميرا والصوت لتسجيل أول استجابة لك لصورة مقترنة بصوت.",
+    "ContinueScrolling": "متابعة التمرير",
+    "AveragePeak": "متوسط ذروة الابتسامة",
+    "OneReaction": "استجابة واحدة",
+    "Reactions": "عدد الاستجابات {{count}}",
     "PreferenceRanking": "تحظى المتوسطات المستندة إلى عدد أكبر من ردود الفعل بوزن أكبر في الترتيب."
   },
   "app": {

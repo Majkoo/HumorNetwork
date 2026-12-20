@@ -1,5 +1,15 @@
 {
   "statistics": {
+    "BestPredictions": "Beste Prognosen",
+    "BestHistoricalMatches": "Beste bisherige Paare",
+    "PreferenceMatrix": "Präferenzmatrix",
+    "HistorySubtitle": "Durchschnittlicher Spitzenwert des Lächelns pro Paar auf einer Skala von 0 bis {{max}}",
+    "NoMatches": "Noch keine Paare gemessen",
+    "HistoryHint": "Scrolle mit eingeschalteter Kamera und Ton, um deine erste Reaktion auf ein Bild mit Ton zu erfassen.",
+    "ContinueScrolling": "Weiterscrollen",
+    "AveragePeak": "Durchschnittlicher Spitzenwert des Lächelns",
+    "OneReaction": "1 Reaktion",
+    "Reactions": "{{count}} Reaktionen",
     "PreferenceRanking": "Durchschnittswerte aus mehr Reaktionen zählen in der Rangliste stärker."
   },
   "app": {

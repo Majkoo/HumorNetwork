@@ -1,5 +1,15 @@
 {
   "statistics": {
+    "BestPredictions": "Best predictions",
+    "BestHistoricalMatches": "Best historical matches",
+    "PreferenceMatrix": "Preference matrix",
+    "HistorySubtitle": "Average peak smile per pair (0–{{max}})",
+    "NoMatches": "No measured pairs yet",
+    "HistoryHint": "Scroll with your camera and sound on to record your first reaction to an image and sound together.",
+    "ContinueScrolling": "Continue scrolling",
+    "AveragePeak": "Average peak smile",
+    "OneReaction": "1 reaction",
+    "Reactions": "{{count}} reactions",
     "PreferenceRanking": "Averages based on more reactions carry more weight in the ranking."
   },
   "app": {

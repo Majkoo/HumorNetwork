@@ -9,15 +9,21 @@
         <i class="fa fa-volume-up" aria-hidden="true"></i>
         <span>{{ pair.label }}</span>
       </h2>
-      @if (pair.isNew) {
-        <span class="new">New pair</span>
+      @if (pair.count !== null) {
+        <span class="detail">
+          {{ (pair.count === 1 ? 'statistics.OneReaction' : 'statistics.Reactions') | translate: { count: pair.count } }}
+        </span>
+      } @else if (pair.isNew) {
+        <span class="detail new">New pair</span>
       }
       @if (i === 0) {
         <img class="wave" src="images/sound-wave.svg" alt="">
       }
-      <strong class="prediction">
-        <span class="visually-hidden">Predicted smile</span>
-        {{ pair.predictedSmile | number:'1.2-2' }} <small>/ {{ maxSmile }}</small>
+      <strong class="score">
+        <span class="visually-hidden">
+          @if (pair.count !== null) { {{ 'statistics.AveragePeak' | translate }} } @else { Predicted smile }
+        </span>
+        {{ pair.score | number:'1.2-2' }} <small>/ {{ maxSmile }}</small>
       </strong>
       <div class="actions">
         <a [routerLink]="pairRoute(pair)" info="play-pair" (click)="selected.set(i)"
