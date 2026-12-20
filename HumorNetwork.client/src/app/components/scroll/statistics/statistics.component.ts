@@ -28,6 +28,8 @@ export class StatisticsComponent {
   protected readonly panel = inject(ScrollPanelService);
   protected readonly maxSmile = MAX_SMILE;
   protected readonly warmup = ML_CONFIG.warmup;
+  // A display heuristic for short histories, independent of training and model accuracy.
+  protected readonly lowDataThreshold = 50;
   protected readonly view = this.panel.statisticsView;
   protected readonly summary = computed(() => preferences(this.logs.entries()));
   private readonly history = computed(() => historicalMatches(this.logs.entries()));

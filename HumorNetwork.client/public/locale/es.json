@@ -1,5 +1,7 @@
 {
   "statistics": {
+    "EarlyPredictions": "Con tan pocos datos, las predicciones pueden ser imprecisas.",
+    "LimitedHistory": "Con tan pocas reacciones, una sola sonrisa puede cambiar la clasificación.",
     "HintTitle": "¡Empiezo a entender tu sentido del humor!",
     "HintMessage": "Descubre qué creo que te hará reír más.",
     "ViewPredictions": "Ver predicciones",

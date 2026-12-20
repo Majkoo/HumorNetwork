@@ -1,5 +1,7 @@
 {
   "statistics": {
+    "EarlyPredictions": "Bei so wenigen Daten können die Vorhersagen ungenau sein.",
+    "LimitedHistory": "Bei so wenigen Reaktionen kann ein einziges Lächeln die Rangfolge ändern.",
     "HintTitle": "Ich verstehe langsam deinen Humor!",
     "HintMessage": "Sieh dir an, was dich meiner Meinung nach am meisten zum Lachen bringt.",
     "ViewPredictions": "Vorhersagen ansehen",

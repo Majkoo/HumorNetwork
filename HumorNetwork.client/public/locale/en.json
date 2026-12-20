@@ -1,5 +1,7 @@
 {
   "statistics": {
+    "EarlyPredictions": "With so little data, predictions may be inaccurate.",
+    "LimitedHistory": "With so few reactions, one smile can change the ranking.",
     "HintTitle": "I'm starting to understand your sense of humor!",
     "HintMessage": "See what I think will make you laugh most.",
     "ViewPredictions": "View predictions",

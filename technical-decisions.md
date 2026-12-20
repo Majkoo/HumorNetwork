@@ -203,6 +203,8 @@ When restoration fails, the next eligible Scroll suggestion can rebuild from log
 
 Historical pairs, individual favorites and matrix axis ordering use `average × n / (n + 1)`, where `n` is the number of measurements. More observations break ties. One 5.0 ranks at 2.5, while four reactions averaging 4.0 rank at 3.2. The UI displays the raw averages and counts. Neural predictions receive no frequency adjustment.
 
+The first fit at 20 measurements can produce precise-looking scores from very little evidence. Statistics uses the profile's measured reaction count to show a caution below 50 measurements, with separate wording for predictions and historical rankings. This display threshold is a heuristic. It has no effect on training, ranking or error estimates.
+
 ### D-020 — Compare a bounded matrix in one prediction request
 
 The [preference matrix](HumorNetwork.client/src/app/components/scroll/statistics/preference-matrix.component.ts) takes the first nine currently available items on each ranked axis and fills gaps from the catalog. At most 81 pairs go through one ordered request. Unknown inputs retain their positions as missing values. This allows comparison and playback even before a score exists.

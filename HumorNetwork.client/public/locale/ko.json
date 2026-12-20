@@ -1,5 +1,7 @@
 {
   "statistics": {
+    "EarlyPredictions": "아직 데이터가 적어 예측이 부정확할 수 있습니다.",
+    "LimitedHistory": "아직 기록된 반응이 적어 한 번의 미소로도 순위가 바뀔 수 있습니다.",
     "HintTitle": "이제 당신의 유머 감각을 조금 알 것 같아요!",
     "HintMessage": "무엇이 당신을 가장 웃게 할지 예측해 봤어요.",
     "ViewPredictions": "예측 보기",

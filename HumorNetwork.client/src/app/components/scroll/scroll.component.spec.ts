@@ -3,12 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import en from '../../../../public/locale/en.json';
 import { routes } from '../../app.routes';
 import { CatalogIds, ContentPair } from '../../models/content.model';
 import { LogsRepository } from '../../repositories/logs.repository';
 import { ContentApiService } from '../../services/content-api.service';
 import { ContentServingService } from '../../services/content-serving.service';
+import { LogsService } from '../../services/logs.service';
 import { MlService } from '../../services/ml.service';
 import { ScrollPanelService } from '../../services/scroll-panel.service';
 import { ScrollSettingsService } from '../../services/scroll-settings.service';
@@ -21,6 +23,45 @@ import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.compone
 describe('Statistics navigation', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+  });
+
+  it('warns about early predictions until 50 measured reactions, including measured zeros', async () => {
+    const image = { id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', vendorUrl: null };
+    const sound = { id: 0, name: 'Huh?', url: 'huh.mp3' };
+    const log = { imageId: image.id, imageUrl: image.url, soundId: sound.id, soundName: sound.name, peakSmile: 0 };
+    const entries = signal([{ ...log, peakSmile: null as number | null }]);
+    TestBed.configureTestingModule({ imports: [ScrollComponent], providers: [provideRouter(routes)] });
+    TestBed.overrideProvider(LogsService, { useValue: { entries, ready: Promise.resolve() } });
+    TestBed.overrideProvider(ContentServingService, { useValue: {
+      bestPairs: async () => [{ image, sound, predictedSmile: 3, seen: true }]
+    } });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', en);
+    translate.use('en');
+    const harness = await RouterTestingHarness.create('/stats/predictions');
+    harness.fixture.autoDetectChanges();
+    await harness.fixture.whenStable();
+    const note = () => harness.routeNativeElement!.querySelector('.sample-note');
+    expect(note()).toBeNull();
+
+    entries.update(logs => [log, ...logs]);
+    await harness.fixture.whenStable();
+    expect(note()!.querySelector('strong')!.textContent).toBe('1 reaction');
+    expect(note()!.textContent).toContain(en.statistics.EarlyPredictions);
+
+    entries.update(logs => [...Array(48).fill(log), ...logs]);
+    await harness.navigateByUrl('/stats/historical');
+    await harness.fixture.whenStable();
+    expect(note()!.textContent).toContain('49 reactions');
+    expect(note()!.textContent).toContain(en.statistics.LimitedHistory);
+
+    await harness.navigateByUrl('/stats/predictions');
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement!.querySelector('.featured')).not.toBeNull();
+    expect(note()!.textContent).toContain(en.statistics.EarlyPredictions);
+    entries.update(logs => [log, ...logs]);
+    await harness.fixture.whenStable();
+    expect(note()).toBeNull();
   });
 
   it('opens historical matches directly without starting Scroll or ranking the catalog', async () => {

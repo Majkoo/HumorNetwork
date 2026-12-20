@@ -1,5 +1,7 @@
 {
   "statistics": {
+    "EarlyPredictions": "目前数据较少，预测可能不够准确。",
+    "LimitedHistory": "目前记录的反应较少，一次微笑就可能改变排名。",
     "HintTitle": "我开始了解你的幽默感了！",
     "HintMessage": "看看我猜你会觉得什么最有趣。",
     "ViewPredictions": "查看预测",

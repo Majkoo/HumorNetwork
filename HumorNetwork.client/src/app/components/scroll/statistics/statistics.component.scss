@@ -46,7 +46,24 @@ nav {
 }
 
 h1 { font-size: clamp(2.5rem, 4.5vw, 4.5rem); line-height: 1.05; }
-.subtitle { margin: .5rem 0 1.75rem; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.4rem); text-wrap: balance; }
+header { padding-bottom: 1.75rem; }
+.subtitle { margin-top: .5rem; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.4rem); text-wrap: balance; }
+
+.sample-note {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  margin-top: .75rem;
+  padding: .5rem .75rem;
+  border-inline-start: 3px solid #ca8a04;
+  border-radius: .25rem;
+  background: #fefce8;
+  color: #404040;
+  font-size: .9375rem;
+  line-height: 1.4;
+  svg { flex: none; margin-top: .1rem; }
+  strong { margin-inline-end: .4rem; color: var(--bs-dark); white-space: nowrap; }
+}
 
 .empty {
   border-radius: 1.65rem;
@@ -125,7 +142,7 @@ dl {
 
 @media (min-width: 1001px) and (max-height: 960px) {
   nav { margin-bottom: .75rem; }
-  .subtitle { margin-bottom: 1rem; }
+  header { padding-bottom: 1rem; }
 }
 
 @media (max-width: 1000px) {
@@ -141,6 +158,6 @@ dl {
     a { font-size: clamp(.75rem, 3.5vw, .95rem); overflow-wrap: anywhere; min-width: 0; }
   }
   h1 { font-size: clamp(1.6rem, 8vw, 2.5rem); }
-  .subtitle { margin-bottom: 1rem; }
+  header { padding-bottom: 1rem; }
   .empty { grid-template-columns: 1fr; svg { max-height: 9rem; } }
 }

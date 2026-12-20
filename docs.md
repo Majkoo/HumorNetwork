@@ -71,6 +71,8 @@ Each view has its own address. You can bookmark it, reload it or use the browser
 | Best historical matches | `/stats/historical` |
 | Preference matrix | `/stats/preferences` |
 
+With 1–49 measured reactions, **Best predictions** and **Preference matrix** show a reminder that early predictions may be inaccurate. **Best historical matches** explains how a single smile can shift a short ranking. A measured zero counts. Skips without a measurement do not. The reminder disappears at 50 reactions, but prediction accuracy still depends on what the model has seen.
+
 ### Best predictions and Best historical matches
 
 | View | What the score means | When it appears |
