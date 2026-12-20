@@ -10,6 +10,8 @@
 10. [x] Double-click a cell in the preference matrix to play the pair immediately.
 11. split scroll/stats into another route - /stats/predictions, /stats/historical, /stats/preferences - etc
 12. Have a good README.MD, focusing on the same thing as the homepage (see 7)
+13. [x] Document the [user interface](docs.md) and [technical decisions](technical-decisions.md) in English.
+14. [x] Link the development rules from [AGENTS.md](AGENTS.md).
 
 Once the app is ready-ish;
 

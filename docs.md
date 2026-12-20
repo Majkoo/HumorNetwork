@@ -1,89 +1,110 @@
-# Decision log: kamera i analiza uśmiechu
+# HumorNetwork UI guide
 
-Stan na 2026-12-18. Dokument opisuje obecną implementację w `HumorNetwork.client`; służy jako punkt odniesienia przy kolejnych zmianach.
+HumorNetwork pairs an image with a sound and learns which combinations tend to make you smile. **Data** explains the current prediction as you scroll. **Statistics** lets you compare the model's predictions with your past reactions and replay any pair.
 
-## D-001 — Kamera działa w przeglądarce
+## First run
 
-**Kontekst:** Demo do portfolio ma ograniczać pracę i koszty serwera oraz nie wymagać przesyłania obrazu do API.
+1. On the home page, choose **Check it out**. You can also open `/scroll/run` directly. No sign-in is required.
+2. Allow camera access if you want to measure reactions. Keep your face in view and wait for the **SMILE** meter to appear. You can still browse with the camera off.
+3. Choose **Next** or press **Space** to finish the current image and load another. Space leaves focused controls such as buttons and sliders alone.
+4. Open **Data** in the side panel to compare the prediction with your strongest smile so far. The first training run needs **20 completed, measured reactions**. Twenty clicks alone may produce fewer samples.
+5. Choose the **Statistics** bar chart in the header. After the first training run, a one-time **View predictions** hint also points here. Close it with the × button or **Esc**.
 
-**Decyzja:** `CameraPreviewComponent` pobiera obraz przez `navigator.mediaDevices.getUserMedia({ video: true, audio: false })` i przypisuje strumień do elementu `<video>`. Mikrofon nie jest włączany. Kod aplikacji nie wysyła klatek do serwera.
+To try a comparison, open **Preference matrix**, select two scores in the same row, then double-click the one you want to hear. **Back to statistics** returns to the selected cell. **Back to scrolling** resumes the original image.
 
-**Konsekwencje:** Użytkownik musi zezwolić na dostęp do kamery. Poza `localhost` strona wymaga HTTPS. Kamera jest domyślnie włączona i uruchamia się po wejściu na `/scroll/run`. Przełącznik „Włącz kamerę” w sekcji Video zatrzymuje lub ponownie uruchamia strumień i analizę. Opuszczenie `/scroll` również zwalnia zasoby.
+## Navigation
 
-## D-002 — Kamera należy do widoku `/scroll`
+| Destination | How to get there | What happens |
+| --- | --- | --- |
+| Home | Brand link or `/` | Opens the landing page. Leaving the Scroll session ends the current exposure. |
+| Scroll | `/scroll` redirects to `/scroll/run` | Shows one image at a time, with sound when enabled and available. |
+| [Statistics](#statistics) | Header chart or `/stats`, which redirects to `/scroll/stats` | Pauses an existing run, releases the camera and opens **Best predictions** by default. All three views share this URL. |
+| [Pair player](#playing-and-sharing-a-pair) | **Play pair**, a matrix double-click or `/pair/{imageId}/{soundId}` | Opens a specific image and sound. Direct visits to the player or Statistics leave the camera off. |
 
-**Kontekst:** Osobne komponenty stron niszczyły kamerę przy przejściu z ustawień do właściwego widoku, co powodowało ponowny start strumienia i modelu. Osobny etap konfiguracji nie jest już potrzebny.
+Use the panel icon beside the chart to collapse or reopen the side panel. The chart stays available. On narrow screens the panel sits below the image. An in-app trip to Statistics and back preserves the current item, the selected panel tab and the panel's open or closed state. The camera restarts on return if enabled.
 
-**Decyzja:** `ScrollComponent` renderuje jedną instancję `CameraPreviewComponent` obok widoku `/scroll/run`. Trasa `/scroll` przekierowuje do `/scroll/run`. Trasy `/setup` i `/scroll/setup` zostały usunięte.
+The separate `/about`, `/login` and `/settings` pages belong to the QuickApp template. The Scroll controls described below live in its side panel. Unknown routes offer a link back home.
 
-**Konsekwencje:** Włączona kamera jest małym panelem w prawym dolnym rogu widoku uruchomionego. Po wyłączeniu znika cały pływający element. Ustawienia są dostępne w panelu bocznym; nie ma już przejścia między etapami ani animacji zmiany położenia kamery.
+## Settings
 
-## D-003 — Wnioskowanie MediaPipe odbywa się lokalnie
+The panel opens on **Settings**. Some controls still have Polish labels, shown in parentheses below. Changes are saved for this browser profile when storage is available.
 
-**Kontekst:** Wykrywanie uśmiechu ma działać na bieżąco bez usługi inferencji po stronie serwera.
+### Choosing content
 
-**Decyzja:** Po uruchomieniu wideo komponent ładuje `@mediapipe/tasks-vision` oraz model Face Landmarker. Dla kolejnych klatek wywołuje `detectForVideo` z `runningMode: 'VIDEO'`, `numFaces: 1` i `outputFaceBlendshapes: true`. Pętla używa `requestAnimationFrame`, lecz analiza jest ograniczona do najwyżej jednej klatki na 100 ms. Praca pętli odbywa się poza strefą Angulara; tylko wynik wraca do widoku.
+| Control | Default | Effect on the next selection |
+| --- | --- | --- |
+| Discovery / familiar content (*Odkrywanie / Znane*) | 45% / 55% | After the first 20 measured samples, sets the chance of seeking new content. Familiar images can appear with sounds you have never heard with them. |
+| Target smile (*Docelowy uśmiech*) | All (*Wszystko*) | At the far left, the score has no influence on the choice. Move right to target 0–5 in increments of 0.1. Zero is a real target. |
 
-**Konsekwencje:** CPU użytkownika wykonuje analizę, a serwer aplikacji nie wykonuje inferencji. Pliki WASM są pobierane z jsDelivr, a plik modelu z Google Storage, więc pierwsze uruchomienie wymaga dostępu do tych adresów. Są to żądania o pliki modelu, nie o obraz z kamery. [Informacja o prywatności pakietu MediaPipe](https://www.npmjs.com/package/@mediapipe/tasks-vision) wspomina również o metrykach użycia i wydajności SDK; twierdzenie o lokalnej analizie nie oznacza braku wszystkich połączeń zewnętrznych.
+A target of **4.0** favors a prediction of **3.9** over **5.0** when both are candidates. It cannot guarantee a particular reaction. Discovery may offer only one pair, and Scroll can fall back to new content when familiar items are unavailable. The percentages describe chances over many selections. Neither slider changes the Statistics rankings.
 
-## D-004 — Podgląd i analiza mają osobne stany
+### Audio and video
 
-**Kontekst:** Użytkownik może chcieć ukryć obraz, pozostawiając odczyt uśmiechu aktywny.
+- **Audio** starts at 20% volume with volume leveling on. The speaker button mutes or restores the previous audible level. At zero volume the next selection is image-only. Leveling reduces loudness differences between clips.
+- **Enable camera** (*Włącz kamerę*) controls both capture and smile detection. Turn it off to stop using the camera. The app requests video only.
+- **Show camera preview** (*Pokaż podgląd kamery*) controls visibility. Use the minus button to minimize the preview and the small camera button to restore it. **Measurement continues while minimized.** The red dot indicates an active camera.
+- **Mirror**, **face contours** and **smile score** change the preview. Hiding the face outline or the five-segment meter leaves measurement active. All video switches start on.
 
-**Decyzja:** Opcja „Pokaż podgląd kamery” w sekcji Video panelu bocznego zmienia `video.showPreview` w `ScrollSettingsService`, ale nie wywołuje `stopCamera()`. Element `<video>` pozostaje podłączony do strumienia i nadal jest źródłem klatek dla MediaPipe. Na `/scroll/run` panel zwija się do przycisku kamery; czerwona kropka jest widoczna tylko przy aktywnej kamerze.
+## Data
 
-**Konsekwencje:** Ukrycie podglądu nie zwalnia kamery ani nie zatrzymuje obliczeń. Kropka oznacza aktywny odczyt z kamery, a nie zapis nagrania. Kliknięcie małego przycisku przywraca podgląd. Opuszczenie `/scroll` zatrzymuje strumień.
+The camera meter shows the current smile on a 0–5 scale. **Prediction vs. reaction** (*Prognoza a reakcja*) compares the estimate made before viewing with the **highest** reading since the image loaded. A smile score is an approximate signal of amusement.
 
-## D-005 — Nakładki są niezależnymi komponentami
+For example, if the prediction is 3.2 and the meter moves from 1.0 to 4.1 and back to 2.0, the peak stays at 4.1. The absolute error is 0.9. **Next** saves that result. Opening Statistics pauses the measurement, so the unfinished item is still absent from the totals.
 
-**Kontekst:** Widoczność konturów i wyniku uśmiechu ma dać się zmieniać bez zatrzymywania analizy.
+### Reading the network
 
-**Decyzja:** `FaceContoursOverlayComponent` rysuje na `<canvas>` ramkę z punktów `faceLandmarks` oraz kontur ust z `FaceLandmarker.FACE_LANDMARKS_LIPS`. Uwzględnia rozmiar wideo, `object-fit: cover` i odbicie lustrzane. `SmileScoreOverlayComponent` wyświetla pięciosegmentowy pasek w kolorze miętowym oraz wynik liczbowy. Oba przyjmują parametr `visible`, sterowany przez dwa przełączniki w sekcji Video panelu bocznego.
+**Your network** (*Twoja sieć*) shows which predictor supplied the current score. The baseline uses past averages while the network warms up or when an input is unfamiliar. A trained model can still use the baseline for a new image. Without a usable prediction the diagram stays inactive.
 
-**Konsekwencje:** Wyłączenie nakładki zmienia tylko rysowanie. Dane twarzy i uśmiechu nadal są obliczane. Gdy nie wykryto twarzy, kontur znika, a nakładka wyniku pokazuje komunikat.
+- The three groups represent the **image**, **sound** (or silence) and their **interaction**. Each signed number shows how much the prediction changes when that group's contribution is included. These numbers do not add up to the final score.
+- Green lines indicate an increase and red lines a decrease. Thicker lines indicate a larger effect. Brighter dots indicate stronger activation within a group.
+- Hover over, focus or select a dot to inspect its activation, output weight and any available weight change. Changed weights flash after training unless you prefer reduced motion. Press **Esc** to dismiss the detail or use the information button for the legend.
 
-## D-006 — Wynik uśmiechu jest umowną skalą
+**Training** (*Uczenie*) shows the number of usable samples and progress toward the next update. After the initial 20, the model normally updates every 5 new samples. The small chart plots recent absolute errors from oldest to newest. The mean absolute error (MAE) averages up to 20 comparable predictions, including baseline estimates. Lower values mean closer predictions on those examples.
 
-**Kontekst:** MediaPipe zwraca osobne współczynniki `mouthSmileLeft` i `mouthSmileRight` w zakresie 0–1, a interfejs potrzebuje jednej liczby.
+## Statistics
 
-**Decyzja:** Funkcja `calculateSmileScore` liczy `(left + right) / 2 * 5`, ogranicza wynik do 0–5 i zaokrągla do dwóch miejsc. `SmileScoreOverlayComponent` używa wyniku do wypełnienia pięciu segmentów i pokazuje go z dwoma miejscami po przecinku. `SmileScorePipe` udostępnia to samo przeliczenie innym widokom.
+### Best predictions and Best historical matches
 
-**Konsekwencje:** Wynik jest prostą miarą do demo, nie skalibrowanym prawdopodobieństwem uśmiechu ani oceną emocji. Brak danych lub wartości niebędące liczbami dają `null` zamiast wyniku.
+| View | What the score means | When it appears |
+| --- | --- | --- |
+| **Best predictions** | The model's current estimate for an image and a sound it has learned. **New pair** marks a combination you have yet to see in Scroll. | Once the local model has learned both images and audible sounds. |
+| **Best historical matches** | The average of the measured peak smiles for that exact combination, with its reaction count. | As soon as one completed image-and-sound pair has a measurement, even before training. |
 
-## D-007 — Wynik uśmiechu jest dostępny dla sąsiednich komponentów
+Both lists highlight the first pair and show up to three results initially. Expand the list to see up to ten. Each row has **Play pair** and **Copy link** actions.
 
-**Kontekst:** Kolejne elementy widoku `/scroll` potrzebują bieżącego wyniku bez odczytywania pól komponentu kamery.
+**Your preferences** shows the measured reaction count, average peak smile and up to three **Top images** and **Top sounds**. Image-only measurements contribute to the image and overall averages. The historical list and both top lists give more weight to repeated good results. Four reactions averaging 4.0 can outrank a single 5.0. The displayed numbers remain the actual averages.
 
-**Decyzja:** `SmileStateService` jest wpisany w `providers` wspólnego `ScrollComponent`. `CameraPreviewComponent` aktualizuje go po każdej analizowanej klatce. Serwis udostępnia tylko do odczytu sygnał `smile` z liczbą 0–5 lub `null`, gdy brak twarzy albo analiza została zatrzymana. Obliczenie korzysta z tej samej funkcji co pipe.
+### Preference matrix
 
-**Konsekwencje:** Serwis i kamera żyją przez cały pobyt w `/scroll`. Komponenty renderowane pod `ScrollComponent` mogą użyć `inject(SmileStateService).smile` i odczytać wynik przez `smile()`. Serwis nie jest globalnym singletonem. Jeśli kamera zostanie kiedyś osadzona poza `/scroll`, jej nowy wspólny rodzic musi również dostarczyć ten serwis.
+**What works together?** compares up to nine images down the rows and nine sounds across the columns in one grid. The axes start with highly ranked items from your history and use available catalog items to fill gaps. Scroll the grid on smaller screens.
 
-## D-008 — Ustawienia Audio i Video mają wspólny stan
+| Action | Result |
+| --- | --- |
+| Click a cell | Highlights its row and column and updates **Selected pair**. |
+| Press **Tab** to enter the grid, then use the arrow keys | Moves the selection one cell at a time. Tab again to leave the grid. |
+| Select another scored cell in the same row | **What changes with sound?** compares the two predictions for that image. With no previous comparable selection, it shows the largest available difference in the row. |
+| Double-click a cell or choose **Play pair** | Opens that exact pair and starts sound when enabled. This works even for a cell marked **—**. |
 
-**Kontekst:** Opcje kamery były lokalnymi polami jej komponentu, a ustawienia dźwięku należały do odtwarzacza. Panel boczny potrzebuje dostępu do obu grup ustawień bez odczytywania stanu komponentów.
+Each cell shows a **prediction**. Use the **Lower / Higher** legend to interpret colors for this grid. **—** means no prediction is available. **0.00** is a valid score. The selected pair also has a copy-link button.
 
-**Decyzja:** `ScrollSettingsService` jest dostarczany przez `ScrollComponent` i przechowuje jeden obiekt `settings` z sekcjami `audio` i `video`. Udostępnia sygnał tylko do odczytu oraz metody aktualizacji. Kamera odczytuje sekcję Video, a odtwarzacz sekcję Audio. Panel boczny należy do `/scroll` i renderuje obie grupy kontrolek; z podglądu kamery usunięto zębatkę i jej menu.
+## Playing and sharing a pair
 
-**Konsekwencje:** Cały obiekt jest zapisywany w `localStorage` i odtwarzany po ponownym wejściu na stronę. Przy braku poprawnego zapisu domyślnie wszystkie opcje są włączone, a głośność wynosi 20%. Przełącznik „Włącz kamerę” steruje strumieniem i analizą; pozostałe przełączniki Video sterują tylko podglądem i nakładkami.
+**About this pair** shows the local prediction, the measured average for the exact pair and, when available, how each item performed in other combinations. **Next pair** follows the current ranking when available. It can suggest a catalog pair when no ranking is available.
 
-## D-009 — Układ `/scroll` należy do trasy rodzica
+- Opening a pair from Statistics starts audio after the image loads if sound is enabled. Choose **Play again** to repeat it. **Play with sound** uses the last audible level for this replay while Scroll stays muted.
+- **Copy link** shares the two media IDs. Someone opening the link sees the same media and presses **Play pair** to start audio. Any scores they see come from their own browser. Refreshing the player also waits for a click.
+- Replays leave the original run paused. They do not collect reactions or train the model.
 
-**Kontekst:** Przed widokiem obrazków może pojawić się kolejny krok. Kamera i panel ustawień powinny być dostępne w obu widokach bez tworzenia ich na nowo.
+## Missing results and recovery
 
-**Decyzja:** `ScrollComponent` renderuje kamerę, panel boczny i `router-outlet`. Dostarcza również `AudioPlaybackService`, aby panel i podstrony korzystały z jednej instancji. `/scroll/run` odpowiada za listy obrazków i dźwięków, losowanie, przycisk Next oraz skrót spacji.
+| Symptom | What to check |
+| --- | --- |
+| No face or smile reading | Check camera permission, use HTTPS or localhost, and bring one face into view. A missing measurement is excluded from learning. A measured zero counts. |
+| Progress appears stuck | Finish the item with **Next**. Without successful sound playback the app can still learn from the image, but it cannot count a reaction for the pair. |
+| Predictions are empty | Check **Data** for training progress. Keep scrolling with the camera and sound on. A newly added item can wait until the next training update. |
+| Sound did not start | In Scroll, check volume and choose **Next**. In the player, press the play button to retry. |
+| A pair or ranking is unavailable | Use **Try again** where offered. A shared pair requires both IDs to remain in the catalog. Saved reactions can still appear in the historical view. |
 
-**Konsekwencje:** Zmiana podstrony nie niszczy kamery ani panelu. Po opuszczeniu `/scroll/run` bieżący dźwięk jest zatrzymywany; opuszczenie `/scroll` zwalnia usługę audio i kamerę.
+Camera frames are processed locally. The app downloads media and face detection files. Reaction history, learned weights and settings stay in this browser profile for this site. Clearing site data can remove them. Using another browser, device or site address can open a different profile.
 
-## D-010 — Historia kombinacji i reakcji jest lokalna
-
-**Kontekst:** Demo potrzebuje danych o tym, które połączenia obrazka i dźwięku wywołały najsilniejszą reakcję użytkownika, bez wysyłania wyników na serwer.
-
-**Decyzja:** `RunReactionService` działa tylko podczas `/scroll/run`. Dla każdej wyświetlonej kombinacji zbiera najwyższy odczyt `SmileStateService.smile` do chwili pokazania następnej kombinacji lub opuszczenia widoku. Wtedy przekazuje wpis z identyfikatorami, adresami zasobów, czasem początku i końca oraz szczytowym wynikiem do `LogsService`. `LogsService` udostępnia listę przez sygnał i zapisuje ją jako JSON w `localStorage`; zakładka Logs w panelu bocznym pokazuje listę od najnowszego wpisu.
-
-**Konsekwencje:** Wpis bieżącej kombinacji pojawia się po naciśnięciu Next lub opuszczeniu `/run`. Przy braku odczytu twarzy `peakSmile` ma wartość `null`. Historia pozostaje w danej przeglądarce i nie jest synchronizowana z serwerem.
-
-## Przepływ działania
-
-`/scroll` → `/scroll/run` → zgoda na kamerę → `<video>` → MediaPipe `detectForVideo` → punkty twarzy i dwa współczynniki uśmiechu → niezależne nakładki. Wyłączenie kamery lub opuszczenie `/scroll` zwalnia zasoby.
-
-Główne pliki: `HumorNetwork.client/src/app/components/controls/camera-preview/`, `HumorNetwork.client/src/app/components/controls/face-contours-overlay/`, `HumorNetwork.client/src/app/components/controls/smile-score-overlay/`, `HumorNetwork.client/src/app/pipes/smile-score.pipe.ts`, `HumorNetwork.client/src/app/utils/smile-score.ts`, `HumorNetwork.client/src/app/services/smile-state.service.ts`, `HumorNetwork.client/src/app/services/scroll-settings.service.ts` oraz `HumorNetwork.client/src/app/components/scroll/`.
+See [Technical decisions](technical-decisions.md) for the storage layout, scoring rules and model lifecycle.
