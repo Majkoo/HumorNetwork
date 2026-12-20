@@ -23,7 +23,7 @@ export class PairPlaybackComponent {
 
   protected imageReady(): void {
     this.image.set('ready');
-    // Navigation info only accompanies an explicit Play/Next click. Refreshes and
+    // Navigation info only accompanies an explicit playback request. Refreshes and
     // shared links always wait for a gesture on the receiving device.
     if (this.router.lastSuccessfulNavigation()?.extras.info === 'play-pair' && this.audio.volume()) {
       void this.play();

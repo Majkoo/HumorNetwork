@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { routes } from '../../app.routes';
@@ -89,7 +89,10 @@ describe('Statistics navigation', () => {
     });
     TestBed.overrideProvider(ContentApiService, { useValue: { loadCatalog: async () => ({ images, sounds }) } });
     TestBed.overrideProvider(MlService, { useValue: { predictionsFor, training: () => ({ phase: 'loading' }) } });
-    spyOn(AudioPlaybackService.prototype, 'play').and.resolveTo(true);
+    TestBed.overrideProvider(ScrollSettingsService, { useValue: {
+      video: () => ({ cameraEnabled: false }), audio: () => ({ volume: 20 })
+    } });
+    const play = spyOn(AudioPlaybackService.prototype, 'play').and.resolveTo(true);
 
     const harness = await RouterTestingHarness.create('/scroll/stats');
     const page = harness.routeNativeElement!;
@@ -131,6 +134,18 @@ describe('Statistics navigation', () => {
     await settled();
     expect(page.querySelector('td button[aria-pressed=true]')).toBe(zero);
     expect(document.activeElement).toBe(zero);
+
+    missing.click();
+    await settled();
+    expect(page.querySelector('app-pair-playback')).toBeNull();
+    missing.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await settled();
+    expect(TestBed.inject(Router).url).toBe('/pair/7/2');
+    page.querySelector<HTMLImageElement>('.frame img')!.dispatchEvent(new Event('load'));
+    expect(play).toHaveBeenCalledWith('Bell.mp3', true);
+    await harness.navigateByUrl('/scroll/stats');
+    await settled();
+    expect(document.activeElement).toBe(missing);
     expect(insert).not.toHaveBeenCalled();
   });
 

@@ -1,8 +1,10 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, input, resource, signal, viewChildren } from '@angular/core';
-import { ContentId } from '../../../models/content.model';
+import { Router } from '@angular/router';
+import { ContentId, PairMedia } from '../../../models/content.model';
 import { ContentServingService } from '../../../services/content-serving.service';
 import { MAX_SMILE } from '../../../services/ml/ml-config';
+import { pairRoute } from './copy-pair-link.component';
 import { MatrixSelectionComponent } from './matrix-selection.component';
 import { MeasuredRating, preferences, soundLabel } from './preferences';
 
@@ -31,6 +33,7 @@ function topMedia<T>(ratings: readonly MeasuredRating[], catalog: ReadonlyMap<Co
 })
 export class PreferenceMatrixComponent {
   readonly ratings = input.required<ReturnType<typeof preferences>>();
+  private readonly router = inject(Router);
   private readonly serving = inject(ContentServingService);
   protected readonly media = resource({ loader: () => this.serving.availableMedia() });
   private readonly catalog = computed(() => this.media.hasValue() ? this.media.value() : undefined);
@@ -67,6 +70,10 @@ export class PreferenceMatrixComponent {
   protected readonly row = computed(() => this.rows()[this.selection().row]);
   protected readonly selected = computed(() => this.row()?.[this.selection().column]);
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('cellButton');
+
+  protected play(pair: PairMedia): void {
+    void this.router.navigate(pairRoute(pair), { info: 'play-pair' });
+  }
 
   // One tab stop for the matrix, with arrow keys to compare adjacent pairs.
   protected move(event: KeyboardEvent): void {

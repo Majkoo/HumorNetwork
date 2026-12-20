@@ -32,6 +32,7 @@
                   <button #cellButton type="button" [attr.aria-pressed]="cell === pair"
                           [tabIndex]="cell === pair ? 0 : -1" (keydown)="move($event)"
                           (click)="selection.set({ row: i, column: j })"
+                          (dblclick)="play(cell)"
                           [class.missing]="cell.predictedSmile === null" [style.--strength]="cell.strength">
                     <span class="visually-hidden">Image #{{ image.id }}, {{ cell.label }}, </span>
                     @if (cell.predictedSmile !== null) {

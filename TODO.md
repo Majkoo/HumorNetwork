@@ -7,7 +7,7 @@
 7. make a homepage - that explains the application, with an extra effort highlighting that everything happens on the clients side, including model storage. This should be readable to both technical and non technical people - recruiters should know whats going on in this app. Focus: Transparency, app goal, readibility. Maybe some demo on the homepage or so.
 8. ability to reset the model - probably somewhere in /stats - like another "danger zone" pane or so
 9. When going onto "stats" - if there is little data, the app should tell the user that there is very little data saved and the predictions are not that good.
-10. in preference matrix - double click on a match should automatically redirect to it.
+10. [x] Double-click a cell in the preference matrix to play the pair immediately.
 11. split scroll/stats into another route - /stats/predictions, /stats/historical, /stats/preferences - etc
 12. Have a good README.MD, focusing on the same thing as the homepage (see 7)
 
