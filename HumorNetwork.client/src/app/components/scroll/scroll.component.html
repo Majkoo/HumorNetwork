@@ -1,5 +1,5 @@
 @let onStats = panel.showingStatistics;
-<div class="scroll-page" [class.panel-closed]="!panel.open()" [hidden]="onStats">
+<div class="scroll-page" [class.panel-closed]="!panel.open()" [class.with-hint]="panel.statisticsHintVisible()" [hidden]="onStats">
   @if (!onStats && settingsService.video().cameraEnabled) {
     <div class="camera-shell floating-camera" [class.preview-collapsed]="previewCollapsed">
       <app-camera-preview #camera [attr.inert]="previewCollapsed ? '' : null"

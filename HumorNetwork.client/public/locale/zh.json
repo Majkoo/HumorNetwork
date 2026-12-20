@@ -1,5 +1,9 @@
 {
   "statistics": {
+    "HintTitle": "我开始了解你的幽默感了！",
+    "HintMessage": "看看我猜你会觉得什么最有趣。",
+    "ViewPredictions": "查看预测",
+    "DismissHint": "关闭统计提示",
     "BestPredictions": "最佳预测",
     "BestHistoricalMatches": "历史最佳组合",
     "PreferenceMatrix": "偏好矩阵",

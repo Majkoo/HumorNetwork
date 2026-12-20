@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -87,7 +88,7 @@ describe('Statistics navigation', () => {
       ]
     });
     TestBed.overrideProvider(ContentApiService, { useValue: { loadCatalog: async () => ({ images, sounds }) } });
-    TestBed.overrideProvider(MlService, { useValue: { predictionsFor } });
+    TestBed.overrideProvider(MlService, { useValue: { predictionsFor, training: () => ({ phase: 'loading' }) } });
     spyOn(AudioPlaybackService.prototype, 'play').and.resolveTo(true);
 
     const harness = await RouterTestingHarness.create('/scroll/stats');
@@ -178,6 +179,7 @@ describe('Statistics navigation', () => {
 
   it('starts on demand and preserves the same run and panel for a round trip', async () => {
     const insert = jasmine.createSpy('insert');
+    const training = signal<ReturnType<MlService['training']>>({ phase: 'warmup', samples: 2, pending: 2 });
     const suggest = jasmine.createSpy('suggest').and.resolveTo({
       imageId: 7, soundId: null, baselineSmile: 2, predictedSmile: 2, predictor: 'baseline', strategy: 'discovery'
     });
@@ -194,6 +196,7 @@ describe('Statistics navigation', () => {
       video: () => ({ cameraEnabled: false }), audio: () => ({ volume: 0 }),
       recommendations: () => ({ explorationRate: .45, targetSmile: null })
     } });
+    TestBed.overrideProvider(MlService, { useValue: { training } });
     TestBed.overrideProvider(ContentServingService, { useValue: {
       suggest, getSound: () => null,
       getImg: () => ({ id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' })
@@ -220,6 +223,15 @@ describe('Statistics navigation', () => {
     side.activeView.set('data');
     const panel = TestBed.inject(ScrollPanelService);
     panel.toggle();
+    const offer = spyOn(panel, 'offerStatisticsHint');
+    training.set({ phase: 'training', samples: 20, pending: 0 });
+    harness.detectChanges();
+    expect(offer).not.toHaveBeenCalled();
+    training.set({ phase: 'ready', samples: 20, pending: 0, firstTraining: true });
+    harness.detectChanges();
+    expect(offer).toHaveBeenCalledTimes(1);
+    expect(run.current()).toBe(content);
+    expect(insert).not.toHaveBeenCalled();
 
     await harness.navigateByUrl('/scroll/stats');
     expect(page.query(By.css('.scroll-page')).nativeElement.hidden).toBeTrue();

@@ -58,3 +58,12 @@
     padding-top: 0;
   }
 }
+
+@media (max-width: 1000px) and (max-height: 550px) {
+  :host-context(.with-hint) {
+    .image-browser { padding-block: .25rem; }
+    .image-stage { flex-direction: row-reverse; gap: .75rem; }
+    .image-host { min-width: 0; }
+    .next-button { margin: 0; }
+  }
+}

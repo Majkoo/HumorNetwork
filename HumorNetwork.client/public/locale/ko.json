@@ -1,5 +1,9 @@
 {
   "statistics": {
+    "HintTitle": "이제 당신의 유머 감각을 조금 알 것 같아요!",
+    "HintMessage": "무엇이 당신을 가장 웃게 할지 예측해 봤어요.",
+    "ViewPredictions": "예측 보기",
+    "DismissHint": "통계 도움말 닫기",
     "BestPredictions": "최고 예측",
     "BestHistoricalMatches": "역대 최고의 조합",
     "PreferenceMatrix": "선호도 행렬",

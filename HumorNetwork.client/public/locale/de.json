@@ -1,5 +1,9 @@
 {
   "statistics": {
+    "HintTitle": "Ich verstehe langsam deinen Humor!",
+    "HintMessage": "Sieh dir an, was dich meiner Meinung nach am meisten zum Lachen bringt.",
+    "ViewPredictions": "Vorhersagen ansehen",
+    "DismissHint": "Hinweis zu Statistiken schließen",
     "BestPredictions": "Beste Prognosen",
     "BestHistoricalMatches": "Beste bisherige Paare",
     "PreferenceMatrix": "Präferenzmatrix",

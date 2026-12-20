@@ -91,6 +91,22 @@ main {
 @media (max-width: 1000px) {
   .scroll-run-header { padding-right: 108px; }
   .panel-toggle svg { transform: rotate(90deg); }
+
+  // Give the hint its own row so it cannot cover the image or the camera on narrow screens.
+  .app-container:has(app-statistics-hint) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - #{$footerHeight});
+    #header.scroll-run-header {
+      position: relative;
+      padding: .5rem 0 0;
+      > div { flex-wrap: wrap; }
+      .navbar-brand { margin-inline-end: auto; }
+    }
+    .scroll-actions { display: contents; }
+    .panel-toggle { margin-inline-start: .5rem; }
+    main { flex: 1; min-height: 0; padding-top: 0; }
+  }
 }
 
 @media (max-width: 420px) {

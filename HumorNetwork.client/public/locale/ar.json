@@ -1,5 +1,9 @@
 {
   "statistics": {
+    "HintTitle": "بدأت أفهم حسّك الفكاهي!",
+    "HintMessage": "اكتشف ما أتوقع أن يضحكك أكثر.",
+    "ViewPredictions": "عرض التوقعات",
+    "DismissHint": "إغلاق تلميح الإحصائيات",
     "BestPredictions": "أفضل التوقعات",
     "BestHistoricalMatches": "أفضل الثنائيات السابقة",
     "PreferenceMatrix": "مصفوفة التفضيلات",

@@ -1,5 +1,9 @@
 {
   "statistics": {
+    "HintTitle": "I'm starting to understand your sense of humor!",
+    "HintMessage": "See what I think will make you laugh most.",
+    "ViewPredictions": "View predictions",
+    "DismissHint": "Dismiss statistics hint",
     "BestPredictions": "Best predictions",
     "BestHistoricalMatches": "Best historical matches",
     "PreferenceMatrix": "Preference matrix",

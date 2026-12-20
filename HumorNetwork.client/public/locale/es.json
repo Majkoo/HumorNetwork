@@ -1,5 +1,9 @@
 {
   "statistics": {
+    "HintTitle": "¡Empiezo a entender tu sentido del humor!",
+    "HintMessage": "Descubre qué creo que te hará reír más.",
+    "ViewPredictions": "Ver predicciones",
+    "DismissHint": "Cerrar la sugerencia de estadísticas",
     "BestPredictions": "Mejores predicciones",
     "BestHistoricalMatches": "Mejores pares anteriores",
     "PreferenceMatrix": "Matriz de preferencias",

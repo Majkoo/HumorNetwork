@@ -1,0 +1,13 @@
+<div role="status">
+  <strong>{{ 'statistics.HintTitle' | translate }}</strong>
+  <p>{{ 'statistics.HintMessage' | translate }}</p>
+</div>
+<a routerLink="/scroll/stats">
+  {{ 'statistics.ViewPredictions' | translate }} <span aria-hidden="true">→</span>
+</a>
+<button type="button" [attr.aria-label]="'statistics.DismissHint' | translate" (click)="dismiss($event)">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <path d="M6 6l12 12M6 18 18 6" />
+  </svg>
+</button>

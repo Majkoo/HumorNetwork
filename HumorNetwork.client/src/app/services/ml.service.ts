@@ -29,6 +29,7 @@ export class MlService implements OnDestroy {
     phase: 'loading' | 'warmup' | 'training' | 'ready' | 'unavailable';
     samples: number;
     pending: number;
+    firstTraining?: boolean;
   }>({ phase: 'loading', samples: 0, pending: 0 });
   readonly training = this.progress.asReadonly();
   private readonly logs = inject(LogsService);
@@ -160,9 +161,10 @@ export class MlService implements OnDestroy {
       return { network };
     }
     this.progress.set({ phase: 'training', samples: samples.length, pending: 0 });
+    const firstTraining = this.trainedThrough === undefined;
     const weightChanges = await network.train(trainingBatch(samples, last < 0 ? samples.length : last));
     this.trainedThrough = samples[0].id;
-    this.progress.set({ phase: 'ready', samples: samples.length, pending: 0 });
+    this.progress.set({ phase: 'ready', samples: samples.length, pending: 0, firstTraining });
     try {
       await this.models.save({
         version: config.modelVersion, ids, trainedThrough: this.trainedThrough, weights: network.weights()

@@ -33,6 +33,12 @@ export class ScrollComponent {
   }
 
   constructor() {
+    const training = inject(MlService).training;
+    effect(() => {
+      const state = training();
+      if (state.phase === 'ready' && state.firstTraining) this.panel.offerStatisticsHint();
+    });
+
     effect(() => {
       const camera = this.camera();
       const enabled = this.settingsService.video().cameraEnabled;

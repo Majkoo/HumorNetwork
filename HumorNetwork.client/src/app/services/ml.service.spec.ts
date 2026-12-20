@@ -56,6 +56,7 @@ describe('MlService', () => {
     logs.push(...Array.from({ length: config.warmup }, (_, i) => entry(i, 4)));
     const first = await ml.suggest(ids, true);
     expect(first.predictor).toBe('network');
+    expect(ml.training().firstTraining).toBeTrue();
     const snapshot = first.network!;
     expect(snapshot.weightChanges?.some(change => change !== 0)).toBeTrue();
     const products = snapshot.image.map((v, i) => v * snapshot.sound[i]);
@@ -82,6 +83,7 @@ describe('MlService', () => {
     expect(save).not.toHaveBeenCalled();
     const next = await reopened.suggest(ids, true);
     expect(next.predictor).toBe('network');
+    expect(reopened.training().firstTraining).toBeFalsy();
     expect(next.network?.weightChanges).toBeUndefined();
     expect(next.predictedSmile).toBeCloseTo(first.predictedSmile, 6);
     // The silence embedding has never been trained.
@@ -95,11 +97,23 @@ describe('MlService', () => {
     expect(reopened.training().pending).toBe(config.updateEvery - 1);
     logs.unshift(entry(300, 0));
     const updated = await reopened.suggest(ids, true);
+    expect(reopened.training().firstTraining).toBeFalse();
     expect(updated.network?.weightChanges).toEqual(updated.network!.outputWeights.map(
       (weight, i) => weight - snapshot.outputWeights[i]));
     expect(save).toHaveBeenCalledTimes(1);
     expect(reopened.training().pending).toBe(0);
     expect((await db.models.get('reaction'))?.trainedThrough).toBe('300');
+  });
+
+  it('does not announce first training when fitting fails', async () => {
+    const { ReactionNetwork } = await import('./ml/reaction-network');
+    spyOn(ReactionNetwork.prototype, 'train').and.rejectWith(new Error('Training failed'));
+    spyOn(console, 'warn');
+    const ml = create();
+    logs.push(...Array.from({ length: config.warmup }, (_, i) => entry(i, 3)));
+    await ml.suggest(ids, true);
+    expect(ml.training().phase).toBe('unavailable');
+    expect(ml.training().firstTraining).toBeFalsy();
   });
 
   it('does not train or rank random weights when opening Statistics without a checkpoint', async () => {

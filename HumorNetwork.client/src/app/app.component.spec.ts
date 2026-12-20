@@ -37,6 +37,53 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Loaded!');
   });
 
+  it('offers predictions once and leaves the statistics icon available after dismissal', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/scroll/run');
+    const header = fixture.nativeElement.querySelector('#header') as HTMLElement;
+    const panel = TestBed.inject(ScrollPanelService);
+    fixture.detectChanges();
+    const get = spyOn(Storage.prototype, 'getItem').and.returnValue(null);
+    const set = spyOn(Storage.prototype, 'setItem');
+    const stats = header.querySelector<HTMLAnchorElement>('.stats-link')!;
+    expect(header.querySelector('app-statistics-hint')).toBeNull();
+    panel.offerStatisticsHint();
+    fixture.detectChanges();
+    const hint = header.querySelector<HTMLElement>('app-statistics-hint')!;
+    expect(hint.querySelector('a')!.pathname).toBe('/scroll/stats');
+    expect(set).toHaveBeenCalledOnceWith('humorNetwork.statisticsHintSeen', '1');
+    hint.querySelector('button')!.click();
+    fixture.detectChanges();
+    panel.offerStatisticsHint();
+    fixture.detectChanges();
+    expect(header.querySelector('app-statistics-hint')).toBeNull();
+    expect(header.querySelector('.stats-link')).toBe(stats);
+
+    get.and.returnValue('1');
+    const reopened = TestBed.runInInjectionContext(() => new ScrollPanelService());
+    reopened.offerStatisticsHint();
+    expect(reopened.statisticsHintVisible()).toBeFalse();
+  });
+
+  it('dismisses the hint with Escape even with storage disabled and the panel closed', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/scroll/run');
+    const panel = TestBed.inject(ScrollPanelService);
+    const header = fixture.nativeElement.querySelector('#header') as HTMLElement;
+    panel.toggle();
+    fixture.detectChanges();
+    spyOn(Storage.prototype, 'getItem').and.throwError('Storage unavailable');
+    panel.offerStatisticsHint();
+    fixture.detectChanges();
+    const link = header.querySelector<HTMLAnchorElement>('app-statistics-hint a')!;
+    link.focus();
+    link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(header.querySelector('.stats-link'));
+    expect(panel.open()).toBeFalse();
+    expect(panel.statisticsHintVisible()).toBeFalse();
+  });
+
   it('keeps the statistics link beside the toggle even when the sidebar is collapsed', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const url = spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/');
