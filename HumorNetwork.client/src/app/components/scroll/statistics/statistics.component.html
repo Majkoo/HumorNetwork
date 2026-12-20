@@ -1,21 +1,21 @@
 @let stats = summary();
 @let playing = panel.showingPair;
-@let historyOpen = view() === 'history';
-@let matrixOpen = view() === 'matrix';
+@let historyOpen = view() === 'historical';
+@let matrixOpen = view() === 'preferences';
 @let predictionsTitle = 'statistics.BestPredictions' | translate;
 @let historyTitle = 'statistics.BestHistoricalMatches' | translate;
 <div class="stats-view" [class.inactive]="playing" [attr.inert]="playing ? '' : null">
   <header>
     <nav aria-label="Statistics view">
-      <button type="button" [attr.aria-pressed]="view() === 'predictions'" (click)="view.set('predictions')">
+      <a routerLink="/stats/predictions" routerLinkActive="active" ariaCurrentWhenActive="page">
         {{ predictionsTitle }}
-      </button>
-      <button type="button" [attr.aria-pressed]="historyOpen" (click)="view.set('history')">
+      </a>
+      <a routerLink="/stats/historical" routerLinkActive="active" ariaCurrentWhenActive="page">
         {{ historyTitle }}
-      </button>
-      <button type="button" [attr.aria-pressed]="matrixOpen" (click)="view.set('matrix')">
+      </a>
+      <a routerLink="/stats/preferences" routerLinkActive="active" ariaCurrentWhenActive="page">
         {{ 'statistics.PreferenceMatrix' | translate }}
-      </button>
+      </a>
     </nav>
     <h1 id="stats-title">{{ matrixOpen ? 'What works together?' : historyOpen ? historyTitle : predictionsTitle }}</h1>
     <p class="subtitle">

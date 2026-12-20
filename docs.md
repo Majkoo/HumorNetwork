@@ -18,7 +18,7 @@ To try a comparison, open **Preference matrix**, select two scores in the same r
 | --- | --- | --- |
 | Home | Brand link or `/` | Opens the landing page. Leaving the Scroll session ends the current exposure. |
 | Scroll | `/scroll` redirects to `/scroll/run` | Shows one image at a time, with sound when enabled and available. |
-| [Statistics](#statistics) | Header chart or `/stats`, which redirects to `/scroll/stats` | Pauses an existing run, releases the camera and opens **Best predictions** by default. All three views share this URL. |
+| [Statistics](#statistics) | Header chart, `/stats` or the older `/scroll/stats` link | Opens `/stats/predictions`. Visiting any Statistics view pauses the current run and releases the camera. |
 | [Pair player](#playing-and-sharing-a-pair) | **Play pair**, a matrix double-click or `/pair/{imageId}/{soundId}` | Opens a specific image and sound. Direct visits to the player or Statistics leave the camera off. |
 
 Use the panel icon beside the chart to collapse or reopen the side panel. The chart stays available. On narrow screens the panel sits below the image. An in-app trip to Statistics and back preserves the current item, the selected panel tab and the panel's open or closed state. The camera restarts on return if enabled.
@@ -63,6 +63,14 @@ For example, if the prediction is 3.2 and the meter moves from 1.0 to 4.1 and ba
 
 ## Statistics
 
+Each view has its own address. You can bookmark it, reload it or use the browser's Back and Forward buttons to move between views. Opening a bookmark shows results from the current browser profile.
+
+| View | Address |
+| --- | --- |
+| Best predictions | `/stats/predictions` |
+| Best historical matches | `/stats/historical` |
+| Preference matrix | `/stats/preferences` |
+
 ### Best predictions and Best historical matches
 
 | View | What the score means | When it appears |
@@ -93,6 +101,7 @@ Each cell shows a **prediction**. Use the **Lower / Higher** legend to interpret
 
 - Opening a pair from Statistics starts audio after the image loads if sound is enabled. Choose **Play again** to repeat it. **Play with sound** uses the last audible level for this replay while Scroll stays muted.
 - **Copy link** shares the two media IDs. Someone opening the link sees the same media and presses **Play pair** to start audio. Any scores they see come from their own browser. Refreshing the player also waits for a click.
+- **Back to statistics** returns to the view you started from, even after **Next pair**. Opening or reloading a pair link directly makes **Best predictions** the return destination.
 - Replays leave the original run paused. They do not collect reactions or train the model.
 
 ## Missing results and recovery

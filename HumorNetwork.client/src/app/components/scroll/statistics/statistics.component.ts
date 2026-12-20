@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
-import { afterNextRender, Component, computed, ElementRef, inject, Injector, resource, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, resource } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ContentServingService } from '../../../services/content-serving.service';
 import { LogsService } from '../../../services/logs.service';
@@ -14,7 +14,7 @@ import { ReactionRatingComponent } from './reaction-rating.component';
 @Component({
   selector: 'app-statistics',
   imports: [
-    DecimalPipe, RouterLink, RouterOutlet, TranslateModule,
+    DecimalPipe, RouterLink, RouterLinkActive, RouterOutlet, TranslateModule,
     BestPairsComponent, PreferenceMatrixComponent, ReactionRatingComponent
   ],
   templateUrl: './statistics.component.html',
@@ -28,25 +28,26 @@ export class StatisticsComponent {
   protected readonly panel = inject(ScrollPanelService);
   protected readonly maxSmile = MAX_SMILE;
   protected readonly warmup = ML_CONFIG.warmup;
-  protected readonly view = signal<'predictions' | 'history' | 'matrix'>('predictions');
+  protected readonly view = this.panel.statisticsView;
   protected readonly summary = computed(() => preferences(this.logs.entries()));
   private readonly history = computed(() => historicalMatches(this.logs.entries()));
   protected readonly ranking = resource({
-    loader: async ({ abortSignal }) => {
+    params: () => this.view() !== 'historical',
+    loader: async ({ params: needsPredictions, abortSignal }) => {
       await this.logs.ready;
       const { count, sounds } = this.summary();
-      if (abortSignal.aborted || count < this.warmup || !sounds.length) return [];
+      if (!needsPredictions || abortSignal.aborted || count < this.warmup || !sounds.length) return [];
       return this.serving.bestPairs(abortSignal);
     }
   });
   protected readonly pairs = computed(() => {
-    if (this.view() === 'history') return this.history();
+    if (this.view() === 'historical') return this.history();
     return this.ranking.hasValue() ? this.ranking.value() : [];
   });
 
   protected restoreSelection(): void {
     afterNextRender(() => {
-      const selected = this.view() === 'matrix' ? 'td button[aria-pressed="true"]' : 'a[aria-current="true"]';
+      const selected = this.view() === 'preferences' ? 'td button[aria-pressed="true"]' : 'a[aria-current="true"]';
       this.host.querySelector<HTMLElement>(selected)?.focus({ preventScroll: true });
     }, { injector: this.injector });
   }

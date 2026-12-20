@@ -83,7 +83,7 @@ The distinction matters when the image changes. A new measurement window must wa
 
 ### D-009 — Preserve the run across Statistics and replay
 
-The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, lazy-loaded [ScrollComponent](HumorNetwork.client/src/app/components/scroll/scroll.component.ts) for `/scroll/run`, `/scroll/stats` and `/pair/:imageId/:soundId`. It provides the session's settings, audio, smile, reaction, log, catalog, serving and ML services. Angular defers creation of the run and its side panel until the run is first requested.
+The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, lazy-loaded [ScrollComponent](HumorNetwork.client/src/app/components/scroll/scroll.component.ts) for `/scroll/run`, the three Statistics routes and `/pair/:imageId/:soundId`. It provides the session's settings, audio, smile, reaction, log, catalog, serving and ML services. Angular defers creation of the run and its side panel until the run is first requested.
 
 | Transition | Lifetime decision |
 | --- | --- |
@@ -93,7 +93,9 @@ The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, la
 | Statistics → Scroll | Resume the same exposure and any paused audio. Start a deferred image measurement only when the image is ready and the run is visible. |
 | Leave the shared route tree | Finish the active exposure, stop audio and dispose of the network after queued work completes. |
 
-The three Statistics views use component state within one URL. An in-app round trip preserves this state. A reload starts with the default view.
+Each Statistics view has its own route, so reloading and browser history restore the requested view. Route data identifies the view at `/stats/predictions`, `/stats/historical` or `/stats/preferences`. Both `/stats` and the former `/scroll/stats` redirect to predictions. The historical view reads local measurements without requesting a model ranking.
+
+[ScrollPanelService](HumorNetwork.client/src/app/services/scroll-panel.service.ts) retains the originating view during pair navigation. The header uses it for the return link, and the player uses the corresponding ranking for **Next pair**. This context lives in memory. A fresh visit to a shared pair defaults to predictions and keeps the URL independent of the sender's view.
 
 Standalone Angular components use signals for local state, computed values for derived views and resources for asynchronous reads. The [development server](HumorNetwork.client/angular.json) enables hot module replacement so supported template and style changes can be previewed during a run.
 

@@ -1,6 +1,6 @@
 @let onPair = scrollPanel.showingPair;
-@let onScroll = router.url.startsWith('/scroll') || onPair;
 @let onStats = scrollPanel.showingStatistics;
+@let onScroll = router.url.startsWith('/scroll') || onStats;
 @let panelOpen = scrollPanel.open();
 <div class="app-component app-container" [class.panel-closed]="onScroll && !panelOpen">
   <ngx-toasta></ngx-toasta>
@@ -23,7 +23,7 @@
         }
       </a>
       @if (onStats) {
-        <a [routerLink]="onPair ? '/scroll/stats' : '/scroll/run'" class="back-to-scroll">
+        <a [routerLink]="onPair ? ['/stats', scrollPanel.statisticsView()] : '/scroll/run'" class="back-to-scroll">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 12H4m7-7-7 7 7 7" />
@@ -33,7 +33,7 @@
       } @else if (onScroll) {
         @let label = panelOpen ? 'Zwiń panel' : 'Rozwiń panel';
         <div class="scroll-actions">
-          <a #statsLink routerLink="/scroll/stats" class="stats-link" aria-label="Statistics" title="Statistics">
+          <a #statsLink routerLink="/stats/predictions" class="stats-link" aria-label="Statistics" title="Statistics">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <path d="M3 20h18M5.5 16v-5M12 16V4m6.5 12V8" />

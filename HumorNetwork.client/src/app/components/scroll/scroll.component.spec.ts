@@ -23,6 +23,36 @@ describe('Statistics navigation', () => {
     TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
   });
 
+  it('opens historical matches directly without starting Scroll or ranking the catalog', async () => {
+    const log = {
+      imageId: 7, imageUrl: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',
+      soundId: 0, soundName: 'Huh?', peakSmile: 4
+    };
+    const bestPairs = jasmine.createSpy('bestPairs').and.resolveTo([]);
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [
+        provideRouter(routes),
+        { provide: LogsRepository, useValue: { read: async () => Array(20).fill(log) } }
+      ]
+    });
+    TestBed.overrideProvider(ContentServingService, { useValue: { bestPairs } });
+
+    const harness = await RouterTestingHarness.create('/stats/historical');
+    harness.fixture.autoDetectChanges();
+    await harness.fixture.whenStable();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('app-scroll-run, app-camera-preview')).toBeNull();
+    expect(page.querySelector<HTMLAnchorElement>('nav a[aria-current="page"]')!.pathname).toBe('/stats/historical');
+    expect(page.querySelector('.featured .score')!.textContent).toContain('4.00');
+    expect(bestPairs).not.toHaveBeenCalled();
+
+    await harness.navigateByUrl('/stats/predictions');
+    await harness.fixture.whenStable();
+    expect(bestPairs).toHaveBeenCalledTimes(1);
+    expect(page.querySelector('.featured')).toBeNull();
+  });
+
   it('opens measured matches before training and keeps playback in historical order', async () => {
     const url = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
     const image = { id: 7, url, vendorUrl: null };
@@ -48,10 +78,13 @@ describe('Statistics navigation', () => {
     harness.fixture.autoDetectChanges();
     await harness.fixture.whenStable();
     const page = harness.routeNativeElement!;
-    const tabs = page.querySelectorAll<HTMLButtonElement>('nav button');
-    expect(tabs[0].getAttribute('aria-pressed')).toBe('true');
+    const tabs = page.querySelectorAll<HTMLAnchorElement>('nav a');
+    expect(TestBed.inject(Router).url).toBe('/stats/predictions');
+    expect(Array.from(tabs, tab => tab.pathname)).toEqual(['/stats/predictions', '/stats/historical', '/stats/preferences']);
+    expect(tabs[0].getAttribute('aria-current')).toBe('page');
     tabs[1].click();
     await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/stats/historical');
     expect(page.querySelectorAll('.pairs li').length).toBe(2);
     expect(page.querySelector('.featured .score')!.textContent).toContain('4.00');
     expect(page.querySelector('.new')).toBeNull();
@@ -61,9 +94,10 @@ describe('Statistics navigation', () => {
     play.click();
     await harness.fixture.whenStable();
     expect(page.querySelector<HTMLAnchorElement>('.next a')!.pathname).toBe('/pair/7/2');
-    await harness.navigateByUrl('/scroll/stats');
+    expect(TestBed.inject(ScrollPanelService).statisticsView()).toBe('historical');
+    await harness.navigateByUrl('/stats/historical');
     await harness.fixture.whenStable();
-    expect(tabs[1].getAttribute('aria-pressed')).toBe('true');
+    expect(tabs[1].getAttribute('aria-current')).toBe('page');
     expect(document.activeElement).toBe(play);
   });
 
@@ -99,11 +133,13 @@ describe('Statistics navigation', () => {
     harness.fixture.autoDetectChanges();
     const settled = () => harness.fixture.whenStable();
     await settled();
+    expect(TestBed.inject(Router).url).toBe('/stats/predictions');
     expect(page.querySelector('table')).toBeNull();
     const top = page.querySelectorAll('aside li:first-child .item-title');
     expect(Array.from(top, item => item.textContent)).toEqual(['#7', 'Boom']);
-    page.querySelector<HTMLButtonElement>('nav button:last-child')!.click();
+    page.querySelector<HTMLAnchorElement>('nav a:last-child')!.click();
     await settled();
+    expect(TestBed.inject(Router).url).toBe('/stats/preferences');
     expect(page.querySelector('tbody th')!.textContent).toContain('#7');
     expect(page.querySelector('thead th:nth-child(2)')!.textContent).toContain('Boom');
     const [high, zero, missing, , low, middle] = page.querySelectorAll<HTMLButtonElement>('td button');
@@ -130,7 +166,8 @@ describe('Statistics navigation', () => {
     panel.querySelector('a')!.click();
     await settled();
     expect(page.querySelector('app-pair-playback')).not.toBeNull();
-    await harness.navigateByUrl('/scroll/stats');
+    expect(TestBed.inject(ScrollPanelService).statisticsView()).toBe('preferences');
+    await harness.navigateByUrl('/stats/preferences');
     await settled();
     expect(page.querySelector('td button[aria-pressed=true]')).toBe(zero);
     expect(document.activeElement).toBe(zero);
@@ -143,7 +180,7 @@ describe('Statistics navigation', () => {
     expect(TestBed.inject(Router).url).toBe('/pair/7/2');
     page.querySelector<HTMLImageElement>('.frame img')!.dispatchEvent(new Event('load'));
     expect(play).toHaveBeenCalledWith('Bell.mp3', true);
-    await harness.navigateByUrl('/scroll/stats');
+    await harness.navigateByUrl('/stats/preferences');
     await settled();
     expect(document.activeElement).toBe(missing);
     expect(insert).not.toHaveBeenCalled();
@@ -187,7 +224,8 @@ describe('Statistics navigation', () => {
     }
     expect(play).toHaveBeenCalledTimes(3);
     expect(play).toHaveBeenCalledWith('huh.mp3', true);
-    await harness.navigateByUrl('/scroll/stats');
+    expect(TestBed.inject(ScrollPanelService).statisticsView()).toBe('predictions');
+    await harness.navigateByUrl('/stats/predictions');
     expect(suggest).not.toHaveBeenCalled();
     expect(insert).not.toHaveBeenCalled();
   });
@@ -217,7 +255,7 @@ describe('Statistics navigation', () => {
       getImg: () => ({ id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' })
     } });
 
-    const harness = await RouterTestingHarness.create('/scroll/stats');
+    const harness = await RouterTestingHarness.create('/stats/predictions');
     const page = harness.routeDebugElement!;
     const settled = async () => {
       await harness.fixture.whenStable();
@@ -248,7 +286,7 @@ describe('Statistics navigation', () => {
     expect(run.current()).toBe(content);
     expect(insert).not.toHaveBeenCalled();
 
-    await harness.navigateByUrl('/scroll/stats');
+    await harness.navigateByUrl('/stats/historical');
     expect(page.query(By.css('.scroll-page')).nativeElement.hidden).toBeTrue();
     smile.update(1, 1);
     await harness.navigateByUrl('/scroll/run');

@@ -50,7 +50,7 @@ describe('AppComponent', () => {
     panel.offerStatisticsHint();
     fixture.detectChanges();
     const hint = header.querySelector<HTMLElement>('app-statistics-hint')!;
-    expect(hint.querySelector('a')!.pathname).toBe('/scroll/stats');
+    expect(hint.querySelector('a')!.pathname).toBe('/stats/predictions');
     expect(set).toHaveBeenCalledOnceWith('humorNetwork.statisticsHintSeen', '1');
     hint.querySelector('button')!.click();
     fixture.detectChanges();
@@ -105,10 +105,10 @@ describe('AppComponent', () => {
     const stats = header.querySelector<HTMLAnchorElement>('.stats-link')!;
     expect(stats.getAttribute('aria-label')).toBe('Statistics');
     expect(stats.title).toBe('Statistics');
-    expect(stats.pathname).toBe('/scroll/stats');
+    expect(stats.pathname).toBe('/stats/predictions');
     expect(stats.nextElementSibling).toBe(button);
 
-    url.and.returnValue('/scroll/stats');
+    url.and.returnValue('/stats/preferences');
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle')).toBeNull();
     expect(header.querySelector('.stats-link')).toBeNull();
@@ -117,7 +117,7 @@ describe('AppComponent', () => {
     url.and.returnValue('/pair/1042/102777');
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle')).toBeNull();
-    expect(header.querySelector<HTMLAnchorElement>('.back-to-scroll')?.pathname).toBe('/scroll/stats');
+    expect(header.querySelector<HTMLAnchorElement>('.back-to-scroll')?.pathname).toBe('/stats/predictions');
 
     url.and.returnValue('/scroll/run');
     fixture.detectChanges();

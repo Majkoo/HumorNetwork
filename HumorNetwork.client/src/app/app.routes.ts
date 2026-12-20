@@ -18,9 +18,10 @@ export const routes: Routes = [
     loadComponent: () => import('./components/login/login.component').then(m => m.LoginComponent),
     title: 'Login'
   },
-  { path: 'stats', redirectTo: 'scroll/stats', pathMatch: 'full' },
+  { path: 'stats', redirectTo: 'stats/predictions', pathMatch: 'full' },
+  { path: 'scroll/stats', redirectTo: 'stats/predictions', pathMatch: 'full' },
   {
-    // Keep the paused run and its local services alive for both /scroll and /pair.
+    // Keep the paused run and its local services alive across Scroll, Statistics and playback.
     path: '',
     loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollComponent),
     children: [
@@ -30,7 +31,9 @@ export const routes: Routes = [
         path: '',
         loadComponent: () => import('./components/scroll/statistics/statistics.component').then(m => m.StatisticsComponent),
         children: [
-          { path: 'scroll/stats', children: [], title: 'Statistics' },
+          { path: 'stats/predictions', children: [], title: 'Best predictions', data: { statisticsView: 'predictions' } },
+          { path: 'stats/historical', children: [], title: 'Best historical matches', data: { statisticsView: 'historical' } },
+          { path: 'stats/preferences', children: [], title: 'Preference matrix', data: { statisticsView: 'preferences' } },
           {
             path: 'pair/:imageId/:soundId',
             loadComponent: () => import('./components/scroll/statistics/pair-player.component').then(m => m.PairPlayerComponent),

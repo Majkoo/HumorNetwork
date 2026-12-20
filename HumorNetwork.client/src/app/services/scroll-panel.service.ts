@@ -1,7 +1,10 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 const hintKey = 'humorNetwork.statisticsHintSeen';
+type StatisticsView = 'predictions' | 'historical' | 'preferences';
 
 @Injectable({ providedIn: 'root' })
 export class ScrollPanelService {
@@ -12,8 +15,18 @@ export class ScrollPanelService {
   readonly statisticsHintVisible = this.hintVisible.asReadonly();
   private hintOffered = false;
 
+  // Pair URLs contain only media IDs. Keep the originating view through Play and Next pair.
+  readonly statisticsView = toSignal(this.router.events.pipe(
+    filter(event => event instanceof NavigationEnd && !this.showingPair),
+    map((): StatisticsView => {
+      let route = this.router.routerState.snapshot.root;
+      while (route.firstChild) route = route.firstChild;
+      return route.data['statisticsView'] ?? 'predictions';
+    })
+  ), { initialValue: 'predictions' as const });
+
   get showingStatistics(): boolean {
-    return this.router.url.startsWith('/scroll/stats') || this.showingPair;
+    return this.router.url.startsWith('/stats/') || this.showingPair;
   }
 
   get showingPair(): boolean {
