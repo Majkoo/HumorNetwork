@@ -45,7 +45,6 @@ HumorNetwork.client/src/app/
 2. ✅ **Use `inject()` function** for dependency injection (not constructor injection)
 3. ✅ **Implement `OnInit`** for initialization logic
 4. ✅ **Use `fadeInOut` animation** from `services/animations`
-5. ✅ **Import `TranslateModule`** for i18n support
 6. ✅ **Use `AlertService`** for loading states and error messages
 7. ✅ **Use `loadingIndicator`** boolean for UI loading states
 8. ✅ **Cache data in `rowsCache`** for filtering/searching
@@ -84,26 +83,6 @@ HumorNetwork.client/src/app/
   title: 'Products'
 }
 ```
-
-### Translation Files
-
-**Important**: When adding new UI text, add translation keys to all locale files.
-
-**Location**: `HumorNetwork.client/public/locale/`
-**Files**: `en.json`, `fr.json`, `de.json`, `es.json`, `pt.json`, `zh.json`, `ko.json`, `ar.json`
-
-**Usage in Templates:**
-```html
-<h4>{{ 'Products' | translate }}</h4>
-<p>{{ 'Description' | translate }}</p>
-```
-
-**Translation Rules:**
-1. ✅ **Add keys to `en.json` first** (primary language)
-2. ✅ **Add same keys to all other locale files** (can use English as placeholder)
-3. ✅ **Use nested structure** for organization (e.g., `pageHeader.Products`, `mainMenu.Customers`)
-4. ✅ **Use `translate` pipe** in templates
-5. ❌ **DO NOT hardcode strings** in templates or components
 
 ### Error Handling
 
@@ -147,10 +126,8 @@ When creating a new frontend feature:
 - [ ] Create styles in `components/{feature}/{feature}.component.scss`
 - [ ] Add route in `app.routes.ts`
 - [ ] Add navigation link in `app.component.html` nav section
-- [ ] Add translation keys to `public/locale/*.json` files
 - [ ] Use `AlertService` for loading states and errors
 - [ ] Wrap main content in `<div [@fadeInOut]>` animation
-- [ ] Import `TranslateModule` for i18n
 
 ---
 
@@ -159,11 +136,9 @@ When creating a new frontend feature:
 ### ❌ Never Do This
 - Don't create new error handling patterns
 - Don't use eager loading in Angular
-- Don't hardcode UI strings (use translations)
 
 ### ✅ Always Do This
 - Use AlertService for loading/errors
-- Add translation keys for new UI text
 - Follow naming conventions exactly
 
 ---
