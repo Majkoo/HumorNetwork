@@ -77,7 +77,7 @@ export class ReactionNetwork {
 
   predict(pairs: readonly ContentPair[]): number[] {
     return tf.tidy(() => {
-      const output = this.model.predict(this.inputs(pairs)) as tf.Tensor;
+      const output = this.model.predict(this.inputs(pairs), { batchSize: pairs.length }) as tf.Tensor;
       return Array.from(output.dataSync(), value => value * MAX_SMILE);
     });
   }

@@ -1,34 +1,89 @@
 @let stats = summary();
-<h1>Statistics</h1>
-<section aria-labelledby="reactions-title">
-  <div class="art" aria-hidden="true">
-    <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-      <g transform="rotate(-12 120 90)">
-        <circle cx="120" cy="90" r="63" fill="#ffda70" />
-        <path d="M101 68v12m38-12v12" stroke-width="9" />
-        <path d="M90 100a32 32 0 0 0 60 0" />
-      </g>
-      <path d="M37 33v24M25 45h24m145 81v16m-8-8h16" />
-      <circle cx="202" cy="48" r="10" fill="#9183ff" />
-      <circle cx="38" cy="124" r="7" fill="#62e8b5" />
-    </svg>
-  </div>
-  <div class="summary">
-    <h2 id="reactions-title">Your reactions</h2>
-    @if (stats.count) {
-      <dl>
-        <div>
-          <dt>Measured reactions</dt>
-          <dd>{{ stats.count | number }}</dd>
-        </div>
-        <div>
-          <dt>Average peak smile</dt>
-          <dd>{{ stats.average | number:'1.1-1' }} <small>/ {{ maxSmile }}</small></dd>
-        </div>
-      </dl>
-    } @else {
-      <p>Your first reaction will appear here after you scroll to the next image with the camera enabled.</p>
-    }
-  </div>
+<section class="ranking" aria-labelledby="best-pairs">
+  <h1 id="best-pairs">Best pairs</h1>
+  <p class="subtitle">Predicted smile on a scale of 0–{{ maxSmile }}</p>
+
+  @if (ranking.isLoading()) {
+    <p role="status" class="loading"><span class="spinner-border spinner-border-sm"></span> Ranking pairs…</p>
+  } @else if (ranking.hasValue() && ranking.value().length) {
+    <app-best-pairs [pairs]="ranking.value()" />
+  } @else {
+    <div class="empty">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+          <g transform="rotate(-12 120 90)">
+            <circle cx="120" cy="90" r="63" fill="#ffda70" />
+            <path d="M101 68v12m38-12v12" stroke-width="9" />
+            <path d="M90 100a32 32 0 0 0 60 0" />
+          </g>
+          <path d="M37 33v24M25 45h24m145 81v16m-8-8h16" />
+          <circle cx="202" cy="48" r="10" fill="#9183ff" />
+          <circle cx="38" cy="124" r="7" fill="#62e8b5" />
+        </svg>
+      </div>
+      <div class="message">
+        @if (ranking.error()) {
+          <h2>Predictions are unavailable</h2>
+          <p>We couldn’t load the ranking. Your saved reactions are still available.</p>
+          <button type="button" class="action" (click)="ranking.reload()">Try again</button>
+        } @else {
+          <h2>Your model is still learning</h2>
+          @if (stats.count < warmup) {
+            <p>Keep scrolling with the camera and sound on. Training starts after {{ warmup }} measured reactions.</p>
+            <progress [value]="stats.count" [max]="warmup" aria-label="Reactions before first training"></progress>
+            <span class="progress-label">{{ stats.count }} / {{ warmup }} reactions</span>
+          } @else if (!stats.sounds.length) {
+            <p>Turn on sound while scrolling so the model can learn which sounds work with each image.</p>
+          } @else {
+            <p>Keep scrolling to train the model on the current collection of images and sounds.</p>
+          }
+          <a class="action" routerLink="/scroll/run">Continue scrolling <span aria-hidden="true">→</span></a>
+        }
+      </div>
+    </div>
+  }
 </section>
-<p class="privacy"><i class="fa fa-lock" aria-hidden="true"></i> Your reactions stay on this device.</p>
+
+<aside aria-labelledby="preferences">
+  <h2 id="preferences">Your preferences</h2>
+  @if (stats.count) {
+    <dl>
+      <div>
+        <dt>Measured reactions</dt>
+        <dd>{{ stats.count | number }}</dd>
+      </div>
+      <div>
+        <dt>Average peak smile</dt>
+        <dd>{{ stats.average | number:'1.1-1' }} <small>/ {{ maxSmile }}</small></dd>
+      </div>
+    </dl>
+    @for (group of [{ title: 'Top images', rows: stats.images }, { title: 'Top sounds', rows: stats.sounds }];
+          track group.title) {
+      <section [class.sounds]="$last">
+        <h3>{{ group.title }}</h3>
+        <ol>
+          @for (item of group.rows.slice(0, 3); track item.id) {
+            <li class="rating">
+              @if (item.thumbnail) {
+                <img [src]="item.thumbnail" alt="">
+              } @else {
+                <i class="fa fa-volume-up" aria-hidden="true"></i>
+              }
+              <div>
+                <div class="item-title" [title]="item.label">{{ item.label }}</div>
+                {{ item.count | number }} {{ item.count === 1 ? 'reaction' : 'reactions' }}
+              </div>
+              <strong><span class="visually-hidden">Average peak smile</span>{{ item.average | number:'1.1-1' }}</strong>
+              <span class="track" aria-hidden="true"><span [style.width.%]="100 * item.average / maxSmile"></span></span>
+            </li>
+          } @empty {
+            <li>No reactions to sounds yet.</li>
+          }
+        </ol>
+      </section>
+    }
+  } @else {
+    <p>Your favorite images and sounds will appear here after your first measured reaction.</p>
+  }
+  <p class="privacy"><i class="fa fa-lock" aria-hidden="true"></i> Your reactions stay on this device.</p>
+</aside>

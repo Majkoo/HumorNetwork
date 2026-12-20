@@ -75,7 +75,7 @@ main {
     .navbar-brand { height: 48px; }
   }
 
-  #header.scroll-run-header {
+  #header.scroll-run-header, #header.stats-header {
     right: var(--scroll-sidebar-width);
     transition: right var(--panel-motion);
   }

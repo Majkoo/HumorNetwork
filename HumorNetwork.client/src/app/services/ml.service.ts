@@ -1,9 +1,10 @@
 import { inject, Injectable, OnDestroy, signal } from '@angular/core';
-import { CatalogIds, ContentId, ContentSuggestion, RecommendationSettings } from '../models/content.model';
+import { CatalogIds, ContentId, ContentSuggestion, RankedPair, RecommendationSettings } from '../models/content.model';
 import { ModelRepository } from '../repositories/model.repository';
 import { LogsService } from './logs.service';
 import { DEFAULT_RECOMMENDATIONS, ML_CONFIG as config } from './ml/ml-config';
 import { ReactionHistory } from './ml/reaction-history';
+import { rankPairs } from './ml/rank-pairs';
 import type { ReactionNetwork, Sample } from './ml/reaction-network';
 
 function sameIds(a: readonly ContentId[], b: readonly ContentId[]): boolean {
@@ -38,10 +39,28 @@ export class MlService implements OnDestroy {
   private pending = Promise.resolve();
 
   // Jeden katalog na czas życia scrolla. Kolejka chroni wagi przed równoległym fit/predict.
-  suggest(ids: CatalogIds, withSound: boolean, settings = DEFAULT_RECOMMENDATIONS): Promise<ContentSuggestion> {
-    const next = this.pending.then(() => this.select(ids, withSound, settings));
+  private enqueue<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.pending.then(work);
     this.pending = next.then(() => undefined, () => undefined);
     return next;
+  }
+
+  suggest(ids: CatalogIds, withSound: boolean, settings = DEFAULT_RECOMMENDATIONS): Promise<ContentSuggestion> {
+    return this.enqueue(() => this.select(ids, withSound, settings));
+  }
+
+  // Statistics can restore a checkpoint, but never train, sample a suggestion or advance the session.
+  bestPairs(ids: CatalogIds, signal: AbortSignal): Promise<RankedPair[]> {
+    return this.enqueue(async () => {
+      await this.logs.ready;
+      if (signal.aborted) return [];
+      if (this.disabled) throw new Error('Model unavailable');
+      const history = new ReactionHistory(ids, this.logs.entries());
+      if (history.samples.length < config.warmup) return [];
+      const network = await this.loadNetwork(ids, history.samples);
+      if (signal.aborted || this.trainedThrough === undefined) return [];
+      return rankPairs(history, this.trainedThrough, network, signal);
+    });
   }
 
   private async select(ids: CatalogIds, withSound: boolean,
@@ -91,9 +110,9 @@ export class MlService implements OnDestroy {
     };
   }
 
-  private async update(ids: CatalogIds, samples: Sample[]): Promise<{ network: ReactionNetwork; weightChanges?: number[] }> {
+  private async loadNetwork(ids: CatalogIds, samples: Sample[]): Promise<ReactionNetwork> {
     if (!this.network) {
-      // TensorFlow.js pobieramy dopiero, gdy jest co trenować.
+      // TensorFlow.js pobieramy po zakończeniu rozgrzewki.
       const { ReactionNetwork } = await import('./ml/reaction-network');
       this.network = new ReactionNetwork(ids);
       try {
@@ -109,23 +128,28 @@ export class MlService implements OnDestroy {
       }
     }
 
+    return this.network;
+  }
+
+  private async update(ids: CatalogIds, samples: Sample[]): Promise<{ network: ReactionNetwork; weightChanges?: number[] }> {
+    const network = await this.loadNetwork(ids, samples);
     const last = samples.findIndex(sample => sample.id === this.trainedThrough);
     if (last >= 0 && last < config.updateEvery) {
       this.progress.set({ phase: 'ready', samples: samples.length, pending: last });
-      return { network: this.network };
+      return { network };
     }
     this.progress.set({ phase: 'training', samples: samples.length, pending: 0 });
-    const weightChanges = await this.network.train(trainingBatch(samples, last < 0 ? samples.length : last));
+    const weightChanges = await network.train(trainingBatch(samples, last < 0 ? samples.length : last));
     this.trainedThrough = samples[0].id;
     this.progress.set({ phase: 'ready', samples: samples.length, pending: 0 });
     try {
       await this.models.save({
-        version: config.modelVersion, ids, trainedThrough: this.trainedThrough, weights: this.network.weights()
+        version: config.modelVersion, ids, trainedThrough: this.trainedThrough, weights: network.weights()
       });
     } catch (error) {
       console.warn('Could not persist model, continuing in memory', error);
     }
-    return { network: this.network, weightChanges };
+    return { network, weightChanges };
   }
 
   ngOnDestroy(): void {

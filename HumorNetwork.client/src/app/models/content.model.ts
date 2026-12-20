@@ -32,6 +32,19 @@ export interface ContentPair {
   readonly soundId: ContentId | null;
 }
 
+export interface RankedPair extends ContentPair {
+  readonly soundId: ContentId;
+  readonly predictedSmile: number;
+  readonly seen: boolean;
+}
+
+export interface RankedContent {
+  readonly image: ServedImage;
+  readonly sound: ServedSound;
+  readonly predictedSmile: number;
+  readonly seen: boolean;
+}
+
 // Only the two rows used in this prediction. Never persisted with reaction logs.
 export interface NetworkSnapshot {
   readonly image: number[];

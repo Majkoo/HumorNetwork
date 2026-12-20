@@ -1,0 +1,52 @@
+import { ContentId } from '../../../models/content.model';
+import { ReactionLogEntry } from '../../../models/reaction-log-entry.model';
+import { isValidSmile } from '../../../utils/smile-score';
+
+interface Rating {
+  id: ContentId;
+  label: string;
+  thumbnail?: string;
+  count: number;
+  total: number;
+}
+
+// The CDN often uses a filename (ID, slug and upload suffix) as the display name.
+export function soundLabel(id: ContentId, name: string | null): string {
+  if (!name?.trim()) return '#' + id;
+  const prefix = id + '-';
+  if (!name.startsWith(prefix)) return name;
+  const label = name.slice(prefix.length)
+    .replace(/_[A-Za-z0-9]{7}$/, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/ (?:mp3cut|sound effect)(?: hd)?$/i, '')
+    .trim();
+  return label ? label[0].toUpperCase() + label.slice(1) : '#' + id;
+}
+
+function record(items: Map<ContentId, Rating>, id: ContentId, score: number, label: string, thumbnail?: string) {
+  const item = items.get(id) ?? { id, label, thumbnail, count: 0, total: 0 };
+  item.count++;
+  item.total += score;
+  items.set(id, item);
+}
+
+function ranked(items: Map<ContentId, Rating>) {
+  return Array.from(items.values(), item => ({ ...item, average: item.total / item.count }))
+    .sort((a, b) => b.average - a.average || b.count - a.count);
+}
+
+// Keep measured history available even when the catalog or the model is offline.
+export function preferences(logs: readonly ReactionLogEntry[]) {
+  const images = new Map<ContentId, Rating>();
+  const sounds = new Map<ContentId, Rating>();
+  let count = 0;
+  let total = 0;
+  for (const { peakSmile, imageId, imageUrl, soundId, soundName } of logs) {
+    if (!isValidSmile(peakSmile)) continue;
+    count++;
+    total += peakSmile;
+    record(images, imageId, peakSmile, '#' + imageId, imageUrl);
+    if (soundId != null) record(sounds, soundId, peakSmile, soundLabel(soundId, soundName));
+  }
+  return { count, average: count ? total / count : null, images: ranked(images), sounds: ranked(sounds) };
+}

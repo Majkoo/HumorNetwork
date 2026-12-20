@@ -1,0 +1,32 @@
+<ol class="pairs">
+  @for (pair of visible(); track $index; let i = $index) {
+    <li [class.featured]="i === 0">
+      <span class="rank">#{{ i + 1 }}</span>
+      <div class="picture">
+        <img [src]="pair.image.url" [alt]="'Image #' + pair.image.id">
+      </div>
+      <h2 class="sound" [title]="pair.label">
+        <i class="fa fa-volume-up" aria-hidden="true"></i>
+        <span>{{ pair.label }}</span>
+      </h2>
+      @if (pair.isNew) {
+        <span class="new">New pair</span>
+      }
+      @if (i === 0) {
+        <svg class="wave" viewBox="0 0 230 36" aria-hidden="true">
+          <path d="M3 17v2m11-6v10m11-15v20m11-23v26m11-20v14m11-9v4m11-7v10m11-18v26m11-28v30m11-25v20m11-14v8m11-6v4m11-11v18m11-23v28m11-23v18m11-12v6m11-8v10m11-15v20m11-17v14m11-9v4m11-3v2"/>
+        </svg>
+      }
+      <strong class="prediction">
+        <span class="visually-hidden">Predicted smile</span>
+        {{ pair.predictedSmile | number:'1.2-2' }} <small>/ {{ maxSmile }}</small>
+      </strong>
+    </li>
+  }
+</ol>
+@if (pairs().length > 3) {
+  <button type="button" class="more" (click)="expanded.set(!expanded())" [attr.aria-expanded]="expanded()">
+    {{ expanded() ? 'Show top 3' : 'Show top ' + pairs().length }}
+    <i class="fa" [class.fa-angle-up]="expanded()" [class.fa-angle-down]="!expanded()" aria-hidden="true"></i>
+  </button>
+}

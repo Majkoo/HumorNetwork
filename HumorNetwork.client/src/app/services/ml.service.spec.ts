@@ -6,6 +6,7 @@ import { LogsService } from './logs.service';
 import { MlService } from './ml.service';
 import { MAX_SMILE, ML_CONFIG as config } from './ml/ml-config';
 import { ReactionHistory } from './ml/reaction-history';
+import { rankPairs } from './ml/rank-pairs';
 
 function entry(i: number, peakSmile: number | null): ReactionLogEntry {
   return {
@@ -68,6 +69,11 @@ describe('MlService', () => {
     TestBed.resetTestingModule();
     const reopened = create();
     const save = spyOn(TestBed.inject(ModelRepository), 'save').and.callThrough();
+    const ranking = await reopened.bestPairs(ids, new AbortController().signal);
+    expect(ranking.length).toBe(1);
+    expect(ranking[0].seen).toBeTrue();
+    expect(ranking[0].predictedSmile).toBeCloseTo(first.predictedSmile, 6);
+    expect(save).not.toHaveBeenCalled();
     const next = await reopened.suggest(ids, true);
     expect(next.predictor).toBe('network');
     expect(next.network?.weightChanges).toBeUndefined();
@@ -88,6 +94,14 @@ describe('MlService', () => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(reopened.training().pending).toBe(0);
     expect((await db.models.get('reaction'))?.trainedThrough).toBe('300');
+  });
+
+  it('does not train or rank random weights when opening Statistics without a checkpoint', async () => {
+    const ml = create();
+    logs.push(...Array.from({ length: config.warmup }, (_, i) => entry(i, 4)));
+    expect(await ml.bestPairs(ids, new AbortController().signal)).toEqual([]);
+    expect(await db.models.count()).toBe(0);
+    expect((await ml.suggest(ids, true)).predictor).toBe('network');
   });
 
   it('selects the nearest predicted score and applies exploration changes on the next request', async () => {
@@ -156,6 +170,40 @@ describe('MlService', () => {
     const selection = history.candidates(true);
     expect(selection.strategy).toBe('exploitation');
     expect(selection.pairs.every(p => p.imageId === 'other' && p.soundId === 2)).toBeTrue();
+  });
+});
+
+describe('Best pairs', () => {
+  it('ranks new and seen combinations of trained media, excluding silence and pending samples', async () => {
+    const history = new ReactionHistory({ images: ['meme', 'cat', 'new'], sounds: [0, 1, 2] }, [
+      { ...entry(5, 5), imageId: 'new', soundId: 2 },
+      { ...entry(4, null), imageId: 'cat' },
+      entry(3, 0),
+      { ...entry(2, 5), imageId: 'cat', soundId: 1 },
+      { ...entry(1, 4), soundId: null }
+    ]);
+    const scores = await rankPairs(history, '3', {
+      predict: pairs => pairs.map(pair => (pair.imageId === 'meme' ? 3 : 1) + Number(pair.soundId))
+    }, new AbortController().signal);
+    expect(scores).toEqual([
+      { imageId: 'meme', soundId: 1, predictedSmile: 4, seen: false },
+      { imageId: 'meme', soundId: 0, predictedSmile: 3, seen: true },
+      { imageId: 'cat', soundId: 1, predictedSmile: 2, seen: true },
+      { imageId: 'cat', soundId: 0, predictedSmile: 1, seen: true }
+    ]);
+  });
+
+  it('includes the highest predictions even when they arrive in the last batch', async () => {
+    const ids = Array.from({ length: 33 }, (_, i) => i);
+    const history = new ReactionHistory({ images: ids, sounds: ids },
+      ids.map(id => ({ ...entry(id, 3), imageId: id, soundId: id })));
+    const predict = jasmine.createSpy('predict').and.callFake((pairs: { imageId: number; soundId: number }[]) =>
+      pairs.map(({ imageId, soundId }) => (imageId * 33 + soundId) / 1000));
+    const ranking = await rankPairs(history, '0', { predict }, new AbortController().signal);
+    expect(predict.calls.count()).toBeGreaterThan(1);
+    expect(ranking.length).toBe(10);
+    expect(ranking.map(pair => pair.predictedSmile)).toEqual(
+      Array.from({ length: 10 }, (_, i) => (1088 - i) / 1000));
   });
 });
 

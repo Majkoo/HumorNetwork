@@ -1,5 +1,6 @@
 import { CatalogIds, ContentId, ContentPair, ContentSuggestion } from '../../models/content.model';
 import { ReactionLogEntry } from '../../models/reaction-log-entry.model';
+import { isValidSmile } from '../../utils/smile-score';
 import { ML_CONFIG as config, MAX_SMILE } from './ml-config';
 import type { Sample } from './reaction-network';
 
@@ -60,7 +61,7 @@ export class ReactionHistory {
       const played = this.pairs.get(imageId) ?? new Set<ContentId | null>();
       played.add(soundId);
       this.pairs.set(imageId, played);
-      if (peakSmile === null || !Number.isFinite(peakSmile) || peakSmile < 0 || peakSmile > MAX_SMILE ||
+      if (!isValidSmile(peakSmile) ||
           !images.has(imageId) || (soundId !== null && !sounds.has(soundId))) continue;
       this.samples.push({ id, imageId, soundId, peakSmile });
       this.total += peakSmile;
@@ -79,13 +80,21 @@ export class ReactionHistory {
 
   // Najnowsze oceny mogą nadal czekać na kolejny fit(). Nie oceniamy par
   // na podstawie losowych wag, także gdy pierwszy raz wyłączono dźwięk.
-  trainedPairs(pairs: ContentPair[], trainedThrough: string): ContentPair[] {
+  trainedInputs(trainedThrough: string) {
     const first = this.samples.findIndex(sample => sample.id === trainedThrough);
-    if (first < 0) return [];
-    const trained = this.samples.slice(first);
+    const trained = first < 0 ? [] : this.samples.slice(first);
     const images = new Set(trained.map(sample => sample.imageId));
     const sounds = new Set(trained.map(sample => sample.soundId));
+    return { images, sounds };
+  }
+
+  trainedPairs(pairs: ContentPair[], trainedThrough: string): ContentPair[] {
+    const { images, sounds } = this.trainedInputs(trainedThrough);
     return pairs.filter(pair => images.has(pair.imageId) && sounds.has(pair.soundId));
+  }
+
+  hasSeen({ imageId, soundId }: ContentPair): boolean {
+    return this.pairs.get(imageId)?.has(soundId) ?? false;
   }
 
   private leastShown(images: ContentId[]): ContentId[] {
@@ -109,7 +118,7 @@ export class ReactionHistory {
       const knownSounds = sounds.length ? sounds.filter(id => this.sounds.has(id)) : [null];
       if (knownImages.length && knownSounds.length) {
         const pairs = samplePairs(knownImages, knownSounds);
-        const novel = pairs.filter(p => !this.pairs.get(p.imageId)?.has(p.soundId));
+        const novel = pairs.filter(p => !this.hasSeen(p));
         return { strategy: 'exploitation', pairs: novel.length ? novel : pairs };
       }
     }
