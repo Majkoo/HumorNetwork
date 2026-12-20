@@ -1,4 +1,7 @@
 {
+  "statistics": {
+    "PreferenceRanking": "더 많은 반응을 바탕으로 한 평균 점수에 더 큰 가중치를 두어 순위를 매깁니다."
+  },
   "app": {
     "Welcome": "환영",
     "Notifications": "알림",

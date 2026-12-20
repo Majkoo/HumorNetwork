@@ -62,16 +62,19 @@
   <aside [hidden]="matrixOpen()" aria-labelledby="preferences">
     <h2 id="preferences">Your preferences</h2>
     @if (stats.count) {
-      <dl>
-        <div>
-          <dt>Measured reactions</dt>
-          <dd>{{ stats.count | number }}</dd>
-        </div>
-        <div>
-          <dt>Average peak smile</dt>
-          <dd>{{ stats.average | number:'1.1-1' }} <small>/ {{ maxSmile }}</small></dd>
-        </div>
-      </dl>
+      <div>
+        <dl>
+          <div>
+            <dt>Measured reactions</dt>
+            <dd>{{ stats.count | number }}</dd>
+          </div>
+          <div>
+            <dt>Average peak smile</dt>
+            <dd>{{ stats.average | number:'1.1-1' }} <small>/ {{ maxSmile }}</small></dd>
+          </div>
+        </dl>
+        <p class="small mt-2">{{ 'statistics.PreferenceRanking' | translate }}</p>
+      </div>
       @for (group of [{ title: 'Top images', rows: stats.images }, { title: 'Top sounds', rows: stats.sounds }];
             track group.title) {
         <section>

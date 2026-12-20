@@ -27,6 +27,24 @@ describe('Measured preferences', () => {
     expect(soundLabel(0, 'DJ Stop')).toBe('DJ Stop');
   });
 
+  it('ranks repeated strong smiles above a single five without hiding it or changing measured averages', () => {
+    const once = { ...entry, imageId: 2, soundId: 2, peakSmile: 5 };
+    const weak = { ...entry, imageId: 3, soundId: 3, peakSmile: 2 };
+    const stats = preferences([
+      once, { ...once, peakSmile: null }, entry, entry,
+      ...Array.from({ length: 20 }, () => weak)
+    ]);
+
+    expect(stats.images.map(s => [s.id, s.average, s.count])).toEqual([[1, 4, 2], [2, 5, 1], [3, 2, 20]]);
+    expect(stats.sounds.map(s => [s.id, s.average, s.count])).toEqual([[0, 4, 2], [2, 5, 1], [3, 2, 20]]);
+  });
+
+  it('still ranks a short history of single reactions by smile strength', () => {
+    const stats = preferences([entry, { ...entry, imageId: 2, soundId: 2, peakSmile: 5 }]);
+    expect(stats.images.map(s => s.id)).toEqual([2, 1]);
+    expect(stats.sounds.map(s => s.id)).toEqual([2, 0]);
+  });
+
   it('distinguishes exact replays from reactions to the same media in other combinations', () => {
     const pair = {
       image: { id: 1, url: 'a.jpg', vendorUrl: null },

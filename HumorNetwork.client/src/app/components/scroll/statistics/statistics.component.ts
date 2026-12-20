@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, resource, signal } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { ContentServingService } from '../../../services/content-serving.service';
 import { LogsService } from '../../../services/logs.service';
 import { MAX_SMILE, ML_CONFIG } from '../../../services/ml/ml-config';
@@ -12,7 +13,10 @@ import { ReactionRatingComponent } from './reaction-rating.component';
 
 @Component({
   selector: 'app-statistics',
-  imports: [DecimalPipe, RouterLink, RouterOutlet, BestPairsComponent, PreferenceMatrixComponent, ReactionRatingComponent],
+  imports: [
+    DecimalPipe, RouterLink, RouterOutlet, TranslateModule,
+    BestPairsComponent, PreferenceMatrixComponent, ReactionRatingComponent
+  ],
   templateUrl: './statistics.component.html',
   styleUrl: './statistics.component.scss'
 })

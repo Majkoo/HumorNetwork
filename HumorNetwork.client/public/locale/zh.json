@@ -1,4 +1,7 @@
 {
+  "statistics": {
+    "PreferenceRanking": "计算平均分时参考的反应次数越多，该平均分在排名中的权重就越高。"
+  },
   "app": {
     "Welcome": "欢迎",
     "Notifications": "通知",

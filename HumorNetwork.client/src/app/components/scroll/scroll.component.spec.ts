@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { TranslateModule } from '@ngx-translate/core';
 import { routes } from '../../app.routes';
 import { CatalogIds, ContentPair } from '../../models/content.model';
 import { LogsRepository } from '../../repositories/logs.repository';
@@ -17,6 +18,10 @@ import { ScrollComponent } from './scroll.component';
 import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.component';
 
 describe('Statistics navigation', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+  });
+
   it('compares sounds for one image and restores the selected cell after playback', async () => {
     const url = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
     const images = new Map([7, 8].map(id => [id, { id, url, vendorUrl: null }]));
@@ -29,7 +34,11 @@ describe('Statistics navigation', () => {
       providers: [
         provideRouter(routes),
         { provide: LogsRepository, useValue: {
-          read: async () => [{ imageId: 7, soundId: 1, soundName: 'Boom', peakSmile: 4 }], insert
+          read: async () => [
+            { imageId: 8, soundId: 0, soundName: 'Huh?', peakSmile: 5 },
+            { imageId: 7, soundId: 1, soundName: 'Boom', peakSmile: 4 },
+            { imageId: 7, soundId: 1, soundName: 'Boom', peakSmile: 4 }
+          ], insert
         } }
       ]
     });
@@ -43,8 +52,12 @@ describe('Statistics navigation', () => {
     const settled = () => harness.fixture.whenStable();
     await settled();
     expect(page.querySelector('table')).toBeNull();
+    const top = page.querySelectorAll('aside li:first-child .item-title');
+    expect(Array.from(top, item => item.textContent)).toEqual(['#7', 'Boom']);
     page.querySelector<HTMLButtonElement>('nav button:last-child')!.click();
     await settled();
+    expect(page.querySelector('tbody th')!.textContent).toContain('#7');
+    expect(page.querySelector('thead th:nth-child(2)')!.textContent).toContain('Boom');
     const [high, zero, missing, , low, middle] = page.querySelectorAll<HTMLButtonElement>('td button');
     const panel = page.querySelector('app-matrix-selection')!;
     expect(high.textContent).toContain('2.70');

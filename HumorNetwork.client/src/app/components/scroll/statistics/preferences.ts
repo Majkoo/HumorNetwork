@@ -58,9 +58,15 @@ function record(items: Map<ContentId, Rating>, id: ContentId, score: number, lab
   items.set(id, item);
 }
 
+// Weight the average by n / (n + 1) for ordering only. One reaction carries
+// half the weight, four carry 80%, and extra observations have diminishing impact.
+function rankingScore({ total, count }: Rating): number {
+  return total / (count + 1);
+}
+
 function ranked(items: Map<ContentId, Rating>) {
   return Array.from(items.values(), item => ({ ...item, average: item.total / item.count }))
-    .sort((a, b) => b.average - a.average || b.count - a.count);
+    .sort((a, b) => rankingScore(b) - rankingScore(a) || b.count - a.count);
 }
 
 // Keep measured history available even when the catalog or the model is offline.

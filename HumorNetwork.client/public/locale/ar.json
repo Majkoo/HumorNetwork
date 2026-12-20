@@ -1,4 +1,7 @@
 {
+  "statistics": {
+    "PreferenceRanking": "تحظى المتوسطات المستندة إلى عدد أكبر من ردود الفعل بوزن أكبر في الترتيب."
+  },
   "app": {
     "Welcome": "أهلا بك",
     "Notifications": "إعلام",

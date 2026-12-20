@@ -1,4 +1,7 @@
 {
+  "statistics": {
+    "PreferenceRanking": "Averages based on more reactions carry more weight in the ranking."
+  },
   "app": {
     "Welcome": "Welcome",
     "Notifications": "Notifications",

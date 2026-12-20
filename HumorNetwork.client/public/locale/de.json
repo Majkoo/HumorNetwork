@@ -1,4 +1,7 @@
 {
+  "statistics": {
+    "PreferenceRanking": "Durchschnittswerte aus mehr Reaktionen zählen in der Rangliste stärker."
+  },
   "app": {
     "Welcome": "Willkommen",
     "Notifications": "Benachrichtigungen",

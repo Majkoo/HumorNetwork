@@ -1,4 +1,7 @@
 {
+  "statistics": {
+    "PreferenceRanking": "As médias baseadas em mais reações têm mais peso na classificação."
+  },
   "app": {
     "Welcome": "Bem-vindo!",
     "Notifications": "Notificações",
