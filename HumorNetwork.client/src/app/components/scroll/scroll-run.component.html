@@ -1,19 +1,19 @@
-<section class="image-browser" aria-label="Images and sounds">
-  <div class="image-stage">
-    <div class="image-host" [style.--pull.px]="pull()"
+<section class="image-browser d-flex flex-column w-100 h-100" aria-label="Images and sounds">
+  <div class="image-stage d-flex align-self-center">
+    <div class="image-host d-flex align-items-center justify-content-center flex-column overflow-hidden" [style.--pull.px]="pull()"
          (touchstart)="startSwipe($event)" (touchmove)="moveSwipe($event)"
          (touchend)="endSwipe($event)" (touchcancel)="cancelSwipe()">
       @if (loading()) {
-        <p class="load-status" role="status">Choosing content…</p>
+        <p class="load-status text-body-secondary" role="status">Choosing content…</p>
       }
 
       @if (current(); as content) {
         @if (imageLoading()) {
-          <p class="load-status" role="status">Loading image…</p>
+          <p class="load-status text-body-secondary" role="status">Loading image…</p>
         }
         <!-- A repeated URL still needs its own load event and measurement window. -->
         @for (item of [content]; track item) {
-          <img [src]="item.image.url" [alt]="'Pinterest image, ID ' + item.image.id"
+          <img class="d-block mw-100 mh-100 w-auto h-auto object-fit-contain" [src]="item.image.url" [alt]="'Pinterest image, ID ' + item.image.id"
                (load)="onImageLoad(item)" (error)="onImageError(item)" />
         }
       }
@@ -26,7 +26,7 @@
     <div class="advance">
       <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold next-button" (click)="next()"
               [disabled]="loading()">Next</button>
-      <span class="swipe-hint"><i class="fa fa-arrow-up" aria-hidden="true"></i> Swipe up</span>
+      <span class="swipe-hint"><i class="fa fa-arrow-up me-1" aria-hidden="true"></i> Swipe up</span>
     </div>
   </div>
 </section>

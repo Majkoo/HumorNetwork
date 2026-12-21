@@ -1,0 +1,192 @@
+// Sass breakpoints also drive the drawer query exposed to Angular.
+$drawer: 1000px;
+$desktop: $drawer + 1px;
+$compact: 650px;
+$wide: $compact + 1px;
+$matrix: 820px;
+$full-matrix: $matrix + 1px;
+$short-desktop: 960px;
+$short-matrix: 800px;
+$landscape: 550px;
+$compact-brand: 420px;
+$narrow-brand: 350px;
+$compact-controls: 380px;
+$inline-hint: 560px;
+$compact-ranking: 1200px;
+
+@mixin tokens($spacers) {
+  :root {
+    --drawer-breakpoint: #{$drawer};
+    @each $key, $value in $spacers {
+      --space-#{$key}: #{$value};
+    }
+    --space-xs: calc(var(--space-1) / 2);
+    --space-sm: calc(var(--space-1) + var(--space-2));
+    --space-md: calc(var(--space-3) + var(--space-1));
+    --space-lg: calc(2 * var(--space-3));
+    --space-xl: calc(2 * var(--space-md));
+    --space-section: calc(var(--space-4) + var(--space-1));
+
+    // Surfaces, accents and data visualization.
+    --camera-dark: #171a1f;
+    --panel-hover: #48445f;
+    --muted: #565166;
+    --panel-scroll: #58517e;
+    --accent: #9183ff;
+    --lavender: #b6adff;
+    --border-inverse: #ffffff20;
+    --recording: #f22;
+    --panel-muted: #b6b2cf;
+    --divider: #17152b42;
+    --selected: #6047ce;
+    --media-bg: #e6dfff;
+    --focus: #7964e7;
+    --paper: #fffaf0;
+    --primary-hover: color-mix(in srgb, var(--bs-primary), var(--bs-white) 22%);
+    --panel-accent: #c3b9ff;
+    --panel-text: #cbc8df;
+    --divider-inverse: #ffffff50;
+    --next-bg: #d3c7ff;
+    --scale-low: #fff0dc;
+    --scale-mid: #d3bfff;
+    --scale-high: #87f5cf;
+    --warning-border: #ca8a04;
+    --coral: #ff886d;
+    --negative: #ff8283;
+    --success-surface: #1d383a;
+    --score-surface: #35273b;
+    --score-border: #9c564f;
+    --camera-overlay: rgba(var(--bs-dark-rgb), .85);
+    --face-outline: #53e3ff;
+    --lip-outline: #ff6b95;
+    --scrim: rgba(var(--bs-dark-rgb), .5);
+    --panel-thumb: rgba(var(--bs-success-rgb), .65);
+    --shadow-raised: 6px 6px var(--bs-dark);
+    --shadow-button: 3px 3px var(--bs-dark);
+    --shadow-overlay: 0 .5rem 1.5rem rgba(var(--bs-black-rgb), .25);
+    --line: var(--stroke) solid var(--bs-dark);
+    --stroke: calc(2 * var(--bs-border-width));
+    --focus-width: calc(3 * var(--bs-border-width));
+    --focus-offset: var(--space-1);
+    --tracking-title: -.035em;
+    --tracking-display: -.055em;
+    --tracking-label: .09em;
+    --tracking-caps: .12em;
+    --weight-title: 750;
+    --weight-action: 650;
+    --leading-display: .98;
+    --leading-short: 1.25;
+    --leading-title: 1.05;
+    --leading-tight: 1.15;
+    --leading-copy: 1.45;
+    --type-micro: .625rem;
+    --type-tiny: .7rem;
+    --type-label: .75rem;
+    --type-caption: .8125rem;
+    --type-small: .875rem;
+    --type-note: .9375rem;
+    --type-unit: .6em;
+    --type-lead: 1.1rem;
+    --type-metric: 2.45rem;
+    --type-hero: clamp(3rem, 6.5vw, 5.75rem);
+    --type-sound: clamp(1.15rem, 1.9vw, 1.7rem);
+    --type-rank: clamp(1.5rem, 2.8vw, 2.4rem);
+    --type-feature: clamp(1.45rem, 3vw, 3rem);
+    --type-prediction: clamp(3.2rem, 5vw, 5rem);
+    --type-page: clamp(2.5rem, 4.5vw, 4.5rem);
+    --type-selection: clamp(1.6rem, 2.4vw, 2.25rem);
+    --type-score: clamp(3rem, 4.5vw, 4.25rem);
+    --type-subtitle: clamp(1rem, 1.6vw, 1.4rem);
+    --type-sidebar: clamp(1.6rem, 2.5vw, 2.1rem);
+    --type-column: clamp(.75rem, 1vw, .95rem);
+    --type-cell: clamp(1rem, 1.42vw, 1.6rem);
+    --type-tab: clamp(.75rem, 3.5vw, .95rem);
+    --type-compact-page: clamp(1.6rem, 8vw, 2.5rem);
+
+    // Shared layout and interaction sizes.
+    --header-height: 60px;
+    --tap-size: 44px;
+    --control-size: 2.5rem;
+    --control-clearance: calc(var(--tap-size) + var(--space-2));
+    --actions-width: calc(2 * var(--tap-size) + var(--space-2) + var(--space-sm));
+    --actions-clearance: calc(var(--actions-width) + var(--space-4));
+    --scroll-sidebar-width: clamp(20rem, 30vw, 27.5rem);
+    --stats-gutter: clamp(var(--space-md), 3.5vw, 4rem);
+    --stats-width: 76rem;
+    --rank-gap: clamp(var(--space-sm), 1.8vw, var(--space-lg));
+    --playback-gap: clamp(var(--space-md), 4vh, var(--space-5));
+    --player-inset: clamp(var(--space-lg), 5vh, 4rem);
+    --message-inset: clamp(var(--space-4), 3vw, var(--space-5));
+    --sidebar-gap: clamp(var(--space-sm), 5vh - 1.125rem, var(--space-xl));
+    --sidebar-row-gap: clamp(var(--space-2), 3vh - .625rem, var(--space-md));
+    --matrix-scroll-top: 4.5rem;
+    --matrix-scroll-left: 5rem;
+    --brand-height: var(--space-5);
+    --stage-inset: calc(var(--header-height) + var(--control-size));
+    --hint-pointer: calc(var(--tap-size) + var(--space-4));
+    --hint-arrow: var(--space-sm);
+
+    // Content widths and responsive media bounds.
+    --stage-width: 760px;
+    --preview-size: 320px;
+    --camera-width: 45rem;
+    --preview-mobile: clamp(7.5rem, 34vw, 10rem);
+    --next-width: 8rem;
+    --spark-width: 8rem;
+    --advance-height: 4.5rem;
+    --panel-width: 24rem;
+    --hint-width: 20rem;
+    --dialog-width: 28rem;
+    --wave-width: 16rem;
+    --wave-wide: 22rem;
+    --empty-art: 15rem;
+    --empty-art-mobile: 9rem;
+    // Ranking, playback and preference matrix.
+    --thumbnail: clamp(5rem, 10vw, 10rem);
+    --thumbnail-small: 4rem;
+    --feature-height: clamp(18rem, 37vh, 27rem);
+    --feature-mobile: clamp(12rem, 54vw, 18rem);
+    --selection-height: clamp(9rem, 26vh, 19rem);
+    --selection-mobile: 7rem;
+    --player-height: 32rem;
+    --playback-height: 12rem;
+    --playback-mobile: clamp(12rem, 42vh, 27rem);
+    --rating-icon: clamp(var(--control-clearance), 4.6vw, 4.5rem);
+    --rating-compact: clamp(2.75rem, 7vh, 4rem);
+    --matrix-height: 65dvh;
+    --cell-width: 4.75rem;
+    --cell-height: clamp(var(--control-size), 10vh - var(--control-size), 4.5rem);
+    --cell-mobile: clamp(2.75rem, 5.6dvh, var(--control-clearance));
+    --cell-inset: clamp(.15rem, .24vw, .3rem);
+    --cell-radius: clamp(.5rem, .75vw, .85rem);
+    // Controls and meters.
+    --icon-button: 2.25rem;
+    --icon-small: 1.5rem;
+    --meter-label: 5.4rem;
+    --meter-bar: .75rem;
+    --meter-thin: .375rem;
+    --meter-small: .5rem;
+    --meter-medium: .625rem;
+    --meter-mobile: .3rem;
+    --record-dot: .55rem;
+    --scrollbar-size: 6px;
+    --audio-icon: 1.4rem;
+    --underline-offset: .2em;
+
+    // Foblex uses pixels for node positions. Keep its ports and labels on the same grid.
+    --node-height: 84px;
+    --node-gap: 16px;
+    --node-padding: 4px;
+    --node-top: 5px;
+    --node-row-gap: 34px;
+    --node-score-height: 50px;
+    --node-port: 7px;
+    --delta-travel: 10px;
+
+    --panel-motion: 220ms cubic-bezier(.22, .7, .3, 1);
+    --fast: 100ms;
+    --normal: 150ms;
+    --flow-duration: .85s;
+    --update-duration: 1.1s;
+  }
+}

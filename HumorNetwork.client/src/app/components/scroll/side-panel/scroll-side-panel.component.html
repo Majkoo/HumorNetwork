@@ -1,14 +1,14 @@
 @if (panel.mobile()) {
-  <dialog #drawer aria-label="Settings and data" (cancel)="panel.closeDrawer()">
+  <dialog class="position-fixed m-0 p-0 border-0 w-100 overflow-hidden bg-transparent" #drawer aria-label="Settings and data" (cancel)="panel.closeDrawer()">
     <ng-container *ngTemplateOutlet="content" />
-    <button class="backdrop" type="button" tabindex="-1" aria-label="Dismiss panel" (click)="panel.closeDrawer()"></button>
+    <button class="backdrop position-absolute border-0 bg-transparent" type="button" tabindex="-1" aria-label="Dismiss panel" (click)="panel.closeDrawer()"></button>
   </dialog>
 } @else {
   <ng-container *ngTemplateOutlet="content" />
 }
 
 <ng-template #content>
-  <aside class="panel bg-dark text-light" aria-label="Side panel">
+  <aside class="panel bg-dark text-light scroll-settings d-flex flex-column h-100 overflow-hidden" aria-label="Side panel">
     @if (panel.mobile()) {
       <button class="close-drawer btn btn-outline-light rounded-circle" type="button"
               aria-label="Close panel" (click)="panel.closeDrawer()">
@@ -45,7 +45,7 @@
   <!--    </button>-->
     </div>
 
-    <div class="panel-content mt-4" [class.logs-view]="activeView() === 'logs'">
+    <div class="panel-content mt-4 overflow-y-auto" [class.logs-view]="activeView() === 'logs'">
       @if (activeView() === 'settings') {
         <app-panel-settings-view />
       } @else if (activeView() === 'data') {

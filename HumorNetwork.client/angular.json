@@ -35,10 +35,6 @@
             "styles": [
               {
                 "input": "src/styles.scss"
-              },
-              {
-                "input": "public/styles-external.css",
-                "inject": false
               }
             ],
             "stylePreprocessorOptions": {

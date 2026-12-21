@@ -1,13 +1,13 @@
-<div class="camera-frame">
-  <video #cameraVideo autoplay muted playsinline aria-label="Camera preview"
+<div class="camera-frame position-relative w-100 overflow-hidden">
+  <video class="d-block w-100 h-100 object-fit-cover" #cameraVideo autoplay muted playsinline aria-label="Camera preview"
          [class.mirrored]="settingsService.video().mirrorPreview"
          [class.preview-hidden]="!settingsService.video().showPreview"></video>
   @if (!isActive) {
-    <div class="camera-placeholder" [attr.role]="errorMessage ? 'alert' : null">
+    <div class="camera-placeholder position-absolute d-grid text-center" [attr.role]="errorMessage ? 'alert' : null">
       {{ errorMessage || 'Camera is off' }}
     </div>
   } @else if (!settingsService.video().showPreview) {
-    <div class="camera-placeholder" aria-hidden="true">Preview is off</div>
+    <div class="camera-placeholder position-absolute d-grid text-center" aria-hidden="true">Preview is off</div>
   }
   <app-face-contours-overlay [visible]="settingsService.video().showFaceContours && settingsService.video().showPreview"
                              [landmarks]="faceLandmarks"
@@ -17,7 +17,7 @@
                            [active]="isActive" [loading]="isLoadingModel"
                            [error]="analysisError" [smileLeft]="smileLeft" [smileRight]="smileRight" />
   @if (isActive && settingsService.video().showPreview) {
-    <button type="button" class="btn btn-dark btn-sm rounded-circle minimize-preview"
+    <button type="button" class="btn btn-dark btn-sm rounded-circle minimize-preview position-absolute"
             aria-label="Minimize camera preview" title="Minimize preview"
             (click)="settingsService.setVideoOption('showPreview', false)">
       <i class="fa fa-minus" aria-hidden="true"></i>

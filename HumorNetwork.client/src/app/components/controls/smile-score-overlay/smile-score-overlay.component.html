@@ -7,7 +7,7 @@
     } @else if (score() === null) {
       <span>No face detected</span>
     } @else {
-      <span class="smile-label d-block text-success fw-semibold mb-1">SMILE:</span>
+      <span class="smile-label d-block text-success fw-semibold mb-1 lh-1">SMILE:</span>
       <div class="d-flex align-items-center gap-2">
         <div class="smile-meter d-flex flex-grow-1 gap-1" role="meter" aria-label="Smile score"
              aria-valuemin="0" aria-valuemax="5" [attr.aria-valuenow]="score()">
@@ -17,7 +17,7 @@
             </div>
           }
         </div>
-        <strong class="smile-value">{{ score() | number:'1.2-2' }}</strong>
+        <strong class="smile-value text-end">{{ score() | number:'1.2-2' }}</strong>
       </div>
     }
   </div>

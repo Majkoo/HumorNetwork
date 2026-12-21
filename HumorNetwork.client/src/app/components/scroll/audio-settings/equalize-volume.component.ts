@@ -10,13 +10,7 @@ import { AudioPlaybackService } from './audio-playback.service';
              [checked]="audio.equalizeVolume()" (change)="onChange($event)" />
     </label>
   `,
-  styles: `
-    :host { display: block; }
-    input:not(:checked) {
-      background-color: var(--bs-secondary);
-      border-color: var(--bs-secondary);
-    }
-  `
+  host: { class: 'd-block' }
 })
 export class EqualizeVolumeComponent {
   protected readonly audio = inject(AudioPlaybackService);

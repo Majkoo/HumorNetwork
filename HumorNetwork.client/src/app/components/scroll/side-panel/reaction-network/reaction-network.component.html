@@ -1,9 +1,9 @@
 @let current = suggestion();
 @let active = !!current?.network;
-<header>
-  <h2>Your network</h2>
-  <span class="mode" [class.active]="active">{{ active ? 'Network active' : current ? 'Baseline model' : 'No prediction' }}</span>
-  <button type="button" class="info" aria-label="How to read the diagram" [attr.aria-expanded]="help()"
+<header class="d-flex align-items-center justify-content-center">
+  <h2 class="data-label text-uppercase m-0 me-auto">Your network</h2>
+  <span class="mode rounded-pill" [class.active]="active">{{ active ? 'Network active' : current ? 'Baseline model' : 'No prediction' }}</span>
+  <button type="button" class="info d-flex align-items-center justify-content-center p-0 border-0 bg-transparent rounded-circle fs-6" aria-label="How to read the diagram" [attr.aria-expanded]="help()"
           (click)="help.set(!help())">
     <i class="fa fa-info-circle" aria-hidden="true"></i>
   </button>
@@ -17,7 +17,7 @@
     how much each output weight changed.
   </p>
 }
-<div class="visual">
+<div class="visual position-relative">
   <f-flow class="diagram" [class.idle]="!active" aria-label="Feature contributions to the predicted smile"
           [style.--box-width.px]="boxWidth()">
     <f-canvas>
@@ -32,22 +32,22 @@
                       [style.stroke-width]="1.4 + group.strength * 3.2" />
       }
       @for (group of groups(); track group.id) {
-        <div fNode [fNodeId]="group.id" [fNodePosition]="positions()[group.id]" class="block"
+        <div fNode [fNodeId]="group.id" [fNodePosition]="positions()[group.id]" class="block d-grid text-center py-2 px-1 rounded-4 text-light"
              [class.positive]="(group.impact ?? 0) > 0"
              [class.negative]="(group.impact ?? 0) < 0">
-          <b><i class="fa {{ group.icon }}" aria-hidden="true"></i>
+          <b class="d-flex align-items-center justify-content-center"><i class="fa {{ group.icon }}" aria-hidden="true"></i>
             {{ group.id === 'sound' && current?.soundId === null ? 'Silence' : group.label }}
           </b>
-          <div class="neurons">
+          <div class="neurons d-flex align-items-center justify-content-center">
             <!-- Restart the pulse only for dots updated by this fit, even if the delta repeats. -->
             @for (feature of group.features; track feature?.change ? feature : $index) {
-              <button type="button" [disabled]="!feature" [class.changed]="feature?.change"
+              <button class="d-flex align-items-center justify-content-center p-0 border-0 bg-transparent rounded-circle" type="button" [disabled]="!feature" [class.changed]="feature?.change"
                       [class.positive]="(feature?.change ?? 0) > 0" [class.negative]="(feature?.change ?? 0) < 0"
                       [attr.aria-label]="group.label + ' ' + ($index + 1) + (feature ? ' · ' + describe(feature) : '')"
                       (mouseenter)="selected.set(feature)" (mouseleave)="selected.set(null)"
                       (focus)="selected.set(feature)" (blur)="selected.set(null)"
                       (click)="selected.set(feature)" (keydown.escape)="selected.set(null)">
-                <span class="dot" [style.opacity]="feature && group.peak ? 0.35 + 0.65 * abs(feature.activation) / group.peak : 1"></span>
+                <span class="dot rounded-circle" [style.opacity]="feature && group.peak ? 0.35 + 0.65 * abs(feature.activation) / group.peak : 1"></span>
                 @if (feature?.change; as change) {
                   <span class="delta" aria-hidden="true">
                     {{ weightDelta(change) }}
@@ -58,30 +58,30 @@
           </div>
           <strong>{{ group.impact === null ? '—' : signed(group.impact) }}</strong>
           @if (group.id === 'pair') {
-            <i fNodeInput fInputId="image-product" fInputConnectableSide="top" class="in left"></i>
-            <i fNodeInput fInputId="sound-product" fInputConnectableSide="top" class="in right"></i>
+            <i fNodeInput fInputId="image-product" fInputConnectableSide="top" class="in rounded-circle left position-absolute"></i>
+            <i fNodeInput fInputId="sound-product" fInputConnectableSide="top" class="in rounded-circle right position-absolute"></i>
           } @else {
             <i fNodeOutput [fOutputId]="group.id + '-feature'" fOutputConnectableSide="bottom"
-               class="out" [class.right]="group.id === 'image'" [class.left]="group.id === 'sound'"></i>
+               class="out rounded-circle position-absolute" [class.right]="group.id === 'image'" [class.left]="group.id === 'sound'"></i>
           }
           <i fNodeOutput [fOutputId]="group.id + '-direct'" fOutputConnectableSide="bottom"
-             class="out direct" [class.left]="group.id === 'image'" [class.right]="group.id === 'sound'"></i>
+             class="out rounded-circle direct position-absolute" [class.left]="group.id === 'image'" [class.right]="group.id === 'sound'"></i>
         </div>
       }
-      <div fNode fNodeId="score" [fNodePosition]="{ x: 4, y: 241 }" class="score">
-        <i fNodeInput fInputId="image-result" fInputConnectableSide="top" class="in"></i>
-        <i fNodeInput fInputId="pair-result" fInputConnectableSide="top" class="in"></i>
-        <i fNodeInput fInputId="sound-result" fInputConnectableSide="top" class="in"></i>
+      <div fNode fNodeId="score" [fNodePosition]="positions().score" class="score rounded-pill text-light d-flex align-items-center justify-content-center py-0 px-3">
+        <i fNodeInput fInputId="image-result" fInputConnectableSide="top" class="in rounded-circle position-absolute"></i>
+        <i fNodeInput fInputId="pair-result" fInputConnectableSide="top" class="in rounded-circle position-absolute"></i>
+        <i fNodeInput fInputId="sound-result" fInputConnectableSide="top" class="in rounded-circle position-absolute"></i>
         <i class="fa fa-smile-o" aria-hidden="true"></i> Prediction <strong>{{ score() }}</strong> / {{ maxSmile }}
       </div>
     </f-canvas>
   </f-flow>
   @if (selected(); as feature) {
-    <div class="hint" role="tooltip" [class.above]="groups()[2].features.includes(feature)">
-      <span>Activation<b>{{ signed(feature.activation) }}</b></span>
-      <span>Weight<b>{{ signed(feature.weight) }}</b></span>
+    <div class="hint p-2 rounded-3 bg-light text-dark shadow position-absolute d-flex justify-content-evenly text-center pe-none" role="tooltip" [class.above]="groups()[2].features.includes(feature)">
+      <span>Activation<b class="d-flex align-items-center justify-content-center">{{ signed(feature.activation) }}</b></span>
+      <span>Weight<b class="d-flex align-items-center justify-content-center">{{ signed(feature.weight) }}</b></span>
       @if (feature.change !== undefined) {
-        <span>Change<b>{{ weightDelta(feature.change) }}</b></span>
+        <span>Change<b class="d-flex align-items-center justify-content-center">{{ weightDelta(feature.change) }}</b></span>
       }
     </div>
   }

@@ -1,76 +1,62 @@
-.app-container {
-  height: 100%;
-  --scroll-sidebar-width: clamp(320px, 30vw, 440px);
-  --panel-motion: 220ms cubic-bezier(.22, .7, .3, 1);
-}
+@use '../theme' as theme;
+
+.app-container { height: 100%; }
 
 main {
-  height: 100%;
-  padding-top: 60px;
+  padding-top: var(--header-height);
 }
 
 #header {
   // Both actions stay reachable when the sidebar slides away.
-  z-index: 1041;
-  min-height: 60px;
+  z-index: var(--header-layer);
+  min-height: var(--header-height);
 
   .navbar-brand {
     display: inline-flex;
     align-items: center;
-    gap: .6rem;
-    font-weight: 700;
-    letter-spacing: -.03em;
+    gap: var(--space-2);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-title);
     color: var(--bs-dark);
   }
 }
 
 .scroll-actions {
   display: flex;
-  gap: 8px;
-  position: fixed;
-  top: 8px;
-  right: .75rem;
+  gap: var(--space-2);
+  top: var(--space-2);
+  right: var(--space-sm);
 }
 
 .stats-link, .panel-toggle {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid #ffffff20;
-  border-radius: 2rem;
-  color: var(--bs-light);
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border: var(--bs-border-width) solid var(--border-inverse);
+  border-radius: var(--bs-border-radius-pill);
   background: var(--bs-secondary);
   transition: background-color var(--panel-motion);
-  &:hover { background: #454069; }
-  &:focus-visible { outline: 3px solid #9183ff; outline-offset: 3px; }
+  &:hover { background: var(--panel-hover); }
+  &:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
   svg { flex: none; }
 }
 
 .panel-toggle {
-  .chevron { transform-origin: 9px 12px; transition: transform var(--panel-motion); }
+  .chevron { transform-box: fill-box; transform-origin: center; transition: transform var(--panel-motion); }
   &[aria-expanded=false] .chevron { transform: rotate(180deg); }
 }
 
 .back-to-scroll {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  min-height: 44px;
+  min-height: var(--tap-size);
   color: var(--bs-dark);
-  font-weight: 600;
   text-decoration: none;
-  &:hover { text-decoration: underline; text-underline-offset: .25em; }
+  &:hover { text-decoration: underline; text-underline-offset: var(--underline-offset); }
 }
 
-@media (min-width: 1001px) {
+@media (min-width: theme.$desktop) {
   #header.scroll-run-header, #header.stats-header {
-    padding: 24px 0 0;
+    padding: var(--space-4) 0 0;
     > div { max-width: none; }
-    .navbar-brand { height: 48px; }
+    .navbar-brand { height: var(--brand-height); }
   }
 
   #header.scroll-run-header, #header.stats-header {
@@ -78,15 +64,15 @@ main {
     transition: right var(--panel-motion);
   }
 
-  .scroll-actions { top: 26px; right: 24px; }
+  .scroll-actions { top: calc(var(--space-4) + (var(--brand-height) - var(--tap-size)) / 2); right: var(--space-4); }
 
   .panel-closed #header.scroll-run-header {
     right: 0;
-    padding-right: 132px;
+    padding-right: var(--actions-clearance);
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: theme.$drawer) {
   // Keep the header and optional Statistics hint above the available image area.
   .app-container:has(.scroll-run-header) {
     display: flex;
@@ -95,22 +81,22 @@ main {
     overflow: hidden;
     #header.scroll-run-header {
       position: relative;
-      padding: .5rem 0;
+      padding: var(--space-2) 0;
       > div { flex-wrap: wrap; }
       .navbar-brand { margin-inline-end: auto; }
     }
     .scroll-actions { display: contents; }
-    .panel-toggle { margin-inline-start: .5rem; }
+    .panel-toggle { margin-inline-start: var(--space-2); }
     main { flex: 1; min-height: 0; padding-top: 0; }
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: theme.$compact-brand) {
   #header.stats-header .navbar-brand span { display: none; }
 }
 
-@media (max-width: 350px) {
-  #header .navbar-brand { font-size: 1rem; gap: .3rem; margin-right: 0; }
+@media (max-width: theme.$narrow-brand) {
+  #header .navbar-brand { font-size: var(--bs-body-font-size); gap: var(--space-1); margin-right: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,92 +1,66 @@
 :host {
   display: grid;
-  gap: 1.7rem;
-  color: #b6b2cf;
-  font-size: .82rem;
+  gap: var(--space-section);
+  color: var(--panel-muted);
+  font-size: var(--type-caption);
   font-variant-numeric: tabular-nums;
-  line-height: 1.45;
-  --violet: #9183ff;
-  --mint: #62e8b5;
-  --coral: #ff6545;
-}
-
-header, .summary, .progress-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-}
-
-h2 {
-  margin: 0 auto 0 0;
-  color: inherit;
-  font-size: .75rem;
-  font-weight: 650;
-  letter-spacing: .09em;
-  text-transform: uppercase;
+  line-height: var(--leading-copy);
 }
 
 strong { color: var(--bs-light); }
 
 .meter {
-  --color: var(--coral);
-  display: grid;
-  align-items: center;
-  grid-template-columns: 5.4rem 1fr 2rem;
-  gap: .55rem;
-  margin-top: .55rem;
+  --color: var(--bs-primary);
+  grid-template-columns: var(--meter-label) 1fr var(--space-lg);
+  gap: var(--space-2);
+  margin-top: var(--space-2);
   span::before {
     content: '';
     display: inline-block;
-    width: .72rem;
-    height: .72rem;
-    margin-right: .55rem;
+    width: var(--meter-bar);
+    height: var(--meter-bar);
+    margin-right: var(--space-2);
     border-radius: 50%;
     background: var(--color);
   }
   &.measured {
-    --color: var(--mint);
-    span::before { background: none; border: 3px solid var(--color); }
+    --color: var(--bs-success);
+    span::before { background: none; border: var(--focus-width) solid var(--color); }
   }
-  strong { text-align: right; font-size: 1rem; }
+  strong { text-align: right; font-size: var(--bs-body-font-size); }
 }
 
 .track {
-  height: .75rem;
-  background: #2e2a4c;
-  border-radius: 1rem;
-  overflow: hidden;
+  height: var(--meter-bar);
+  background: var(--bs-secondary);
+  border-radius: var(--bs-border-radius-xl);
   div { height: 100%; background: var(--color); border-radius: inherit; }
 }
 
 p {
-  margin: .55rem 0 0;
+  margin: var(--space-2) 0 0;
   &:empty { display: none; }
 }
 
 .summary {
-  justify-content: start;
-  align-items: baseline;
-  margin: .5rem 0 .85rem;
-  strong { font-size: 2.45rem; line-height: 1; letter-spacing: -.04em; }
+  margin: var(--space-2) 0 var(--space-sm);
+  strong { font-size: var(--type-metric); line-height: 1; letter-spacing: var(--tracking-title); }
 }
 
 .spark {
   width: 34%;
-  max-width: 8rem;
-  margin-left: auto;
-  align-self: center;
-  stroke: var(--mint);
+  max-width: var(--spark-width);
+  stroke: var(--bs-success);
   stroke-width: 1.8;
   stroke-linejoin: round;
   fill: none;
 }
 
 .progress-track {
-  height: .57rem;
-  div { background: linear-gradient(90deg, var(--violet), var(--mint)); }
+  height: var(--meter-medium);
+  div { background: linear-gradient(90deg, var(--accent), var(--bs-success)); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .track div { transition: width .18s ease; }
+  .track div { transition: width var(--normal) ease; }
 }

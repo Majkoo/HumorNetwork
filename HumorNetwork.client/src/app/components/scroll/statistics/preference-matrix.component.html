@@ -1,20 +1,20 @@
-<section aria-labelledby="stats-title">
+<section class="stats-content m-auto" aria-labelledby="stats-title">
   @if (media.error()) {
     <p role="alert">Couldn’t load the images and sounds. <button type="button" (click)="media.reload()">Try again</button></p>
   } @else if (media.isLoading()) {
     <p role="status">Loading images and sounds…</p>
   } @else if (selected(); as pair) {
     <div class="matrix">
-      <table role="grid" [style.--columns]="rows()[0].length"
+      <table class="w-100" role="grid" [style.--columns]="rows()[0].length"
              aria-label="Predicted smile by image and sound" [attr.aria-busy]="predictions.isLoading()">
         <thead>
           <tr>
-            <th scope="col">
+            <th class="align-middle text-center position-sticky" scope="col">
               <span class="visually-hidden">Image</span>
               <i class="fa fa-volume-up" aria-hidden="true"></i>
             </th>
             @for (column of rows()[0]; track column.sound.id) {
-              <th scope="col" [title]="column.label" [class.active]="column.sound.id === pair.sound.id">
+              <th class="align-middle text-center position-sticky" scope="col" [title]="column.label" [class.active]="column.sound.id === pair.sound.id">
                 <span class="sound">{{ column.label }}</span>
               </th>
             }
@@ -24,12 +24,12 @@
           @for (cells of rows(); track cells[0].image.id; let i = $index) {
             @let image = cells[0].image;
             <tr>
-              <th scope="row" [class.active]="image.id === pair.image.id">
-                <div class="image"><span>#{{ image.id }}</span><img [src]="image.url" alt=""></div>
+              <th class="align-middle text-center position-sticky" scope="row" [class.active]="image.id === pair.image.id">
+                <div class="image position-relative"><span>#{{ image.id }}</span><img class="d-block w-100 h-100 object-fit-cover" [src]="image.url" alt=""></div>
               </th>
               @for (cell of cells; track cell.sound.id; let j = $index) {
-                <td>
-                  <button #cellButton type="button" [attr.aria-pressed]="cell === pair"
+                <td class="align-middle text-center">
+                  <button class="position-relative d-block w-100 p-0" #cellButton type="button" [attr.aria-pressed]="cell === pair"
                           [tabIndex]="cell === pair ? 0 : -1" (keydown)="move($event)"
                           (click)="selection.set({ row: i, column: j })"
                           (dblclick)="play(cell)"
@@ -53,7 +53,7 @@
     } @else if (predictions.error()) {
       <p role="alert">Couldn’t load predictions. <button type="button" (click)="predictions.reload()">Try again</button></p>
     } @else if (hasScores()) {
-      <div class="legend">
+      <div class="legend d-flex align-items-center">
         Lower {{ scale().low | number:'1.2-2' }} <span></span> Higher {{ scale().high | number:'1.2-2' }}
       </div>
       @if (scores().includes(null)) {

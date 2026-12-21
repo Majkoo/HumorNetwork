@@ -1,0 +1,2 @@
+dialog { width: min(var(--dialog-width), calc(100% - var(--space-lg))); }
+dialog::backdrop { background: var(--scrim); }

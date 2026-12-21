@@ -1,0 +1,25 @@
+@use '../../../../theme' as theme;
+
+:host { display: block; }
+nav { display: flex; gap: var(--space-4); margin: var(--space-section) 0 var(--space-md); }
+a {
+  place-items: center;
+  border-bottom: var(--stroke) solid transparent;
+  color: var(--muted);
+  min-height: var(--tap-size);
+  line-height: var(--leading-short);
+  text-wrap: balance;
+  &:hover { color: var(--bs-dark); }
+  &.active { color: var(--bs-dark); font-weight: var(--weight-semibold); border-color: currentColor; }
+  &:focus-visible { outline: var(--stroke) solid var(--focus); outline-offset: var(--focus-offset); }
+}
+@media (min-width: theme.$desktop) and (max-height: theme.$short-desktop) {
+  nav { margin-bottom: var(--space-sm); }
+}
+@media (max-width: theme.$drawer) {
+  nav { margin-block: var(--space-3); }
+}
+@media (max-width: theme.$compact) {
+  nav { display: grid; grid-template-columns: 1fr 1.15fr 1fr .8fr; gap: var(--space-2); }
+  a { font-size: var(--type-tab); overflow-wrap: anywhere; min-width: 0; }
+}

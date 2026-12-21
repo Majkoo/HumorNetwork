@@ -1,7 +1,7 @@
 @let busy = state() === 'resetting';
-<div class="content pb-5" [@fadeInOut]>
+<div class="content stats-content pb-5 m-auto" [@fadeInOut]>
   <app-statistics-nav />
-  <h1>Danger zone</h1>
+  <h1 class="stats-title">Danger zone</h1>
   <p class="fs-5 text-body-secondary mb-4">Manage the learning data stored in this browser.</p>
   <section class="border border-2 border-dark rounded-4 p-4" aria-labelledby="reset-heading">
     @if (state() === 'done') {
@@ -24,7 +24,7 @@
   </section>
 </div>
 
-<aside class="bg-dark text-light px-4 py-5" aria-labelledby="device-title">
+<aside class="stats-sidebar bg-dark text-light px-4 py-5" aria-labelledby="device-title">
   <h2 id="device-title" class="fw-bold mb-4">On this device</h2>
   <dl class="mb-4">
     <dt class="fw-normal">Saved views</dt>

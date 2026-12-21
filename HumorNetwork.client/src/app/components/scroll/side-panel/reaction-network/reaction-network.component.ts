@@ -14,6 +14,7 @@ const signed = new Intl.NumberFormat('en-US', {
 @Component({
   selector: 'app-reaction-network',
   imports: [FFlowModule],
+  host: { class: 'd-block w-100 m-auto' },
   templateUrl: './reaction-network.component.html',
   styleUrl: './reaction-network.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,18 +30,28 @@ export class ReactionNetworkComponent {
   protected readonly score = computed(() => this.suggestion()?.predictedSmile.toFixed(1) ?? '—');
   protected readonly signed = signed.format;
   protected readonly abs = Math.abs;
-  private readonly width = signal(300);
-  protected readonly boxWidth = computed(() => (this.width() - 24) / 2);
+  private readonly width = signal(0);
+  private readonly layout = this.readLayout();
+  protected readonly boxWidth = computed(() => Math.max(0,
+    (this.width() - this.layout.gap) / 2 - this.layout.padding));
   protected readonly positions = computed(() => ({
-    image: { x: 4, y: 5 },
-    sound: { x: this.width() - this.boxWidth() - 4, y: 5 },
-    pair: { x: (this.width() - this.boxWidth()) / 2, y: 122 }
+    image: { x: this.layout.padding, y: this.layout.top },
+    sound: { x: this.layout.padding + this.boxWidth() + this.layout.gap, y: this.layout.top },
+    pair: { x: (this.width() - this.boxWidth()) / 2, y: this.layout.top + this.layout.row },
+    score: { x: this.layout.padding, y: this.layout.top + 2 * this.layout.row }
   }));
+
+  private readLayout() {
+    const theme = getComputedStyle(document.documentElement);
+    const px = (name: string) => parseFloat(theme.getPropertyValue('--node-' + name));
+    return { gap: px('gap'), padding: px('padding'), top: px('top'), row: px('height') + px('row-gap') };
+  }
 
   constructor() {
     const host = inject(ElementRef<HTMLElement>).nativeElement;
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
+      this.width.set(host.clientWidth);
       const resize = new ResizeObserver(() => this.width.set(host.clientWidth));
       resize.observe(host);
       destroy.onDestroy(() => resize.disconnect());

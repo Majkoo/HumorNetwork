@@ -1,89 +1,66 @@
+@use '../../../theme' as theme;
+
 :host {
   display: block;
   height: 100%;
 }
 
 .image-browser {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  padding-inline: 1rem;
+  padding-inline: var(--space-3);
 }
 
 .image-stage {
-  display: flex;
   flex-direction: column;
-  align-self: center;
   flex: 1;
-  width: min(100%, 760px);
+  width: min(100%, var(--stage-width));
   min-height: 0;
-  padding-top: 1rem;
+  padding-top: var(--space-3);
 }
 
 .image-host {
   touch-action: pinch-zoom;
-  display: flex;
   flex: 1;
   min-height: 0;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.image-host img {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-
-.load-status {
-  color: var(--bs-secondary-color);
 }
 
 .advance {
   align-self: center;
-  margin: 0.75rem 0 1rem;
+  margin: var(--space-sm) 0 var(--space-3);
 }
 
 .swipe-hint { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .image-host img { transform: translateY(calc(-1 * var(--pull))); transition: transform 100ms ease-out; }
+  .image-host img { transform: translateY(calc(-1 * var(--pull))); transition: transform var(--fast) ease-out; }
 }
 
-@media (max-width: 1000px) {
-  .image-browser { padding: .5rem .75rem var(--bottom-gap); }
+@media (max-width: theme.$drawer) {
+  .image-browser { padding: var(--space-2) var(--space-sm) var(--bottom-gap); }
   .image-stage { padding-top: 0; width: 100%; }
   .advance {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: .35rem;
-    min-height: max(4.5rem, var(--preview-width) * .75);
-    margin: .75rem var(--preview-width) 0 0;
+    gap: var(--space-1);
+    min-height: max(var(--advance-height), var(--preview-width) * .75);
+    margin: var(--space-sm) var(--preview-width) 0 0;
   }
-  .next-button { min-width: 8rem; min-height: 44px; }
+  .next-button { min-width: var(--next-width); min-height: var(--tap-size); }
   .swipe-hint {
     display: block;
     color: var(--bs-secondary-color);
-    font-size: .8125rem;
-    i { margin-right: .25rem; }
+    font-size: var(--type-caption);
   }
 }
 
-@media (max-width: 1000px) and (max-height: 550px) and (orientation: landscape) {
-  .image-stage { flex-direction: row; gap: .75rem; }
+@media (max-width: theme.$drawer) and (max-height: theme.$landscape) and (orientation: landscape) {
+  .image-stage { flex-direction: row; gap: var(--space-sm); }
   .image-host { min-width: 0; }
   .advance {
     align-self: flex-end;
     margin: 0;
-    width: max(8rem, var(--preview-width));
+    width: max(var(--next-width), var(--preview-width));
   }
   // The first-training hint leaves too little height to stack Next below the camera.
   :host-context(.with-hint) .image-stage {

@@ -30,12 +30,6 @@ import { ScrollSettingsService, VideoSettings } from '../../../services/scroll-s
       <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
              [checked]="settingsService.video().showSmileScore" (change)="onChange('showSmileScore', $event)" />
     </label>
-  `,
-  styles: `
-    input:not(:checked) {
-      background-color: var(--bs-secondary);
-      border-color: var(--bs-secondary);
-    }
   `
 })
 export class VideoSettingsComponent {

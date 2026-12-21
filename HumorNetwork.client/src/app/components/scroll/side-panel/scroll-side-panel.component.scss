@@ -1,58 +1,48 @@
+@use '../../../../theme' as theme;
+
 :host {
   display: block;
   min-height: 0;
   transition: transform var(--panel-motion), visibility var(--panel-motion);
 }
 
-@media (min-width: 1001px) {
+@media (min-width: theme.$desktop) {
   :host {
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
-    z-index: 1040;
+    z-index: var(--panel-layer);
     width: var(--scroll-sidebar-width);
   }
 
   :host([inert]) { visibility: hidden; transform: translateX(100%); }
-  .panel-switcher { margin-right: 108px; }
+  .panel-switcher { margin-right: var(--actions-width); }
 }
 
 .panel {
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+  padding: var(--space-4);
   min-height: 0;
-  overflow: hidden;
 }
 
 .panel-content {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #58517e transparent;
+  scrollbar-color: var(--panel-scroll) transparent;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: theme.$drawer) {
   :host { position: absolute; }
   dialog {
-    --drawer-width: min(24rem, 100% - 2.5rem);
-    position: fixed;
+    --drawer-width: min(var(--panel-width), 100% - var(--control-size));
     inset: 0;
-    margin: 0;
-    border: 0;
-    padding: 0;
-    width: 100%;
     height: 100dvh;
     max-width: none;
     max-height: none;
-    overflow: hidden;
-    background: transparent;
     transition: display var(--panel-motion) allow-discrete, overlay var(--panel-motion) allow-discrete;
     &::backdrop {
-      background: rgb(10 9 25 / 50%);
+      background: var(--scrim);
       opacity: 0;
       transition: opacity var(--panel-motion), display var(--panel-motion) allow-discrete, overlay var(--panel-motion) allow-discrete;
     }
@@ -60,27 +50,24 @@
     &[open] .panel { transform: translateX(0); }
   }
   .backdrop {
-    position: absolute;
     inset: 0 var(--drawer-width) 0 0;
-    border: 0;
-    background: transparent;
   }
   .panel {
     position: relative;
     width: var(--drawer-width);
     margin-left: auto;
-    padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+    padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
     transform: translateX(100%);
     transition: transform var(--panel-motion);
   }
   .close-drawer {
     position: absolute;
-    top: max(1rem, env(safe-area-inset-top));
-    right: 1rem;
-    width: 44px;
-    height: 44px;
+    top: max(var(--space-3), env(safe-area-inset-top));
+    right: var(--space-3);
+    width: var(--tap-size);
+    height: var(--tap-size);
   }
-  .panel-switcher { margin-right: 3.25rem; }
+  .panel-switcher { margin-right: var(--control-clearance); }
   .panel-content { overscroll-behavior: contain; }
   @starting-style {
     dialog[open] .panel { transform: translateX(100%); }
@@ -89,13 +76,13 @@
 }
 
 .panel-content.logs-view {
-  padding-right: 0.5rem;
+  padding-right: var(--space-2);
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--bs-success-rgb), 0.65) transparent;
+  scrollbar-color: var(--panel-thumb) transparent;
 }
 
 .panel-content.logs-view::-webkit-scrollbar {
-  width: 6px;
+  width: var(--scrollbar-size);
 }
 
 .panel-content.logs-view::-webkit-scrollbar-track {
@@ -103,8 +90,8 @@
 }
 
 .panel-content.logs-view::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(var(--bs-success-rgb), 0.65);
+  border-radius: var(--bs-border-radius-pill);
+  background: var(--panel-thumb);
 }
 
 .panel-content.logs-view::-webkit-scrollbar-thumb:hover {
@@ -112,10 +99,10 @@
 }
 
 .panel-switcher button {
-  height: 2.5rem;
+  height: var(--control-size);
 }
 
 .panel-switcher button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline: var(--stroke) solid currentColor;
+  outline-offset: var(--focus-offset);
 }

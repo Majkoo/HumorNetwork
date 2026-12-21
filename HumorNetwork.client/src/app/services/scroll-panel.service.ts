@@ -9,7 +9,8 @@ type StatisticsView = 'predictions' | 'historical' | 'preferences';
 @Injectable({ providedIn: 'root' })
 export class ScrollPanelService {
   private readonly router = inject(Router);
-  private readonly narrowScreen = window.matchMedia('(max-width: 1000px)');
+  private readonly drawerBreakpoint = getComputedStyle(document.documentElement).getPropertyValue('--drawer-breakpoint').trim();
+  private readonly narrowScreen = window.matchMedia(`(max-width: ${this.drawerBreakpoint})`);
   readonly mobile = toSignal(fromEvent<MediaQueryListEvent>(this.narrowScreen, 'change').pipe(
     map(event => event.matches)
   ), { initialValue: this.narrowScreen.matches });

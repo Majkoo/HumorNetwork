@@ -3,7 +3,7 @@
 3. [x] Adapt Scroll for phones with swipe-up navigation and a slide-out Settings and Data drawer.
 4. [x] Animate output weight changes with floating numbers in the Scroll Data network diagram.
 5. [x] Make the Statistics sidebar rows more compact so both top lists fit without scrolling on laptop screens.
-6a. [ ] Replace custom CSS with built-in Bootstrap classes and the existing theme wherever possible, preserving the current design.
+6a. [x] Replace custom CSS with built-in Bootstrap classes and the existing theme wherever possible, preserving the current design.
 6b. [ ] (Low priority) Redesign the UI using [UI_RULES.md](ai-rules/UI_RULES.md) as a starting point. Define the visual direction and update the Bootstrap theme accordingly.
 7. [x] Explain local learning, model storage and privacy on the homepage with an interactive smile demo.
 8. [x] Reset the local model and reaction history from the Danger zone page in Statistics.

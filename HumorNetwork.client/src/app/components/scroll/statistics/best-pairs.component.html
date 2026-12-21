@@ -1,11 +1,11 @@
-<ol class="pairs">
+<ol class="pairs m-0 list-unstyled">
   @for (pair of visible(); track $index; let i = $index) {
-    <li [class.featured]="i === 0" [class.selected]="selected() === i">
+    <li class="d-grid align-items-center" [class.featured]="i === 0" [class.selected]="selected() === i">
       <span class="rank">#{{ i + 1 }}</span>
-      <div class="picture">
-        <img [src]="pair.image.url" [alt]="'Image #' + pair.image.id">
+      <div class="picture overflow-hidden">
+        <img class="w-100 h-100 d-block object-fit-contain" [src]="pair.image.url" [alt]="'Image #' + pair.image.id">
       </div>
-      <h2 class="sound" [title]="pair.label">
+      <h2 class="sound m-0 d-flex align-items-center" [title]="pair.label">
         <i class="fa fa-volume-up" aria-hidden="true"></i>
         <span>{{ pair.label }}</span>
       </h2>
@@ -14,19 +14,19 @@
           {{ pair.count }} {{ pair.count === 1 ? 'reaction' : 'reactions' }}
         </span>
       } @else if (pair.isNew) {
-        <span class="detail new">New pair</span>
+        <span class="detail new text-uppercase fw-bold">New pair</span>
       }
       @if (i === 0) {
-        <img class="wave" src="images/sound-wave.svg" alt="">
+        <span class="wave sound-wave" aria-hidden="true"></span>
       }
-      <strong class="score">
+      <strong class="score text-nowrap">
         <span class="visually-hidden">
           @if (pair.count !== null) { Average peak smile } @else { Predicted smile }
         </span>
         {{ pair.score | number:'1.2-2' }} <small>/ {{ maxSmile }}</small>
       </strong>
-      <div class="actions">
-        <a [routerLink]="pairRoute(pair)" info="play-pair" (click)="selected.set(i)"
+      <div class="actions d-flex align-items-center">
+        <a class="btn btn-pair rounded-pill d-inline-flex align-items-center justify-content-center gap-2 text-nowrap" [class.btn-primary]="i === 0" [routerLink]="pairRoute(pair)" info="play-pair" (click)="selected.set(i)"
            [attr.aria-label]="'Play pair ' + (i + 1) + ', ' + pair.label" [attr.aria-current]="selected() === i">
           <i class="fa fa-play" aria-hidden="true"></i> <span>Play pair</span>
         </a>
@@ -36,7 +36,7 @@
   }
 </ol>
 @if (pairs().length > 3) {
-  <button type="button" class="more" (click)="expanded.set(!expanded())" [attr.aria-expanded]="expanded()">
+  <button type="button" class="more btn btn-pair rounded-pill d-flex align-items-center justify-content-center gap-2 mx-auto" (click)="expanded.set(!expanded())" [attr.aria-expanded]="expanded()">
     {{ expanded() ? 'Show top 3' : 'Show top ' + pairs().length }}
     <i class="fa" [class.fa-angle-up]="expanded()" [class.fa-angle-down]="!expanded()" aria-hidden="true"></i>
   </button>

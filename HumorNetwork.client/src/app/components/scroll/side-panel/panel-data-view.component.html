@@ -5,17 +5,17 @@
 <app-reaction-network [suggestion]="suggestion" />
 
 <section aria-labelledby="comparison-title">
-  <header>
-    <h2 id="comparison-title">Prediction vs. reaction</h2><span>0–{{ scale }}</span>
+  <header class="d-flex justify-content-between align-items-center gap-2">
+    <h2 class="data-label text-uppercase m-0 me-auto" id="comparison-title">Prediction vs. reaction</h2><span>0–{{ scale }}</span>
   </header>
-  <div class="meter">
+  <div class="meter d-grid align-items-center">
     <span>Prediction</span>
-    <div class="track"><div [style.width.%]="(prediction ?? 0) / scale * 100"></div></div>
+    <div class="track overflow-hidden"><div [style.width.%]="(prediction ?? 0) / scale * 100"></div></div>
     <strong>{{ score(prediction) }}</strong>
   </div>
-  <div class="meter measured">
+  <div class="meter measured d-grid align-items-center">
     <span>Smile</span>
-    <div class="track"><div [style.width.%]="(peak ?? 0) / scale * 100"></div></div>
+    <div class="track overflow-hidden"><div [style.width.%]="(peak ?? 0) / scale * 100"></div></div>
     <strong>{{ score(peak) }}</strong>
   </div>
   <p>
@@ -32,13 +32,13 @@
 </section>
 
 <section aria-labelledby="training-title">
-  <h2 id="training-title">Training</h2>
-  <div class="summary">
+  <h2 class="data-label text-uppercase m-0 me-auto" id="training-title">Training</h2>
+  <div class="summary align-items-baseline d-flex gap-2">
     <strong>{{ status.phase === 'loading' ? '—' : status.samples }}</strong>
     <span>{{ status.samples === 1 ? 'sample collected' : 'samples collected' }}</span>
     @if (history(); as stats) {
       @if (stats.count > 1) {
-        <svg viewBox="0 0 122 38" class="spark" role="img" aria-label="Absolute prediction errors from oldest to newest">
+        <svg viewBox="0 0 122 38" class="spark ms-auto align-self-center" role="img" aria-label="Absolute prediction errors from oldest to newest">
           <polyline [attr.points]="stats.points" />
         </svg>
       }
@@ -46,11 +46,11 @@
   </div>
   @if (status.phase === 'warmup' || status.phase === 'ready') {
     @let target = status.phase === 'warmup' ? warmup : interval;
-    <div class="track progress-track" role="progressbar" aria-label="Samples collected toward the next training run"
+    <div class="track progress-track overflow-hidden" role="progressbar" aria-label="Samples collected toward the next training run"
          [attr.aria-valuenow]="status.pending" [attr.aria-valuemax]="target">
       <div [style.width.%]="100 * status.pending / target"></div>
     </div>
-    <p class="progress-label">
+    <p class="progress-label justify-content-between align-items-center d-flex gap-2">
       <span>{{ status.phase === 'warmup' ? 'First training run' : 'Next training run' }}</span>
       <span>{{ status.pending }} / {{ target }}</span>
     </p>

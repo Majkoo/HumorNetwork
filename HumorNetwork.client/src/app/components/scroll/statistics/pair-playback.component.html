@@ -1,19 +1,19 @@
 @let media = pair();
-<div class="frame">
+<div class="frame d-grid position-relative overflow-hidden">
   @if (image() === 'error') {
-    <p role="alert">This image couldn’t be loaded.</p>
-    <button type="button" (click)="image.set('loading')">Try again</button>
+    <p class="text-center" role="alert">This image couldn’t be loaded.</p>
+    <button type="button" class="btn btn-pair rounded-pill d-inline-flex align-items-center justify-content-center gap-2 btn-primary" (click)="image.set('loading')">Try again</button>
   } @else {
-    <img [src]="media.image.url" [alt]="'Image #' + media.image.id" (load)="imageReady()" (error)="image.set('error')">
+    <img class="position-absolute top-0 start-0 w-100 h-100 object-fit-contain" [src]="media.image.url" [alt]="'Image #' + media.image.id" (load)="imageReady()" (error)="image.set('error')">
   }
 </div>
-<h1>
+<h1 class="d-flex align-items-center justify-content-center m-0">
   <i class="fa fa-volume-up" aria-hidden="true"></i>
   <span>{{ soundLabel(media.sound.id, media.sound.name) }}</span>
-  <img src="images/sound-wave.svg" alt="">
+  <span class="sound-wave" aria-hidden="true"></span>
 </h1>
-<div class="actions">
-  <button type="button" class="play" (click)="play()" [disabled]="image() !== 'ready' || playback() === 'starting'">
+<div class="actions d-flex justify-content-center flex-wrap">
+  <button type="button" class="play btn btn-pair rounded-pill d-inline-flex align-items-center justify-content-center gap-2 btn-primary" (click)="play()" [disabled]="image() !== 'ready' || playback() === 'starting'">
     @if (playback() === 'played') {
       <i class="fa fa-repeat" aria-hidden="true"></i> Play again
     } @else {
@@ -23,5 +23,5 @@
   <app-copy-pair-link [pair]="media" />
 </div>
 @if (playback() === 'blocked') {
-  <p role="alert">Sound couldn’t start. Press Play to try again.</p>
+  <p class="text-center" role="alert">Sound couldn’t start. Press Play to try again.</p>
 }

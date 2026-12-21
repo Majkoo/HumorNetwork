@@ -11,20 +11,11 @@ import { StatisticsNavComponent } from './statistics-nav.component';
 
 @Component({
   selector: 'app-danger-zone',
+  host: { class: 'stats-viewport position-fixed overflow-y-auto' },
   imports: [RouterLink, StatisticsNavComponent],
   animations: [fadeInOut],
   templateUrl: './danger-zone.component.html',
-  styles: `
-    :host { position: fixed; inset: 60px 0 0; overflow-y: auto; }
-    .content { padding-inline: clamp(1.25rem, 3.5vw, 4rem); max-width: 76rem; margin: auto; }
-    h1 { font-size: clamp(2.5rem, 4.5vw, 4.5rem); font-weight: 750; line-height: 1.05; letter-spacing: -.035em; }
-    @media (min-width: 1001px) {
-      :host { right: var(--scroll-sidebar-width); }
-      aside { position: fixed; inset: 0 0 0 auto; width: var(--scroll-sidebar-width); overflow-y: auto; }
-    }
-    dialog { width: min(28rem, calc(100% - 2rem)); }
-    dialog::backdrop { background: rgb(0 0 0 / 45%); }
-  `
+  styleUrl: './danger-zone.component.scss'
 })
 export class DangerZoneComponent {
   protected readonly alerts = inject(AlertService);

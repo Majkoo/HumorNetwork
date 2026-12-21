@@ -3,7 +3,7 @@ import { FaceLandmarker, type NormalizedLandmark } from '@mediapipe/tasks-vision
 
 @Component({
   selector: 'app-face-contours-overlay',
-  template: '<canvas #overlay aria-hidden="true"></canvas>',
+  template: '<canvas class="d-block w-100 h-100" #overlay aria-hidden="true"></canvas>',
   styleUrl: './face-contours-overlay.component.scss'
 })
 export class FaceContoursOverlayComponent implements AfterViewInit, OnDestroy {
@@ -14,6 +14,8 @@ export class FaceContoursOverlayComponent implements AfterViewInit, OnDestroy {
   readonly mirrored = input(true);
 
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('overlay');
+  private frameColor = '';
+  private lipColor = '';
   private resizeObserver?: ResizeObserver;
 
   constructor() {
@@ -28,6 +30,9 @@ export class FaceContoursOverlayComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    const theme = getComputedStyle(this.canvas()!.nativeElement);
+    this.frameColor = theme.getPropertyValue('--face-outline').trim();
+    this.lipColor = theme.getPropertyValue('--lip-outline').trim();
     this.resizeObserver = new ResizeObserver(() => this.draw());
     this.resizeObserver.observe(this.canvas()!.nativeElement);
     this.draw();
@@ -84,11 +89,11 @@ export class FaceContoursOverlayComponent implements AfterViewInit, OnDestroy {
       context.scale(-1, 1);
     }
 
-    context.strokeStyle = '#53e3ff';
+    context.strokeStyle = this.frameColor;
     context.lineWidth = 2;
     context.strokeRect(minX, minY, maxX - minX, maxY - minY);
 
-    context.strokeStyle = '#ff6b95';
+    context.strokeStyle = this.lipColor;
     context.lineWidth = 2.5;
     for (const connection of FaceLandmarker.FACE_LANDMARKS_LIPS) {
       const start = points[connection.start];

@@ -1,62 +1,37 @@
+@use '../../../../theme' as theme;
+
 :host {
   display: grid;
-  grid-template-rows: minmax(12rem, 1fr) auto auto;
-  gap: clamp(1.25rem, 4vh, 3rem);
+  grid-template-rows: minmax(var(--playback-height), 1fr) auto auto;
+  gap: var(--playback-gap);
   height: 100%;
 }
 
 .frame {
-  display: grid;
-  position: relative;
   place-content: center;
   border: var(--line);
-  border-radius: 1.65rem;
-  background: #e6e1f4;
-  box-shadow: 6px 6px var(--bs-dark);
-  overflow: hidden;
-  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  border-radius: var(--bs-border-radius-xxl);
+  background: var(--media-bg);
+  box-shadow: var(--shadow-raised);
 }
 
 h1 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55em;
-  margin: 0;
-  font-size: clamp(1.45rem, 3vw, 3rem);
-  font-weight: 750;
-  letter-spacing: -.035em;
+  gap: var(--space-2);
+  font-size: var(--type-feature);
+  font-weight: var(--weight-title);
+  letter-spacing: var(--tracking-title);
   overflow-wrap: anywhere;
-  img { width: 42%; max-width: 22rem; }
+  .sound-wave { width: 42%; max-width: var(--wave-wide); }
 }
 
 .actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  font-size: clamp(1rem, 1.55vw, 1.4rem);
+  gap: var(--space-3);
+  font-size: var(--type-subtitle);
 }
 
-button {
-  border: var(--line);
-  border-radius: 2rem;
-  font-weight: 650;
-  min-height: 44px;
-  padding: .6rem 1.25rem;
-  background: var(--bs-primary);
-  box-shadow: 3px 3px var(--bs-dark);
-  &:disabled { opacity: .6; }
-  &:hover:enabled { background: #ff8167; }
-  &:focus-visible { outline: 3px solid #7666d6; outline-offset: 4px; }
-  i { margin-right: .4rem; }
-}
-
-p { text-align: center; }
-
-@media (max-width: 650px) {
-  :host { grid-template-rows: clamp(12rem, 42vh, 27rem) auto auto; }
-  h1 img { display: none; }
-  .actions { gap: .7rem; }
-  button { padding-inline: .75rem; }
+@media (max-width: theme.$compact) {
+  :host { grid-template-rows: var(--playback-mobile) auto auto; }
+  h1 .sound-wave { display: none; }
+  .actions { gap: var(--space-sm); }
+  button { padding-inline: var(--space-sm); }
 }

@@ -227,6 +227,12 @@ The legend and [same-image comparison](HumorNetwork.client/src/app/components/sc
 
 Replay never opens a reaction window. Its separate audio instance protects the paused Scroll sound. The comparison panel excludes the exact pair when computing how its image and sound performed in other combinations.
 
+## UI theme
+
+[Global styles](HumorNetwork.client/src/styles.scss) configure Bootstrap and define shared extensions for Statistics, playback controls and the Scroll panel. Use Bootstrap utilities for layout, spacing and typography whenever they fit. The [theme](HumorNetwork.client/src/_theme.scss) exposes the Bootstrap spacer scale as CSS variables and defines additional values for fluid type, colors, measurements and motion.
+
+Component styles handle responsive grids, sticky cells, camera overlays and diagram geometry. Import the theme module for Sass media queries. Angular reads the drawer breakpoint from the same theme, and Foblex reads the node dimensions in pixels so the connections follow the rendered boxes.
+
 ## Verification references
 
 - [Scroll exposure tests](HumorNetwork.client/src/app/components/scroll/scroll-run.component.spec.ts) cover failed loads, blocked audio, late events and pausing.

@@ -2,10 +2,10 @@
 @let playing = panel.showingPair;
 @let historyOpen = view() === 'historical';
 @let matrixOpen = view() === 'preferences';
-<div class="stats-view" [class.inactive]="playing" [attr.inert]="playing ? '' : null">
-  <header>
+<div class="stats-view stats-viewport position-fixed overflow-y-auto" [class.inactive]="playing" [attr.inert]="playing ? '' : null">
+  <header class="stats-content mx-auto">
     <app-statistics-nav />
-    <h1 id="stats-title">{{ matrixOpen ? 'What works together?' : historyOpen ? 'Best historical matches' : 'Best predictions' }}</h1>
+    <h1 class="stats-title" id="stats-title">{{ matrixOpen ? 'What works together?' : historyOpen ? 'Best historical matches' : 'Best predictions' }}</h1>
     <p class="subtitle">
       @if (historyOpen) {
         Average peak smile per pair (0–{{ maxSmile }})
@@ -14,7 +14,7 @@
       }
     </p>
     @if (stats.count > 0 && stats.count < lowDataThreshold && (!historyOpen || stats.sounds.length)) {
-      <p class="sample-note" role="status">
+      <p class="sample-note d-flex align-items-start gap-2" role="status">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
@@ -32,23 +32,23 @@
   @if (matrixOpen) {
     <app-preference-matrix [ratings]="stats" />
   }
-  <section class="ranking" [hidden]="matrixOpen" aria-labelledby="stats-title">
+  <section class="ranking stats-content mx-auto" [hidden]="matrixOpen" aria-labelledby="stats-title">
     @if (ranking.isLoading() && (!historyOpen || !stats.count)) {
       <p role="status" class="loading"><span class="spinner-border spinner-border-sm"></span> Ranking pairs…</p>
     } @else if (pairs().length) {
       <app-best-pairs [pairs]="pairs()" />
     } @else {
-      <div class="empty">
+      <div class="empty overflow-hidden d-grid">
         <div class="art" aria-hidden="true">
           <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
             <g transform="rotate(-12 120 90)">
-              <circle cx="120" cy="90" r="63" fill="#ffda70" />
+              <circle cx="120" cy="90" r="63" fill="var(--bs-warning)" />
               <path d="M101 68v12m38-12v12" stroke-width="9" />
               <path d="M90 100a32 32 0 0 0 60 0" />
             </g>
             <path d="M37 33v24M25 45h24m145 81v16m-8-8h16" />
-            <circle cx="202" cy="48" r="10" fill="#9183ff" />
-            <circle cx="38" cy="124" r="7" fill="#62e8b5" />
+            <circle cx="202" cy="48" r="10" fill="var(--accent)" />
+            <circle cx="38" cy="124" r="7" fill="var(--bs-success)" />
           </svg>
         </div>
         <div class="message">
@@ -58,7 +58,7 @@
           } @else if (ranking.error()) {
             <h2>Predictions are unavailable</h2>
             <p>We couldn’t load the ranking. Your saved reactions are still available.</p>
-            <button type="button" class="action" (click)="ranking.reload()">Try again</button>
+            <button type="button" class="action btn btn-pair rounded-pill d-inline-flex align-items-center justify-content-center gap-2 btn-primary mt-4" (click)="ranking.reload()">Try again</button>
           } @else {
             <h2>Your model is still learning</h2>
             @if (stats.count < warmup) {
@@ -72,7 +72,7 @@
             }
           }
           @if (historyOpen || !ranking.error()) {
-            <a class="action" routerLink="/scroll/run">
+            <a class="action btn btn-pair rounded-pill d-inline-flex align-items-center justify-content-center gap-2 btn-primary mt-4" routerLink="/scroll/run">
               Continue scrolling <span aria-hidden="true">→</span>
             </a>
           }
@@ -81,11 +81,11 @@
     }
   </section>
 
-  <aside [hidden]="matrixOpen" aria-labelledby="preferences">
+  <aside class="stats-sidebar bg-dark flex-column" [hidden]="matrixOpen" aria-labelledby="preferences">
     <h2 id="preferences">Your preferences</h2>
     @if (stats.count) {
       <div>
-        <dl>
+        <dl class="d-flex justify-content-between flex-wrap gap-2">
           <div>
             <dt>Measured reactions</dt>
             <dd>{{ stats.count | number }}</dd>
@@ -101,7 +101,7 @@
             track group.title) {
         <section>
           <h3>{{ group.title }}</h3>
-          <ol>
+          <ol class="list-unstyled d-grid">
             @for (item of group.rows.slice(0, 3); track item.id) {
               <li><app-reaction-rating class="compact" [rating]="item" /></li>
             } @empty {

@@ -1,3 +1,5 @@
+@use '../../../../theme' as theme;
+
 :host {
   position: absolute;
   right: 0;
@@ -8,10 +10,10 @@
 }
 
 .smile-overlay {
-  min-height: 2.5rem;
-  padding: 0.625rem 0.75rem;
-  color: #fff;
-  background: rgba(var(--bs-dark-rgb), 0.85);
+  min-height: var(--control-size);
+  padding: var(--space-sm) var(--space-sm);
+  color: var(--bs-white);
+  background: var(--camera-overlay);
   font-variant-numeric: tabular-nums;
 }
 
@@ -20,28 +22,26 @@
 }
 
 .smile-label {
-  font-size: 0.625rem;
-  line-height: 1;
-  letter-spacing: 0.08em;
+  font-size: var(--type-micro);
+  letter-spacing: var(--tracking-label);
 }
 
 .smile-segment {
-  height: 0.5rem;
+  height: var(--meter-small);
 }
 
 .smile-segment .progress-bar {
-  transition: width 100ms linear;
+  transition: width var(--fast) linear;
 }
 
 .smile-value {
-  min-width: 2.75rem;
-  text-align: right;
+  min-width: var(--tap-size);
 }
 
-@media (max-width: 1000px) {
-  .smile-overlay { padding: .25rem .4rem; font-size: .75rem; line-height: 1.15; min-height: 0; }
-  .smile-value { min-width: 2rem; }
-  .smile-segment { height: .3rem; }
+@media (max-width: theme.$drawer) {
+  .smile-overlay { padding: var(--space-1) var(--space-2); font-size: var(--type-label); line-height: var(--leading-tight); min-height: 0; }
+  .smile-value { min-width: var(--space-lg); }
+  .smile-segment { height: var(--meter-mobile); }
 }
 
 @media (prefers-reduced-motion: reduce) {

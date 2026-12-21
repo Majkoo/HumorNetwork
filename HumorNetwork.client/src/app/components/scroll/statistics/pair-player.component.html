@@ -1,4 +1,4 @@
-<section class="player">
+<section class="player stats-content m-auto">
   @if (media.error()) {
     <div role="alert">
       <h1>Pair unavailable</h1>
@@ -15,15 +15,15 @@
   }
 </section>
 
-<aside aria-labelledby="pair-title">
-  <h2 id="pair-title">About this pair</h2>
+<aside class="stats-sidebar d-flex flex-column bg-dark" aria-labelledby="pair-title">
+  <h2 class="m-0" id="pair-title">About this pair</h2>
   @if (history(); as stats) {
     <section>
-      <h3>Model prediction</h3>
+      <h3 class="fw-bold text-uppercase">Model prediction</h3>
       @if (prediction.isLoading()) {
         <p role="status">Checking your local model…</p>
       } @else if (prediction.hasValue() && prediction.value() !== null) {
-        <strong class="score">{{ prediction.value() | number:'1.2-2' }} <small>/ {{ maxSmile }}</small></strong>
+        <strong class="score d-block">{{ prediction.value() | number:'1.2-2' }} <small>/ {{ maxSmile }}</small></strong>
       } @else {
         <p>No prediction for this pair on this device yet.</p>
       }
@@ -39,7 +39,7 @@
 
     @if (stats.image || stats.sound) {
       <section class="previous">
-        <h2>Your previous reactions</h2>
+        <h2 class="m-0">Your previous reactions</h2>
         <p>Average peak smile in other combinations</p>
         @if (stats.image) { <app-reaction-rating [rating]="stats.image" /> }
         @if (stats.sound) { <app-reaction-rating [rating]="stats.sound" /> }
@@ -47,8 +47,8 @@
     }
 
     @if (next(); as following) {
-      <section class="next">
-        <h3>Next pair</h3>
+      <section class="next mt-auto">
+        <h3 class="fw-bold text-uppercase">Next pair</h3>
         <a [routerLink]="pairRoute(following)" info="play-pair" [replaceUrl]="true" aria-label="Next pair">
           <img [src]="following.image.url" alt="">
           <span>{{ soundLabel(following.sound.id, following.sound.name) }}</span>

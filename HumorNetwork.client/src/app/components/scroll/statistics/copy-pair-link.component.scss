@@ -1,0 +1,7 @@
+@use '../../../../theme' as theme;
+
+:host { display: inline-flex; }
+button { color: var(--copy-color, var(--bs-dark)); }
+.compact { width: var(--tap-size); padding: 0; font-size: var(--type-lg); }
+
+@media (max-width: theme.$compact-controls) { button { padding-inline: var(--space-sm); } }

@@ -1,15 +1,15 @@
 @let onStats = panel.showingStatistics;
-<div class="scroll-page" [class.panel-closed]="!panel.open()" [class.with-hint]="panel.statisticsHintVisible()" [hidden]="onStats">
+<div class="scroll-page overflow-hidden" [class.panel-closed]="!panel.open()" [class.with-hint]="panel.statisticsHintVisible()" [hidden]="onStats">
   @if (!onStats && settingsService.video().cameraEnabled) {
-    <div class="camera-shell floating-camera" [class.preview-collapsed]="previewCollapsed">
+    <div class="floating-camera overflow-hidden" [class.preview-collapsed]="previewCollapsed">
       <app-camera-preview #camera [attr.inert]="previewCollapsed ? '' : null"
                           [attr.aria-hidden]="previewCollapsed" />
       @if (previewCollapsed) {
-        <button type="button" class="restore-preview" (click)="settingsService.updateVideo({ showPreview: true })"
+        <button type="button" class="restore-preview border-0 rounded-circle text-white position-absolute w-100 h-100 fs-5" (click)="settingsService.updateVideo({ showPreview: true })"
                 [attr.aria-label]="camera.isActive ? 'Show active camera preview' : 'Show camera preview'">
           <i class="fa fa-video-camera" aria-hidden="true"></i>
           @if (camera.isActive) {
-            <span class="rec-indicator" aria-hidden="true"></span>
+            <span class="rec-indicator position-absolute rounded-circle" aria-hidden="true"></span>
           }
         </button>
       }

@@ -5,25 +5,25 @@ import { ScrollSettingsService } from '../../../services/scroll-settings.service
 @Component({
   selector: 'app-recommendation-settings',
   template: `
-    <label for="exploration">
+    <label class="d-flex justify-content-between gap-2" for="exploration">
       <span>Discovery <strong>{{ percent() }}%</strong></span>
       <span>Familiar <strong>{{ 100 - percent() }}%</strong></span>
     </label>
-    <input #exploration id="exploration" type="range" min="0" max="100" step="1"
+    <input class="d-block w-100" #exploration id="exploration" type="range" min="0" max="100" step="1"
            aria-label="Discovery rate" aria-describedby="discovery-hint"
            [attr.aria-valuetext]="percent() + '% discovery, ' + (100 - percent()) + '% familiar content'"
            [value]="percent()" (input)="settings.updateRecommendations({ explorationRate: exploration.valueAsNumber / 100 })" />
-    <p id="discovery-hint">Applies after {{ warmup }} measured reactions. If familiar content runs out, you’ll see new images.</p>
+    <p class="m-0" id="discovery-hint">Applies after {{ warmup }} measured reactions. If familiar content runs out, you’ll see new images.</p>
 
-    <label for="target-smile">
+    <label class="d-flex justify-content-between gap-2" for="target-smile">
       <span>Target smile</span>
       <strong>{{ targetText() }}</strong>
     </label>
-    <input #target id="target-smile" type="range" [min]="all" [max]="maxSmile" step="0.1"
+    <input class="d-block w-100" #target id="target-smile" type="range" [min]="all" [max]="maxSmile" step="0.1"
            aria-describedby="target-hint" [attr.aria-valuetext]="targetText()"
            [value]="settings.recommendations().targetSmile ?? all"
            (input)="settings.updateRecommendations({ targetSmile: target.valueAsNumber === all ? null : target.valueAsNumber })" />
-    <p id="target-hint">
+    <p class="m-0" id="target-hint">
       @if (settings.recommendations().targetSmile === null) {
         All predicted scores are eligible.
       } @else {
@@ -33,11 +33,9 @@ import { ScrollSettingsService } from '../../../services/scroll-settings.service
   `,
   styles: `
     :host { display: block; font-variant-numeric: tabular-nums; }
-    label { display: flex; justify-content: space-between; gap: .5rem; }
     strong { color: var(--bs-success); }
-    input { display: block; width: 100%; height: 1.75rem; accent-color: var(--bs-success); cursor: pointer; }
-    p { color: #b6b2cf; font-size: .82rem; margin: 0; }
-    p + label { margin-top: 1rem; }
+    p { color: var(--panel-muted); font-size: var(--type-caption); }
+    p + label { margin-top: var(--space-3); }
   `
 })
 export class RecommendationSettingsComponent {

@@ -1,24 +1,24 @@
 @let current = pair();
-<aside aria-labelledby="selected-pair">
-  <h2 id="selected-pair">Selected pair</h2>
+<aside class="stats-sidebar bg-dark text-light" aria-labelledby="selected-pair">
+  <h2 class="text-uppercase fw-bold" id="selected-pair">Selected pair</h2>
   <div class="preview" aria-live="polite">
-    <img [src]="current.image.url" [alt]="'Image #' + current.image.id">
+    <img class="w-100 object-fit-contain" [src]="current.image.url" [alt]="'Image #' + current.image.id">
     <h3><i class="fa fa-volume-up" aria-hidden="true"></i> {{ current.label }}</h3>
     @if (current.predictedSmile !== null) {
       <strong><span class="visually-hidden">Predicted smile</span>
-        {{ current.predictedSmile | number:'1.2-2' }} <small>/ {{ maxSmile }}</small>
+        {{ current.predictedSmile | number:'1.2-2' }} <small class="text-light">/ {{ maxSmile }}</small>
       </strong>
     } @else {
       <p>No prediction for this pair yet.</p>
     }
   </div>
-  <div class="actions">
-    <a [routerLink]="pairRoute(current)" info="play-pair">
+  <div class="actions d-flex">
+    <a class="btn btn-pair rounded-pill d-inline-flex align-items-center justify-content-center gap-2 btn-primary" [routerLink]="pairRoute(current)" info="play-pair">
       <i class="fa fa-play" aria-hidden="true"></i> Play pair
     </a>
     <app-copy-pair-link [pair]="current" [compact]="true" />
   </div>
-  <section aria-live="polite">
+  <section class="pt-4" aria-live="polite">
     <h3>What changes with sound?</h3>
     @if (comparison(); as other) {
       @if (other.difference) {

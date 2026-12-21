@@ -14,6 +14,7 @@ import { ReactionRatingComponent } from './reaction-rating.component';
 
 @Component({
   selector: 'app-pair-player',
+  host: { class: 'stats-viewport position-fixed overflow-y-auto bg-body' },
   imports: [DecimalPipe, RouterLink, PairPlaybackComponent, ReactionRatingComponent],
   templateUrl: './pair-player.component.html',
   styleUrl: './pair-player.component.scss'

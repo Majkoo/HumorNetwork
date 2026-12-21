@@ -4,7 +4,7 @@ import { AudioPlaybackService } from './audio-playback.service';
 @Component({
   selector: 'app-audio-volume',
   template: `
-    <button type="button" class="volume-toggle" [class.is-muted]="audio.volume() === 0"
+    <button type="button" class="volume-toggle d-grid p-0 border-0 fs-5" [class.is-muted]="audio.volume() === 0"
             [attr.aria-label]="audio.volume() === 0 ? 'Unmute' : 'Mute'"
             [attr.aria-pressed]="audio.volume() === 0" (click)="audio.toggleMute()">
       <i class="fa" [class.fa-volume-up]="audio.volume() > 0"
@@ -14,26 +14,22 @@ import { AudioPlaybackService } from './audio-playback.service';
            [value]="audio.volume()" (input)="onInput($event)" />
   `,
   styles: `
-    :host { display: flex; align-items: center; gap: 0.5rem; }
-    input { flex: 1; min-width: 0; accent-color: var(--bs-success); }
+    :host { display: flex; align-items: center; gap: var(--space-2); }
+    input { flex: 1; min-width: 0; }
     .volume-toggle {
       position: relative;
-      display: grid;
       flex: none;
       place-items: center;
-      width: 2rem;
-      height: 2rem;
-      padding: 0;
-      border: 0;
+      width: var(--space-lg);
+      height: var(--space-lg);
       background: transparent;
       color: inherit;
-      font-size: 1.25rem;
     }
     .volume-toggle.is-muted::after {
       content: '';
       position: absolute;
-      width: 1.4rem;
-      height: 2px;
+      width: var(--audio-icon);
+      height: var(--stroke);
       background: currentColor;
       transform: rotate(-45deg);
     }
