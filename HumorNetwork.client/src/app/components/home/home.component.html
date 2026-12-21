@@ -1,5 +1,96 @@
-<div class="py-4" [@fadeInOut]>
-  <h1>An AI that learns your sense of humor. Trained entirely on your device.</h1>
-  <p>Scroll through images paired with sounds. With your camera on, the app uses your smiles to learn which combinations you enjoy. Your reactions and model stay in this browser.</p>
-  <a class="btn btn-primary" routerLink="/scroll">Check it out</a>
+<div class="py-4 py-lg-5" [@fadeInOut]>
+  <section class="row align-items-center g-4 gx-xl-5 py-lg-4" aria-labelledby="intro">
+    <div class="col-lg-6">
+      <h1 id="intro" class="fw-bold mb-4">What makes<br>you smile?</h1>
+      <p class="fs-5 mb-4">Scroll through images paired with sounds. With your camera on, HumorNetwork learns
+        from your smiles to predict which combinations you’ll enjoy next.</p>
+      <a class="btn btn-dark btn-lg rounded-pill px-4 fw-semibold" routerLink="/scroll/run">
+        Start scrolling <i class="fa fa-arrow-right ms-2" aria-hidden="true"></i>
+      </a>
+      <p class="small fw-semibold mt-3 mb-0"><i class="fa fa-lock me-1" aria-hidden="true"></i>
+        Your browser trains and stores your model on this device.</p>
+    </div>
+
+    <figure class="col-lg-6 mb-0">
+      <div class="demo rounded-4 overflow-hidden">
+        <svg viewBox="0 0 440 238" class="d-block w-100" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M75 41q0 23 19 23-19 0-19 23 0-23-19-23 19 0 19-23M369 153q0 20 17 20-17 0-17 20 0-20-17-20 17 0 17-20"
+                fill="var(--bs-light)" stroke-width="3"/>
+          <path d="M44 145v9m12-23v37m12-46v55m12-39v23m12-17v11M348 93v10m12-20v30m12-42v54m12-42v30m12-20v10"/>
+          <path d="M116 132C116-10 324-10 324 132" stroke-width="19"/>
+          <path d="M116 132C116-10 324-10 324 132" stroke="var(--bs-light)" stroke-width="9"/>
+          <path d="M120 239V128L135 49Q137 39 146 46L188 79Q220 72 252 79L294 46Q303 39 305 49L320 128V239"
+                fill="var(--bs-light)"/>
+          <path d="M140 95l6-30 23 20m102 0 23-20 6 30" fill="var(--bs-primary)" stroke="none"/>
+          <path d="M203 78l6 18m14-20 4 18m13-16 3 14" stroke-width="8"/>
+          <g fill="var(--bs-primary)">
+            <rect x="101" y="115" width="36" height="74" rx="16"/>
+            <rect x="303" y="115" width="36" height="74" rx="16"/>
+            <ellipse cx="163" cy="155" rx="12" ry="6" stroke="none"/>
+            <ellipse cx="277" cy="155" rx="12" ry="6" stroke="none"/>
+          </g>
+          <path d="M116 134v35m208-35v35M144 177l-43 13m43 1-36 19m188-33 43 13m-43 1 36 19"/>
+          @if (smile() >= 4) {
+            <path d="M164 135q11-20 22 0m68 0q11-20 22 0" stroke-width="7"/>
+          } @else {
+            <g fill="currentColor">
+              <ellipse cx="175" cy="130" rx="5" ry="9"/>
+              <ellipse cx="265" cy="130" rx="5" ry="9"/>
+            </g>
+          }
+          <path d="M214 144h12l-6 6z" fill="currentColor"/>
+          <path [attr.d]="mouth()" stroke-width="6"/>
+        </svg>
+        <div class="bg-dark text-light px-4 py-3">
+          <div class="d-flex align-items-center justify-content-between fw-semibold">
+            <label for="demo-smile">Simulated smile</label>
+            <output for="demo-smile">{{ smile() }} / {{ maxSmile }}</output>
+          </div>
+          <input #slider id="demo-smile" type="range" class="w-100 d-block my-2" min="0" [max]="maxSmile"
+                 [value]="smile()" (input)="smile.set(slider.valueAsNumber)" aria-describedby="demo-hint">
+          <small id="demo-hint">Try the slider. No camera needed, no data saved.</small>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section class="border-top border-dark pt-4 mt-5" aria-labelledby="learning">
+    <h2 id="learning" class="fw-bold mb-4">How a smile shapes your feed</h2>
+    <ol class="row list-unstyled g-4 mb-0">
+      <li class="col-md-4">
+        <h3 class="h5 fw-bold">1. Watch and listen</h3>
+        Browse at your own pace. The camera is optional. With it off, you can still scroll, but the model
+        won’t learn from those views.
+      </li>
+      <li class="col-md-4">
+        <h3 class="h5 fw-bold">2. Measure a reaction</h3>
+        With permission, your browser estimates your smile from 0 to {{ maxSmile }}. When you move on, it
+        saves the highest score with the image and sound IDs.
+      </li>
+      <li class="col-md-4">
+        <h3 class="h5 fw-bold">3. Predict the next pair</h3>
+        After {{ warmup }} measured reactions, a neural network starts learning your preferences.
+        It mixes likely favorites with new combinations. Compare predictions with past smiles in <strong>Statistics</strong>.
+      </li>
+    </ol>
+  </section>
+
+  <section class="row g-4 border-top border-dark mt-5 pb-4" aria-labelledby="privacy">
+    <div class="col-md-4"><h2 id="privacy" class="fw-bold">Where your data goes</h2></div>
+    <div class="col-md-8">
+      <p><strong>In this browser.</strong> Camera frames are processed in memory and never saved or uploaded.
+        Your viewing history, smile scores and trained model stay in this browser profile. They don’t sync across devices.</p>
+      <p><strong>Over the network.</strong> Your browser downloads images, sounds and face detection software.
+        Media providers can see which files you request. The face detection library may send usage and performance metrics.</p>
+      <p><strong>You control the reset.</strong> Open <a class="link-dark" routerLink="/stats/danger-zone">Statistics → Danger zone</a>
+        to delete your history and model. Your camera, sound and recommendation settings stay in place.</p>
+      <details>
+        <summary class="fw-semibold">How it works under the hood</summary>
+        <p class="mt-2">MediaPipe Face Landmarker estimates facial movement. A separate TensorFlow.js network
+          learns a small set of numbers for each image and sound ID, then uses them together to predict a smile score.
+          Dexie saves the reaction history and model weights in IndexedDB so learning can resume on your next visit.</p>
+      </details>
+    </div>
+  </section>
 </div>

@@ -35,6 +35,26 @@ describe('AppComponent', () => {
     expect(root.querySelector('app-about h1')?.textContent).toContain('HumorNetwork');
   });
 
+  it('updates the simulated smile on Home and resets it on revisiting', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const router = fixture.componentInstance.router;
+    fixture.detectChanges();
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const slider = root.querySelector<HTMLInputElement>('#demo-smile')!;
+    const score = () => root.querySelector('app-home output')?.textContent?.trim();
+    const initialScore = score();
+    slider.value = '0';
+    slider.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(score()).toBe('0 / 5');
+    await router.navigateByUrl('/about');
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    expect(score()).toBe(initialScore);
+  });
+
   it('redirects old account links and unknown pages to Home', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();

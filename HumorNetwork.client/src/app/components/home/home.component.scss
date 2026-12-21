@@ -1,0 +1,15 @@
+h1 {
+  font-size: clamp(3rem, 6.5vw, 5.75rem);
+  line-height: .98;
+  letter-spacing: -.055em;
+}
+
+.demo {
+  background: #b6adff;
+
+  input {
+    accent-color: var(--bs-success);
+    cursor: pointer;
+    height: 1.75rem;
+  }
+}
