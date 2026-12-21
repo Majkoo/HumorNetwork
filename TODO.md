@@ -17,6 +17,8 @@
 16. [ ] Have a person review the homepage from a first-time visitor’s perspective, then improve the copy, layout and demo based on their feedback.
     The homepage looks good overall. I’d replace the current demo slider with a GIF showing the app in use in a small preview window. An image appears, the user smiles in the bottom-right corner, and numbers appear in the right panel to show the model learning. Repeat this for 3–5 images, with a different smile score each time.
 17. [x] Add an optional camera setup and smile check before each new Scroll session.
+18. Im thinking of renaming /scroll to /feed
+19. Also, I'd like the preliminary scroll setup step to be in a separate route. And the pipeMedia model should start downloading as soon as user in on /scroll (or /feed)
 
 Once the app is ready-ish;
 
