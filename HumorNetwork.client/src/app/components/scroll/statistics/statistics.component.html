@@ -104,7 +104,7 @@
           <h3>{{ group.title }}</h3>
           <ol>
             @for (item of group.rows.slice(0, 3); track item.id) {
-              <li><app-reaction-rating [rating]="item" /></li>
+              <li><app-reaction-rating class="compact" [rating]="item" /></li>
             } @empty {
               <li>No reactions to sounds yet.</li>
             }

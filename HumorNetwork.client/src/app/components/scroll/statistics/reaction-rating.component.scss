@@ -39,3 +39,11 @@
   height: .65rem;
   span { display: block; background: var(--accent); height: 100%; border-radius: inherit; }
 }
+
+:host(.compact) {
+  grid-template-columns: clamp(2.75rem, 7vh, 4rem) minmax(0, 1fr) auto;
+  line-height: 1.2;
+  gap: .25rem .75rem;
+  i { font-size: 1.4rem; }
+  .track { height: .375rem; }
+}

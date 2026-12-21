@@ -85,15 +85,17 @@ header { padding-bottom: 1.75rem; }
 }
 
 aside {
+  --section-gap: clamp(.75rem, 5vh - 1.125rem, 2.5rem);
+  --row-gap: clamp(.5rem, 3vh - .625rem, 1.25rem);
   background: var(--bs-dark);
   color: #cbc8df;
   display: flex;
   flex-direction: column;
-  gap: clamp(1.4rem, 3.8vh, 2.8rem);
-  padding: 2.5rem 1.5rem 1.5rem;
+  gap: var(--section-gap);
+  padding: var(--section-gap) 1.5rem;
   h2 { font-size: clamp(1.6rem, 2.5vw, 2.1rem); color: var(--bs-light); }
-  h3 { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 1.1rem; }
-  ol { display: grid; gap: 1.2rem; }
+  h3 { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-bottom: var(--row-gap); }
+  ol { display: grid; gap: var(--row-gap); }
 }
 
 dl {
@@ -106,7 +108,7 @@ dl {
   small { font-size: 1rem; }
 }
 
-.privacy { margin-top: auto; padding-top: 1rem; font-size: .85rem; i { margin-right: .35rem; } }
+.privacy { margin-top: auto; font-size: .85rem; i { margin-right: .35rem; } }
 
 @media (min-width: 1001px) {
   .stats-view { right: var(--scroll-sidebar-width); }
