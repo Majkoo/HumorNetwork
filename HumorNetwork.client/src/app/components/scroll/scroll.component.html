@@ -6,7 +6,9 @@
     <section class="col-lg-6" aria-labelledby="setup-title">
       <h1 class="stats-title mb-2 mb-lg-3" id="setup-title" [@fadeInOut]>Before you scroll</h1>
       <p class="mb-2 mb-lg-3">Browse images paired with sounds. Swipe up, press Space or choose <strong>Next</strong>
-        to move on. Your smiles help pick the next pair.</p>
+        to move on.</p>
+      <p class="mb-2 mb-lg-3"><strong>Camera required.</strong> Without your smile scores, the model can’t
+        learn which pairs make you smile.</p>
       <p class="mb-2 mb-lg-3"><strong>Try a smile.</strong> Center your face and watch the 0–5 meter.
         Practice smiles don’t count.</p>
       <p class="small text-body-secondary border-top border-dark pt-2 pt-lg-3 mb-0">
@@ -14,39 +16,47 @@
         Video stays on your device. Your browser learns from smile scores. First camera setup downloads about 7 MB.</p>
     </section>
   }
-  @if (!onStats && (setup || settingsService.video().cameraEnabled)) {
+  @if (!onStats) {
     <!-- Keep this video and its detector mounted as the preview moves into the feed. -->
     <div [class]="setup ? 'col-lg-6' : 'floating-camera overflow-hidden'" [class.preview-collapsed]="previewCollapsed">
-      <app-camera-preview #camera [setup]="setup" [attr.inert]="previewCollapsed ? '' : null"
+      <app-camera-preview #camera [setup]="setup" (failed)="cameraFailed()" [attr.inert]="previewCollapsed ? '' : null"
                           [attr.aria-hidden]="previewCollapsed" />
       @if (setup) {
-        @let failed = camera.errorMessage || camera.analysisError;
-        @let ready = camera.isActive && smile() !== null;
+        @let stage = camera.stage();
+        @let pending = camera.isStarting || stage === 'model';
+        @let ready = stage === 'ready' && smile() !== null;
         <div class="my-2 my-lg-3 text-center" role="status">
-          @if (failed) {
-            Check your camera permissions and connection, or continue without the camera.
-          } @else if (camera.isStarting || camera.isLoadingModel) {
+          @if (pending) {
             <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-            {{ camera.isStarting ? 'Allow camera access in your browser.' : 'Preparing smile detection…' }}
+            @if (stage === 'model') {
+              Preparing smile detection…
+            } @else if (stage === 'video' || camera.permissionGranted()) {
+              Camera access granted. Starting video…
+            } @else {
+              Allow camera access. No prompt? Check the site controls next to the address bar.
+            }
           } @else if (ready) {
             <i class="fa fa-check me-1" aria-hidden="true"></i> Face detected. You’re ready!
           } @else if (camera.isActive) {
             Look at the camera and make sure your face is well lit.
-          } @else {
-            You can change this later in Settings.
+          } @else if (!camera.errorMessage) {
+            Scroll needs your camera, just for the smile detection. <br>
+          Just for local purposes.
+          <b>Not sent anywhere.</b>
           }
         </div>
         <div class="d-grid d-sm-flex justify-content-sm-center gap-2">
-          @if (failed) {
-            <button type="button" class="btn btn-dark rounded-pill px-4" (click)="retryCamera(camera)">Try again</button>
-          } @else if (!camera.isStarting && !camera.isActive) {
-            <button type="button" class="btn btn-dark rounded-pill px-4" (click)="camera.startCamera()">Enable camera</button>
+          @if (stage === 'idle') {
+            <button type="button" class="btn btn-dark rounded-pill px-4" (click)="camera.startCamera()">
+              {{ camera.errorMessage ? 'Try again' : 'Enable camera to continue' }}
+            </button>
+          } @else if (pending) {
+            <button type="button" class="btn btn-outline-dark rounded-pill px-4" (click)="camera.stopCamera()">Cancel setup</button>
           } @else {
             <button type="button" class="btn btn-dark rounded-pill px-4" [disabled]="!ready"
-                    (click)="startRun(true)">Start scrolling</button>
+                    (click)="startRun()">Start scrolling</button>
+            <button type="button" class="btn btn-outline-dark rounded-pill px-4" (click)="camera.stopCamera()">Stop camera</button>
           }
-          <button type="button" class="btn btn-outline-dark rounded-pill px-4"
-                  (click)="startRun(false)">Continue without camera</button>
         </div>
       } @else if (previewCollapsed) {
         <button type="button" class="restore-preview border-0 rounded-circle text-white position-absolute w-100 h-100 fs-5" (click)="settingsService.updateVideo({ showPreview: true })"
@@ -63,10 +73,10 @@
   <!-- Preserve the paused run across navigation. A reset defers the new run until Scroll opens. -->
   @for (session of [sessionId()]; track session) {
     @defer (when panel.runStarted() && !onStats) {
-      <div class="scroll-content">
-        <app-scroll-run [paused]="onStats" />
+      <div class="scroll-content" [hidden]="setup">
+        <app-scroll-run [paused]="onStats || setup" />
       </div>
-      <app-scroll-side-panel id="scroll-side-panel" [attr.inert]="panel.open() ? null : ''" />
+      <app-scroll-side-panel id="scroll-side-panel" [hidden]="setup" [attr.inert]="panel.open() ? null : ''" />
     }
   }
 </div>

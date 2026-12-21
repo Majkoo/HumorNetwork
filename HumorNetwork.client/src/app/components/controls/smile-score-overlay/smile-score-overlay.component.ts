@@ -12,7 +12,6 @@ export class SmileScoreOverlayComponent {
   readonly visible = input(true);
   readonly active = input(false);
   readonly loading = input(false);
-  readonly error = input('');
   readonly smileLeft = input<number | null>(null);
   readonly smileRight = input<number | null>(null);
   readonly score = computed(() => calculateSmileScore(this.smileLeft(), this.smileRight()));

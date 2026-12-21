@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, input, NgZone, OnDestroy, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, input, NgZone, OnDestroy, output, signal, viewChild } from '@angular/core';
 import type { FaceLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision';
 import { FaceContoursOverlayComponent } from '../face-contours-overlay/face-contours-overlay.component';
 import { SmileScoreOverlayComponent } from '../smile-score-overlay/smile-score-overlay.component';
@@ -8,6 +8,9 @@ import { ScrollSettingsService } from '../../../services/scroll-settings.service
 const wasmUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm';
 const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
+const setupTimeoutMs = { access: 30_000, video: 15_000, model: 60_000 };
+type SetupStage = keyof typeof setupTimeoutMs;
+
 @Component({
   selector: 'app-camera-preview',
   templateUrl: './camera-preview.component.html',
@@ -16,6 +19,7 @@ const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarke
 })
 export class CameraPreviewComponent implements OnDestroy {
   readonly setup = input(false);
+  readonly failed = output<void>();
   private readonly zone = inject(NgZone);
   private readonly smileState = inject(SmileStateService);
   protected readonly settingsService = inject(ScrollSettingsService);
@@ -27,11 +31,12 @@ export class CameraPreviewComponent implements OnDestroy {
   private lastVideoTime = -1;
   private lastInferenceTime = 0;
 
-  isStarting = false;
-  isActive = false;
+  private timeout?: ReturnType<typeof setTimeout>;
+  readonly stage = signal<SetupStage | 'idle' | 'ready'>('idle');
+  readonly permissionGranted = signal(false);
+  get isActive(): boolean { return this.stage() === 'model' || this.stage() === 'ready'; }
+  get isStarting(): boolean { return this.stage() === 'access' || this.stage() === 'video'; }
   errorMessage = '';
-  isLoadingModel = false;
-  analysisError = '';
   smileLeft: number | null = null;
   smileRight: number | null = null;
   faceLandmarks: NormalizedLandmark[] | null = null;
@@ -42,51 +47,89 @@ export class CameraPreviewComponent implements OnDestroy {
     if (this.isStarting || this.isActive) return;
 
     if (!navigator.mediaDevices?.getUserMedia) {
-      this.errorMessage = 'The camera requires HTTPS and a supported browser.';
+      this.fail('Open this page over HTTPS or localhost in a browser that supports camera access.');
       return;
     }
 
     const requestId = ++this.requestId;
-    this.isStarting = true;
+    this.permissionGranted.set(false);
+    this.beginStage('access');
     this.errorMessage = '';
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      // Request directly from the click. A permission query is only a hint and may be unsupported.
+      const request = navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      void this.checkPermission(requestId);
+      const stream = await request;
       if (requestId !== this.requestId) {
         stream.getTracks().forEach(track => track.stop());
         return;
       }
 
       this.stream = stream;
+      this.beginStage('video');
+      stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+        if (requestId === this.requestId) this.fail('Camera disconnected. Reconnect it or check site permissions.');
+      }, { once: true });
       const video = this.video().nativeElement;
+      video.muted = true;
       video.srcObject = stream;
       await video.play();
 
       if (requestId === this.requestId) {
-        this.isActive = true;
+        this.beginStage('model');
         void this.initializeDetection(requestId);
       }
     } catch (error) {
       if (requestId !== this.requestId) return;
 
-      this.releaseCamera();
       const name = error instanceof DOMException ? error.name : '';
-      this.errorMessage = name === 'NotAllowedError'
-        ? 'Camera blocked. Allow access in your browser settings.'
+      this.fail(name === 'NotAllowedError'
+        ? 'Camera blocked. Allow Camera in the site controls next to the address bar and in system privacy settings.'
         : name === 'NotFoundError'
           ? 'No camera found on this device.'
-          : 'Can’t start the camera. Check if another app is using it.';
-    } finally {
-      if (requestId === this.requestId) this.isStarting = false;
+          : 'Can’t start the camera. Close other apps using it and check your system camera settings.');
     }
   }
 
+  private async checkPermission(requestId: number): Promise<void> {
+    try {
+      const permission = await navigator.permissions.query({ name: 'camera' as PermissionName });
+      if (requestId === this.requestId && this.stage() === 'access') {
+        this.permissionGranted.set(permission.state === 'granted');
+      }
+    } catch {
+      // getUserMedia still works in browsers without camera permission queries.
+    }
+  }
+
+  private beginStage(stage: SetupStage): void {
+    clearTimeout(this.timeout);
+    this.stage.set(stage);
+    this.timeout = setTimeout(() => {
+      if (stage === 'model') {
+        this.fail('Smile detection timed out. Check your connection and allow downloads from jsDelivr and Google Storage.');
+      } else if (stage === 'video' || this.permissionGranted()) {
+        this.fail('Camera access is allowed, but video did not start. Close other camera apps and check your system camera settings.');
+      } else {
+        this.fail('No camera response. Check the camera icon or site controls next to the address bar and allow Camera.');
+      }
+    }, setupTimeoutMs[stage]);
+  }
+
+  private fail(message: string): void {
+    this.stopCamera();
+    this.errorMessage = message;
+    this.failed.emit();
+  }
+
   stopCamera(): void {
+    // getUserMedia cannot be cancelled. Invalidate its result and stop any late stream.
     this.requestId++;
+    clearTimeout(this.timeout);
     this.stopDetection();
     this.releaseCamera();
-    this.isStarting = false;
-    this.isActive = false;
+    this.stage.set('idle');
     this.errorMessage = '';
   }
 
@@ -101,9 +144,6 @@ export class CameraPreviewComponent implements OnDestroy {
   }
 
   private async initializeDetection(requestId: number): Promise<void> {
-    this.isLoadingModel = true;
-    this.analysisError = '';
-
     try {
       const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
       if (requestId !== this.requestId) return;
@@ -126,10 +166,8 @@ export class CameraPreviewComponent implements OnDestroy {
       this.zone.runOutsideAngular(() => this.detectFrame());
     } catch {
       if (requestId === this.requestId) {
-        this.analysisError = 'Couldn’t load the MediaPipe model.';
+        this.fail('Couldn’t load smile detection. Check your connection and allow downloads from jsDelivr and Google Storage.');
       }
-    } finally {
-      if (requestId === this.requestId) this.isLoadingModel = false;
     }
   }
 
@@ -147,6 +185,10 @@ export class CameraPreviewComponent implements OnDestroy {
         const result = this.landmarker.detectForVideo(video, now);
         const categories = result.faceBlendshapes[0]?.categories;
         this.zone.run(() => {
+          if (this.stage() === 'model') {
+            clearTimeout(this.timeout);
+            this.stage.set('ready');
+          }
           this.faceLandmarks = result.faceLandmarks[0] ?? null;
           this.videoWidth = video.videoWidth;
           this.videoHeight = video.videoHeight;
@@ -155,10 +197,7 @@ export class CameraPreviewComponent implements OnDestroy {
           this.smileState.update(this.smileLeft, this.smileRight);
         });
       } catch {
-        this.zone.run(() => {
-          this.stopDetection();
-          this.analysisError = 'Couldn’t analyze the camera feed.';
-        });
+        this.zone.run(() => this.fail('Couldn’t analyze the camera feed. Try restarting the camera.'));
         return;
       }
     }
@@ -179,7 +218,5 @@ export class CameraPreviewComponent implements OnDestroy {
     this.faceLandmarks = null;
     this.videoWidth = 0;
     this.videoHeight = 0;
-    this.isLoadingModel = false;
-    this.analysisError = '';
   }
 }

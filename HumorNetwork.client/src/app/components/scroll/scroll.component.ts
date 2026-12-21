@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject, viewChild } from '@angular/core';
+import { Component, DestroyRef, effect, inject, untracked, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CameraPreviewComponent } from '../controls/camera-preview/camera-preview.component';
 import { SmileStateService } from '../../services/smile-state.service';
@@ -36,15 +36,14 @@ export class ScrollComponent {
     return this.panel.runStarted() && !this.settingsService.video().showPreview && !this.camera()?.errorMessage;
   }
 
-  protected startRun(withCamera: boolean): void {
-    if (withCamera && this.smile() === null) return;
-    this.settingsService.setVideoOption('cameraEnabled', withCamera);
+  protected startRun(): void {
+    if (this.camera()?.stage() !== 'ready' || this.smile() === null) return;
     this.panel.runStarted.set(true);
   }
 
-  protected retryCamera(camera: CameraPreviewComponent): void {
-    camera.stopCamera();
-    void camera.startCamera();
+  protected cameraFailed(): void {
+    this.panel.closeDrawer();
+    this.panel.runStarted.set(false);
   }
 
   constructor() {
@@ -58,11 +57,10 @@ export class ScrollComponent {
     effect(() => {
       if (!this.panel.runStarted()) return;
       const camera = this.camera();
-      const enabled = this.settingsService.video().cameraEnabled;
-      if (!camera) return;
-
-      if (!enabled) camera.stopCamera();
-      else if (!camera.isActive) void camera.startCamera();
+      // Reconnect once on return from Statistics, never on a permission or loading state change.
+      untracked(() => {
+        if (camera && !camera.isActive) void camera.startCamera();
+      });
     });
   }
 }

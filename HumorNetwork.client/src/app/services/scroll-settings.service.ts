@@ -9,7 +9,6 @@ export interface AudioSettings {
 }
 
 export interface VideoSettings {
-  readonly cameraEnabled: boolean;
   readonly showPreview: boolean;
   readonly mirrorPreview: boolean;
   readonly showFaceContours: boolean;
@@ -32,7 +31,6 @@ const defaultSettings: ScrollSettings = {
     equalizeVolume: true
   },
   video: {
-    cameraEnabled: true,
     showPreview: true,
     mirrorPreview: true,
     showFaceContours: true,
@@ -76,7 +74,6 @@ function loadSettings(): ScrollSettings {
         equalizeVolume: booleanOrDefault(audio['equalizeVolume'], defaultSettings.audio.equalizeVolume)
       },
       video: {
-        cameraEnabled: booleanOrDefault(video['cameraEnabled'], defaultSettings.video.cameraEnabled),
         showPreview: booleanOrDefault(video['showPreview'], defaultSettings.video.showPreview),
         mirrorPreview: booleanOrDefault(video['mirrorPreview'], defaultSettings.video.mirrorPreview),
         showFaceContours: booleanOrDefault(video['showFaceContours'], defaultSettings.video.showFaceContours),

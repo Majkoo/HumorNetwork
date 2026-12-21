@@ -5,11 +5,8 @@ import { ScrollSettingsService, VideoSettings } from '../../../services/scroll-s
   selector: 'app-video-settings',
   host: { class: 'd-grid gap-3' },
   template: `
-    <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
-      <span class="form-check-label">Enable camera</span>
-      <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
-             [checked]="settingsService.video().cameraEnabled" (change)="onChange('cameraEnabled', $event)" />
-    </label>
+    <p class="small text-white-50 mb-0">Camera required for learning. Hiding the preview keeps the camera on.
+      Leave Scroll to stop it.</p>
     <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
       <span class="form-check-label">Show camera preview</span>
       <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"

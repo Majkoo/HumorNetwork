@@ -7,7 +7,7 @@
       @if (setup() && !errorMessage) {
         <div>
           <i class="fa fa-video-camera fs-1 mb-3 text-success" aria-hidden="true"></i>
-          <div class="fw-semibold">{{ isStarting ? 'Waiting for camera access…' : 'Your camera is off' }}</div>
+          <div class="fw-semibold">{{ isStarting ? 'Connecting to your camera…' : 'Your camera is off' }}</div>
         </div>
       } @else {
         {{ errorMessage || 'Camera is off' }}
@@ -21,8 +21,8 @@
                              [videoWidth]="videoWidth" [videoHeight]="videoHeight"
                              [mirrored]="settingsService.video().mirrorPreview" />
   <app-smile-score-overlay [visible]="setup() || settingsService.video().showSmileScore"
-                           [active]="isActive" [loading]="isLoadingModel"
-                           [error]="analysisError" [smileLeft]="smileLeft" [smileRight]="smileRight" />
+                           [active]="isActive" [loading]="stage() === 'model'"
+                           [smileLeft]="smileLeft" [smileRight]="smileRight" />
   @if (!setup() && isActive && settingsService.video().showPreview) {
     <button type="button" class="btn btn-dark btn-sm rounded-circle minimize-preview position-absolute"
             aria-label="Minimize camera preview" title="Minimize preview"

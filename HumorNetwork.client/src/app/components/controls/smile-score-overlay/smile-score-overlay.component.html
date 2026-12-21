@@ -2,8 +2,6 @@
   <div class="smile-overlay w-100" aria-live="off">
     @if (loading()) {
       <span>Loading MediaPipe…</span>
-    } @else if (error()) {
-      <span>{{ error() }}</span>
     } @else if (score() === null) {
       <span>No face detected</span>
     } @else {
