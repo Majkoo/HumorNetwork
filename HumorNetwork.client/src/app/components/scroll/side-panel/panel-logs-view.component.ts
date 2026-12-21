@@ -10,7 +10,7 @@ import { LogsService } from '../../../services/logs.service';
     @if (logs.entries().length === 0) {
       <p class="small text-white-50">Start watching and logs will appear</p>
     } @else {
-      <ol class="list-unstyled m-0" aria-label="Historia reakcji">
+      <ol class="list-unstyled m-0" aria-label="Reaction history">
         @for (entry of logs.entries(); track entry.id) {
           <li class="border-bottom border-secondary py-3">
             <div class="d-flex gap-2">
@@ -20,12 +20,12 @@ import { LogsService } from '../../../services/logs.service';
                 <div class="d-flex align-items-center justify-content-between gap-2">
                   <span class="fw-semibold text-truncate">Img #{{ entry.imageId }}</span>
                   <span class="badge text-bg-success flex-shrink-0"
-                        [attr.aria-label]="entry.peakSmile === null ? 'Brak odczytu uśmiechu' : 'Szczyt uśmiechu: ' + entry.peakSmile">
+                        [attr.aria-label]="entry.peakSmile === null ? 'No smile measurement' : 'Peak smile ' + entry.peakSmile">
                     {{ entry.peakSmile === null ? '—' : (entry.peakSmile | number:'1.2-2') }}
                   </span>
                 </div>
                 <div class="small text-white-50 text-truncate">
-                  {{ entry.soundName || 'Bez dźwięku' }}
+                  {{ entry.soundName || 'No sound' }}
                   @if (entry.soundId !== null) { · #{{ entry.soundId }} }
                 </div>
                 <time class="small text-white-50" [attr.datetime]="entry.endedAt">

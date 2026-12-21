@@ -5,7 +5,7 @@ import { AudioPlaybackService } from './audio-playback.service';
   selector: 'app-equalize-volume',
   template: `
     <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
-      <span class="form-check-label">Wyrównaj poziom głośności</span>
+      <span class="form-check-label">Balance volume across clips</span>
       <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
              [checked]="audio.equalizeVolume()" (change)="onChange($event)" />
     </label>

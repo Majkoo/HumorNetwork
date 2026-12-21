@@ -25,7 +25,7 @@ function available(ids: readonly ContentId[], recent: (ContentId | null)[]): Con
   return ids.filter(id => !excluded.has(id));
 }
 
-// Losujemy różne pozycje w iloczynie kartezjańskim bez budowania całej listy par.
+// Sample distinct positions in the Cartesian product without building the full list of pairs.
 function samplePairs(images: ContentId[], sounds: (ContentId | null)[]): ContentPair[] {
   const count = images.length * sounds.length;
   const indices = new Set<number>();
@@ -48,8 +48,8 @@ export class ReactionHistory {
   private readonly seenSounds = new Set<ContentId>();
   private total = 0;
 
-  // LogsService podaje wpisy od najnowszego. Nawet bez twarzy ekspozycja
-  // liczy się do historii powtórek, ale nie jest etykietą treningową.
+  // LogsService returns the newest entries first. Views without a detected face
+  // count toward repeat limits but provide no training label.
   constructor(private readonly ids: CatalogIds, private readonly logs: readonly ReactionLogEntry[],
     sessionSize = logs.length) {
     const images = new Set(ids.images);
@@ -78,8 +78,8 @@ export class ReactionHistory {
       (config.priorCount + (image?.count ?? 0) + (sound?.count ?? 0));
   }
 
-  // Najnowsze oceny mogą nadal czekać na kolejny fit(). Nie oceniamy par
-  // na podstawie losowych wag, także gdy pierwszy raz wyłączono dźwięk.
+  // Recent ratings may still be waiting for the next fit(). Avoid predictions from
+  // random weights, including the first time the user mutes the sound.
   trainedInputs(trainedThrough: string) {
     const first = this.samples.findIndex(sample => sample.id === trainedThrough);
     const trained = first < 0 ? [] : this.samples.slice(first);

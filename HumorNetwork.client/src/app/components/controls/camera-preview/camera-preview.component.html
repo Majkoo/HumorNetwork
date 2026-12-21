@@ -1,13 +1,13 @@
 <div class="camera-frame">
-  <video #cameraVideo autoplay muted playsinline aria-label="Podgląd z kamery"
+  <video #cameraVideo autoplay muted playsinline aria-label="Camera preview"
          [class.mirrored]="settingsService.video().mirrorPreview"
          [class.preview-hidden]="!settingsService.video().showPreview"></video>
   @if (!isActive) {
     <div class="camera-placeholder" [attr.role]="errorMessage ? 'alert' : null">
-      {{ errorMessage || 'Kamera jest wyłączona' }}
+      {{ errorMessage || 'Camera is off' }}
     </div>
   } @else if (!settingsService.video().showPreview) {
-    <div class="camera-placeholder" aria-hidden="true">Podgląd wyłączony</div>
+    <div class="camera-placeholder" aria-hidden="true">Preview is off</div>
   }
   <app-face-contours-overlay [visible]="settingsService.video().showFaceContours && settingsService.video().showPreview"
                              [landmarks]="faceLandmarks"
@@ -18,7 +18,7 @@
                            [error]="analysisError" [smileLeft]="smileLeft" [smileRight]="smileRight" />
   @if (isActive && settingsService.video().showPreview) {
     <button type="button" class="btn btn-dark btn-sm rounded-circle minimize-preview"
-            aria-label="Zminimalizuj podgląd kamery" title="Zminimalizuj podgląd"
+            aria-label="Minimize camera preview" title="Minimize preview"
             (click)="settingsService.setVideoOption('showPreview', false)">
       <i class="fa fa-minus" aria-hidden="true"></i>
     </button>

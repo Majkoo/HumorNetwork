@@ -1,19 +1,19 @@
-<section class="image-browser" aria-label="Obrazy i dźwięki">
+<section class="image-browser" aria-label="Images and sounds">
   <div class="image-stage">
     <div class="image-host" [style.--pull.px]="pull()"
          (touchstart)="startSwipe($event)" (touchmove)="moveSwipe($event)"
          (touchend)="endSwipe($event)" (touchcancel)="cancelSwipe()">
       @if (loading()) {
-        <p class="load-status" role="status">Dobieranie treści…</p>
+        <p class="load-status" role="status">Choosing content…</p>
       }
 
       @if (current(); as content) {
         @if (imageLoading()) {
-          <p class="load-status" role="status">Ładowanie obrazu…</p>
+          <p class="load-status" role="status">Loading image…</p>
         }
         <!-- A repeated URL still needs its own load event and measurement window. -->
         @for (item of [content]; track item) {
-          <img [src]="item.image.url" [alt]="'Obraz z Pinterest, ID ' + item.image.id"
+          <img [src]="item.image.url" [alt]="'Pinterest image, ID ' + item.image.id"
                (load)="onImageLoad(item)" (error)="onImageError(item)" />
         }
       }

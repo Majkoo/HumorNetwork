@@ -6,27 +6,27 @@ import { ScrollSettingsService, VideoSettings } from '../../../services/scroll-s
   host: { class: 'd-grid gap-3' },
   template: `
     <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
-      <span class="form-check-label">Włącz kamerę</span>
+      <span class="form-check-label">Enable camera</span>
       <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
              [checked]="settingsService.video().cameraEnabled" (change)="onChange('cameraEnabled', $event)" />
     </label>
     <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
-      <span class="form-check-label">Pokaż podgląd kamery</span>
+      <span class="form-check-label">Show camera preview</span>
       <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
              [checked]="settingsService.video().showPreview" (change)="onChange('showPreview', $event)" />
     </label>
     <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
-      <span class="form-check-label">Odbicie lustrzane</span>
+      <span class="form-check-label">Mirror preview</span>
       <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
              [checked]="settingsService.video().mirrorPreview" (change)="onChange('mirrorPreview', $event)" />
     </label>
     <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
-      <span class="form-check-label">Rysuj kontury wykrytej twarzy</span>
+      <span class="form-check-label">Show face contours</span>
       <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
              [checked]="settingsService.video().showFaceContours" (change)="onChange('showFaceContours', $event)" />
     </label>
     <label class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0">
-      <span class="form-check-label">Pokaż wynik uśmiechu</span>
+      <span class="form-check-label">Show smile score</span>
       <input class="form-check-input m-0 fs-5" type="checkbox" role="switch"
              [checked]="settingsService.video().showSmileScore" (change)="onChange('showSmileScore', $event)" />
     </label>

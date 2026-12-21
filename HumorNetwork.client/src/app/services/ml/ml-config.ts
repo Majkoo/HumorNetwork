@@ -1,60 +1,60 @@
 import type { RecommendationSettings } from '../../models/content.model';
 
 /**
- * Punkt startowy eksperymentu, nie wyniki strojenia. Zmieniaj jeden parametr naraz.
- * Porównuj MAE predykcji sprzed pomiaru z MAE baseline'u na tych samych ekspozycjach.
- * MSE zwracane przez fit() mierzy dopasowanie do danych treningowych.
- * Zysk z personalizacji oceniamy na przyszłych reakcjach.
+ * These are starting values for experiments. Change one parameter at a time.
+ * Compare the model's pre-view predictions with the baseline using MAE on the same views.
+ * The MSE from fit() measures how closely the network fits the training data.
+ * Evaluate personalization on future reactions.
  */
 export const ML_CONFIG = {
-  // Podnieś po zmianie architektury, kodowania ID lub znaczenia etykiety.
-  // Wymusza trening od nowa z logów, bez usuwania historii reakcji.
+  // Bump this version when the architecture, ID encoding or label meaning changes.
+  // The next training run rebuilds the network from the existing reaction history.
   modelVersion: 1,
 
-  // Więcej wymiarów pozwala uczyć się wielu rodzajów interakcji. Koszt pamięci
-  // i ryzyko zapamiętania pojedynczych reakcji rosną z rozmiarem embeddingów.
+  // More dimensions let the model learn different kinds of interactions.
+  // Larger embeddings use more memory and can overfit individual reactions.
   embeddingSize: 4,
-  // Początkowe współrzędne z rozkładu jednostajnego [-r, r]. Większy promień
-  // wzmacnia iloczyny współrzędnych, ale daje większy rozrzut przed treningiem.
+  // Initial coordinates are sampled uniformly from [-r, r]. A larger radius increases
+  // the magnitude of interaction terms and the spread of untrained predictions.
   embeddingRadius: 0.05,
-  // Adam. Wyższy krok szybciej reaguje na nowy gust, ale może rozchwiać predykcje.
+  // A higher Adam learning rate adapts faster to changes in taste but can destabilize predictions.
   learningRate: 0.01,
-  // Pamięć średniej gradientu i jego kwadratu. Wartości bliższe 1 silniej
-  // wygładzają szum i wolniej dostosowują krok do zmiany preferencji.
+  // Adam's decay rates for the first and second moments of the gradient.
+  // Values closer to 1 smooth noise more and adapt more slowly to changes in preference.
   beta1: 0.9,
   beta2: 0.999,
-  // Więcej epok wzmacnia wpływ małego zbioru. Mniejszy batch daje więcej
-  // aktualizacji w epoce, większy uśrednia szum pomiaru z kamery.
+  // More epochs give a small dataset more influence. Smaller batches allow more updates
+  // per epoch, while larger batches average out noise from camera measurements.
   epochs: 3,
   batchSize: 16,
-  // Tylko ekspozycje z pomiarem. Dłuższy start losowy zwiększa różnorodność danych.
+  // Only measured reactions count. A longer random warm-up can diversify the samples.
   warmup: 20,
-  // Rzadszy trening mniej obciąża przeglądarkę, ale opóźnia personalizację.
+  // Less frequent training reduces browser load but delays personalization.
   updateEvery: 5,
-  // Do nowych próbek losujemy też starsze. Większy bufor ogranicza zapominanie,
-  // mniejszy daje większą wagę ostatnim reakcjom.
+  // Mix older samples with new ones. A larger replay buffer limits forgetting.
+  // A smaller buffer gives more weight to recent reactions.
   replaySize: 64,
 
-  // Szansa na wybór niewidzianego obrazu po rozgrzewce. Pozostałe losowania
-  // pozwalają sieci wracać do znanych obrazów, najlepiej w nowych parach.
+  // Probability of choosing an unseen image after warm-up. Other draws can
+  // revisit familiar images, preferably in new combinations.
   explorationRate: 0.45,
-  // Liczba ocenianych par zamiast całego iloczynu katalogów. Więcej = droższa inferencja.
+  // Score a sample of possible pairs. Evaluating more candidates increases inference cost.
   candidateCount: 48,
-  // Odstęp w pokazach, także bez pomiaru uśmiechu i między sesjami.
+  // Minimum gap in views, including unmeasured views and views from previous sessions.
   imageCooldown: 30,
   soundCooldown: 5,
-  // Limit dla obrazu niezależnie od dźwięku. Po wyczerpaniu dostępnej puli
-  // wracamy do obrazów najrzadziej pokazywanych w tej sesji.
+  // Cap views of each image across all sounds. When every candidate reaches the cap,
+  // prefer the images shown least often in this session.
   maxImageViewsPerSession: 2,
-  // Waga średniej użytkownika w modelu bazowym. Większa wartość zmniejsza
-  // znaczenie pojedynczych ocen obrazu lub dźwięku.
+  // Weight of the user's overall average in the baseline. Higher values reduce
+  // the influence of individual image or sound ratings.
   priorCount: 4
 } as const;
 
-// Kontrakt detektora. Zmiana skali wymaga również zmiany etykiet i wersji modelu.
+// The detector defines this scale. Changing it also requires new labels and a model version bump.
 export const MAX_SMILE = 5;
 
-// „Wszystko” nie preferuje żadnej prognozy. Zero pozostaje osobnym celem.
+// "All" accepts any predicted score. Zero is a separate target.
 export const DEFAULT_RECOMMENDATIONS: RecommendationSettings = {
   explorationRate: ML_CONFIG.explorationRate,
   targetSmile: null

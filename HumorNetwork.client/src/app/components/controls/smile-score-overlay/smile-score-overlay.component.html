@@ -1,15 +1,15 @@
 @if (visible() && active()) {
   <div class="smile-overlay w-100" aria-live="off">
     @if (loading()) {
-      <span>Ładowanie MediaPipe…</span>
+      <span>Loading MediaPipe…</span>
     } @else if (error()) {
       <span>{{ error() }}</span>
     } @else if (score() === null) {
-      <span>Nie wykryto twarzy</span>
+      <span>No face detected</span>
     } @else {
       <span class="smile-label d-block text-success fw-semibold mb-1">SMILE:</span>
       <div class="d-flex align-items-center gap-2">
-        <div class="smile-meter d-flex flex-grow-1 gap-1" role="meter" aria-label="Poziom uśmiechu"
+        <div class="smile-meter d-flex flex-grow-1 gap-1" role="meter" aria-label="Smile score"
              aria-valuemin="0" aria-valuemax="5" [attr.aria-valuenow]="score()">
           @for (segment of segments; track segment) {
             <div class="progress flex-grow-1 bg-secondary smile-segment" aria-hidden="true">

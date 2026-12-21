@@ -29,40 +29,40 @@ The separate `/about`, `/login` and `/settings` pages belong to the QuickApp tem
 
 ## Settings
 
-The panel opens on **Settings**. Some controls still have Polish labels, shown in parentheses below. Changes are saved for this browser profile when storage is available.
+The panel opens on **Settings**. Changes are saved for this browser profile when storage is available.
 
 ### Choosing content
 
 | Control | Default | Effect on the next selection |
 | --- | --- | --- |
-| Discovery / familiar content (*Odkrywanie / Znane*) | 45% / 55% | After the first 20 measured samples, sets the chance of seeking new content. Familiar images can appear with sounds you have never heard with them. |
-| Target smile (*Docelowy uśmiech*) | All (*Wszystko*) | At the far left, the score has no influence on the choice. Move right to target 0–5 in increments of 0.1. Zero is a real target. |
+| Discovery / Familiar | 45% / 55% | After the first 20 measured samples, sets the chance of seeking new content. Familiar images can appear with sounds you have never heard with them. |
+| Target smile | All | At the far left, the score has no influence on the choice. Move right to target 0–5 in increments of 0.1. Zero is a real target. |
 
 A target of **4.0** favors a prediction of **3.9** over **5.0** when both are candidates. It cannot guarantee a particular reaction. Discovery may offer only one pair, and Scroll can fall back to new content when familiar items are unavailable. The percentages describe chances over many selections. Neither slider changes the Statistics rankings.
 
 ### Audio and video
 
-- **Audio** starts at 20% volume with volume leveling on. The speaker button mutes or restores the previous audible level. At zero volume the next selection is image-only. Leveling reduces loudness differences between clips.
-- **Enable camera** (*Włącz kamerę*) controls both capture and smile detection. Turn it off to stop using the camera. The app requests video only.
-- **Show camera preview** (*Pokaż podgląd kamery*) controls visibility. Use the minus button to minimize the preview and the small camera button to restore it. **Measurement continues while minimized.** The red dot indicates an active camera.
-- **Mirror**, **face contours** and **smile score** change the preview. Hiding the face outline or the five-segment meter leaves measurement active. All video switches start on.
+- **Audio** starts at 20% volume with **Balance volume across clips** enabled. The speaker button mutes or restores the previous audible level. At zero volume the next selection is image-only. Leveling reduces loudness differences between clips.
+- **Enable camera** controls both capture and smile detection. Turn it off to stop using the camera. The app requests video only.
+- **Show camera preview** controls visibility. Use the minus button to minimize the preview and the small camera button to restore it. **Measurement continues while minimized.** The red dot indicates an active camera.
+- **Mirror preview**, **Show face contours** and **Show smile score** change the preview. Hiding the face outline or the five-segment meter leaves measurement active. All video switches start on.
 
 ## Data
 
-The camera meter shows the current smile on a 0–5 scale. **Prediction vs. reaction** (*Prognoza a reakcja*) compares the estimate made before viewing with the **highest** reading since the image loaded. A smile score is an approximate signal of amusement.
+The camera meter shows the current smile on a 0–5 scale. **Prediction vs. reaction** compares the estimate made before viewing with the **highest** reading since the image loaded. A smile score is an approximate signal of amusement.
 
 For example, if the prediction is 3.2 and the meter moves from 1.0 to 4.1 and back to 2.0, the peak stays at 4.1. The absolute error is 0.9. **Next** saves that result. Opening Statistics pauses the measurement, so the unfinished item is still absent from the totals.
 
 ### Reading the network
 
-**Your network** (*Twoja sieć*) shows which predictor supplied the current score. The baseline uses past averages while the network warms up or when an input is unfamiliar. A trained model can still use the baseline for a new image. Without a usable prediction the diagram stays inactive.
+**Your network** shows which predictor supplied the current score. The baseline uses past averages while the network warms up or when an input is unfamiliar. A trained model can still use the baseline for a new image. Without a usable prediction the diagram stays inactive.
 
 - The three groups represent the **image**, **sound** (or silence) and their **interaction**. Each signed number shows how much the prediction changes when that group's contribution is included. These numbers do not add up to the final score.
 - Green lines indicate an increase and red lines a decrease. Thicker lines indicate a larger effect. Brighter dots indicate stronger activation within a group.
 - After training, watch for small numbers floating below each group. Each one shows the change in the highlighted dot's output weight since the start of that training run. Green means the weight increased and red means it decreased. These changes are in weight units, separate from the group's effect in smile points.
 - Hover over, focus or select a dot to inspect its activation, output weight and any available weight change. These details remain available with reduced motion enabled. Press **Esc** to dismiss the detail or use the information button for the legend.
 
-**Training** (*Uczenie*) shows the number of usable samples and progress toward the next update. After the initial 20, the model normally updates every 5 new samples. The small chart plots recent absolute errors from oldest to newest. The mean absolute error (MAE) averages up to 20 comparable predictions, including baseline estimates. Lower values mean closer predictions on those examples.
+**Training** shows the number of usable samples and progress toward the next update. After the initial 20, the model normally updates every 5 new samples. The small chart plots recent absolute errors from oldest to newest. The mean absolute error (MAE) averages up to 20 comparable predictions, including baseline estimates. Lower values mean closer predictions on those examples.
 
 ## Statistics
 

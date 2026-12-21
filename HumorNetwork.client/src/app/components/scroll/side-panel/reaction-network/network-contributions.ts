@@ -2,9 +2,9 @@ import { NetworkSnapshot } from '../../../../models/content.model';
 import { MAX_SMILE, ML_CONFIG } from '../../../../services/ml/ml-config';
 
 const groups = [
-  { id: 'image', label: 'Obraz', icon: 'fa-picture-o' },
-  { id: 'sound', label: 'Dźwięk', icon: 'fa-music' },
-  { id: 'pair', label: 'Interakcja', icon: 'fa-times' }
+  { id: 'image', label: 'Image', icon: 'fa-picture-o' },
+  { id: 'sound', label: 'Sound', icon: 'fa-music' },
+  { id: 'pair', label: 'Interaction', icon: 'fa-times' }
 ] as const;
 
 export interface Feature {
@@ -15,9 +15,9 @@ export interface Feature {
 
 const smile = (logit: number) => MAX_SMILE / (1 + Math.exp(-logit));
 
-// Dense otrzymuje kolejno obraz, dźwięk i ich iloczyny. Wyłączamy tylko
-// jeden składnik sumy, pozostawiając bias i dwa pozostałe bez zmian.
-// Po sigmoidzie różnice są w punktach uśmiechu i nie sumują się do wyniku.
+// The dense layer receives image, sound and product features in that order.
+// Remove one term at a time while keeping the bias and other terms fixed.
+// After the sigmoid, the differences are in smile points and do not add up to the prediction.
 export function networkContributions(snapshot?: NetworkSnapshot) {
   const size = snapshot?.image.length ?? ML_CONFIG.embeddingSize;
   const activations = snapshot && [

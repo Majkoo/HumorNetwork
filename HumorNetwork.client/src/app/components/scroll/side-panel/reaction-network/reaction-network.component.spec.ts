@@ -35,11 +35,11 @@ describe('ReactionNetworkComponent', () => {
     };
 
     const first = render([.01, 0, 0, -.024, .00002, 0]);
-    expect(first.map(el => el.textContent?.trim())).toEqual(['+0,01', '-0,024', '+2e-5']);
+    expect(first.map(el => el.textContent?.trim())).toEqual(['+0.01', '-0.024', '+2e-5']);
     const buttons = panel.querySelectorAll('.neurons button');
     expect(buttons[0].querySelector('.delta')).toBe(first[0]);
     expect(buttons[3].querySelector('.delta')).toBe(first[1]);
-    expect(buttons[4].getAttribute('aria-label')).toContain('+2e-5');
+    expect(buttons[4].getAttribute('aria-label')).toBe('Interaction 1 · Activation +0.50 · Weight +0.50 · Change +2e-5');
     expect(first.every(el => el.getAttribute('aria-hidden') === 'true')).toBeTrue();
 
     const next = render([.01, 0, 0, 0, 0, 0]);
@@ -66,7 +66,7 @@ describe('ReactionNetworkComponent', () => {
     const button = panel.querySelector<HTMLButtonElement>('.neurons button')!;
     button.focus();
     fixture.detectChanges();
-    expect(panel.querySelector('[role=tooltip]')?.textContent).toContain('Zmiana');
+    expect(panel.querySelector('[role=tooltip]')?.textContent).toContain('Change');
     button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
     expect(panel.querySelector('[role=tooltip]')).toBeNull();

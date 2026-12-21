@@ -31,8 +31,8 @@ export class RunReactionService {
   constructor() {
     inject(SmileStateService).measurements.pipe(takeUntilDestroyed()).subscribe(score => {
       if (this.paused) return;
-      // Okno pomiaru: od załadowania obrazu do Next/wyjścia. Agregacja: maksimum.
-      // Nie przenosimy ostatniej klatki poprzedniego obrazu na nową ekspozycję.
+      // Track the peak from image load until Next or exit. Each view starts
+      // without a reading so the previous frame cannot influence the new image.
       const active = this.current();
       if (active && (active.peakSmile === null || score > active.peakSmile)) {
         this.current.set({ ...active, peakSmile: score });
@@ -66,8 +66,8 @@ export class RunReactionService {
     this.current.set(null);
     const image = content.image;
     const sound = soundPlayed ? content.sound : null;
-    // Jeśli przeglądarka zablokowała dźwięk, zachowujemy próbkę samego obrazu.
-    // Predykcji dla innej pary nie wolno wliczać do błędu.
+    // If the browser blocks audio, keep the image-only sample and exclude
+    // the prediction for the unplayed pair from error calculations.
     const predictedSmile = suggestion?.predictedSmile ?? null;
     const entry: ReactionLogEntry = {
       id: crypto.randomUUID(),

@@ -72,7 +72,7 @@ export class ScrollRunComponent implements OnInit {
       this.imageLoading.set(true);
       this.current.set({ image, sound, suggestion });
     } catch {
-      this.error.set('Nie udało się wczytać obrazu lub dźwięku.');
+      this.error.set('Couldn’t load the image or sound.');
     } finally {
       this.loading.set(false);
     }
@@ -141,6 +141,6 @@ export class ScrollRunComponent implements OnInit {
   onImageError(content: ServedContent): void {
     if (this.current() !== content) return;
     this.imageLoading.set(false);
-    this.error.set('Nie udało się załadować obrazu. Spróbuj następnego.');
+    this.error.set('Couldn’t load this image. Try the next one.');
   }
 }

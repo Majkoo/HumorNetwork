@@ -12,7 +12,7 @@ function sameIds(a: readonly ContentId[], b: readonly ContentId[]): boolean {
   return a.length === b.length && a.every((id, i) => id === b[i]);
 }
 
-// Losowanie bez zwracania. Najnowsze reakcje zawsze wchodzą do treningu.
+// Sample without replacement and always include the newest reactions.
 function trainingBatch(samples: Sample[], fresh: number): Sample[] {
   const end = Math.min(samples.length, fresh + config.replaySize);
   const batch = samples.slice();
@@ -40,7 +40,7 @@ export class MlService implements OnDestroy {
   private disabled = false;
   private pending = Promise.resolve();
 
-  // Jeden katalog na czas życia scrolla. Kolejka chroni wagi przed równoległym fit/predict.
+  // Use one catalog per Scroll session. The queue keeps fit() and predict() from racing.
   private enqueue<T>(work: () => Promise<T>): Promise<T> {
     const next = this.pending.then(work);
     this.pending = next.then(() => undefined, () => undefined);
@@ -101,10 +101,10 @@ export class MlService implements OnDestroy {
   private async select(ids: CatalogIds, withSound: boolean,
     { explorationRate, targetSmile }: RecommendationSettings): Promise<ContentSuggestion> {
     await this.logs.ready;
-    // Poprzednią ekspozycję zamykamy przed wywołaniem suggest(). Bieżącej
-    // reakcji jeszcze nie ma w historii użytej do uczenia i predykcji.
+    // Finish the previous view before calling suggest(). The current reaction
+    // must stay out of the history used for training and prediction.
     const logs = this.logs.entries();
-    // MlService żyje od wejścia na scroll do wyjścia. Nowe logi trafiają na początek.
+    // MlService lives for the Scroll session. New entries go at the front of the log.
     this.priorLogCount ??= logs.length;
     const history = new ReactionHistory(ids, logs, logs.length - this.priorLogCount);
     const samples = history.samples.length;
@@ -133,7 +133,7 @@ export class MlService implements OnDestroy {
     }
     if (this.disabled) this.progress.set({ phase: 'unavailable', samples, pending: 0 });
     const scores = predictions ?? candidates.map(pair => history.baseline(pair));
-    // Cel wpływa na wybór pary. W logach i treningu pozostają faktyczne prognozy i reakcje.
+    // The target guides selection. Keep the actual predictions and reactions for logging and training.
     const best = targetSmile === null
       ? Math.floor(Math.random() * scores.length)
       : scores.reduce((winner, value, i) =>
@@ -147,7 +147,7 @@ export class MlService implements OnDestroy {
 
   private async loadNetwork(ids: CatalogIds, samples: Sample[]): Promise<ReactionNetwork> {
     if (!this.network) {
-      // TensorFlow.js pobieramy po zakończeniu rozgrzewki.
+      // Load TensorFlow.js after warm-up.
       const { ReactionNetwork } = await import('./ml/reaction-network');
       this.network = new ReactionNetwork(ids);
       try {

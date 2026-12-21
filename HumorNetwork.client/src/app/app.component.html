@@ -31,7 +31,7 @@
           {{ onPair ? 'Back to statistics' : 'Back to scrolling' }}
         </a>
       } @else if (onScroll) {
-        @let label = panelOpen ? 'Zwiń panel' : 'Rozwiń panel';
+        @let label = panelOpen ? 'Close panel' : 'Open panel';
         <div class="scroll-actions">
           <a #statsLink routerLink="/stats/predictions" class="stats-link" aria-label="Statistics" title="Statistics">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"

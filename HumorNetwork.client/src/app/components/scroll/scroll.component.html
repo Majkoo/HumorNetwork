@@ -6,7 +6,7 @@
                           [attr.aria-hidden]="previewCollapsed" />
       @if (previewCollapsed) {
         <button type="button" class="restore-preview" (click)="settingsService.updateVideo({ showPreview: true })"
-                [attr.aria-label]="camera.isActive ? 'Pokaż podgląd aktywnej kamery' : 'Pokaż podgląd kamery'">
+                [attr.aria-label]="camera.isActive ? 'Show active camera preview' : 'Show camera preview'">
           <i class="fa fa-video-camera" aria-hidden="true"></i>
           @if (camera.isActive) {
             <span class="rec-indicator" aria-hidden="true"></span>

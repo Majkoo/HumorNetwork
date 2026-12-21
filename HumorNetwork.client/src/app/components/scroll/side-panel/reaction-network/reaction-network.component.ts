@@ -7,7 +7,7 @@ import { ContentSuggestion } from '../../../../models/content.model';
 import { MAX_SMILE } from '../../../../services/ml/ml-config';
 import { Feature, networkContributions } from './network-contributions';
 
-const signed = new Intl.NumberFormat('pl-PL', {
+const signed = new Intl.NumberFormat('en-US', {
   signDisplay: 'exceptZero', minimumFractionDigits: 2, maximumFractionDigits: 3
 });
 
@@ -26,7 +26,7 @@ export class ReactionNetworkComponent {
   });
   protected readonly groups = computed(() => networkContributions(this.suggestion()?.network));
   protected readonly maxSmile = MAX_SMILE;
-  protected readonly score = computed(() => this.suggestion()?.predictedSmile.toFixed(1).replace('.', ',') ?? '—');
+  protected readonly score = computed(() => this.suggestion()?.predictedSmile.toFixed(1) ?? '—');
   protected readonly signed = signed.format;
   protected readonly abs = Math.abs;
   private readonly width = signal(300);
@@ -55,7 +55,7 @@ export class ReactionNetworkComponent {
   }
 
   protected describe(feature: Feature): string {
-    return `Aktywacja ${this.signed(feature.activation)} · Waga ${this.signed(feature.weight)}` +
-      (feature.change !== undefined ? ` · Zmiana ${this.weightDelta(feature.change)}` : '');
+    return `Activation ${this.signed(feature.activation)} · Weight ${this.signed(feature.weight)}` +
+      (feature.change !== undefined ? ` · Change ${this.weightDelta(feature.change)}` : '');
   }
 }

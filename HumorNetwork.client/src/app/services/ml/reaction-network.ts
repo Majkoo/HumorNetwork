@@ -9,8 +9,8 @@ export interface Sample extends ContentPair {
   readonly peakSmile: number;
 }
 
-// ID to kategorie. Ich wartości liczbowe nie opisują podobieństwa treści.
-// Dwie osobne tablice embeddingów uczą się preferencji tego profilu przeglądarki.
+// IDs are categories. Numeric proximity says nothing about content similarity.
+// Separate image and sound embedding tables learn preferences for this browser profile.
 function embedding(input: SymbolicTensor, size: number, name: string) {
   const vector = layers.embedding({
     name,
@@ -31,25 +31,25 @@ export class ReactionNetwork {
 
   constructor(ids: CatalogIds) {
     ids.images.forEach((id, i) => this.images.set(id, i));
-    // Cisza ma własny wektor. Nie utożsamiamy jej z dźwiękiem o ID 0.
+    // Silence has its own vector, distinct from the sound with ID 0.
     ids.sounds.forEach((id, i) => this.sounds.set(id, i + 1));
     const imageId = input({ shape: [1], dtype: 'int32', name: 'imageId' });
     const soundId = input({ shape: [1], dtype: 'int32', name: 'soundId' });
     const image = embedding(imageId, this.images.size, 'imageEmbedding');
     const sound = embedding(soundId, this.sounds.size, 'soundEmbedding');
 
-    // Cechy [obraz, dźwięk, obraz ⊙ dźwięk] pozwalają rozdzielić wkłady obu
-    // elementów i efekt pary. Usunięcie iloczynu testuje model bez interakcji.
+    // The features [image, sound, image ⊙ sound] separate individual effects from interactions.
+    // Remove the element-wise product to test the model without interactions.
     const interaction = layers.multiply().apply([image, sound]) as SymbolicTensor;
     const features = layers.concatenate().apply([image, sound, interaction]) as SymbolicTensor;
 
-    // Jedna warstwa liniowa z biasem (poziom bazowy) i sigmoidą (zakres 0–1).
-    // Po zebraniu większej próby można przed nią sprawdzić małą warstwę ReLU
-    // i regularyzację L2, porównując błąd na przyszłych, niewidzianych reakcjach.
+    // A linear layer with a bias sets the baseline and a sigmoid maps the result to [0, 1].
+    // With more samples, try a small ReLU layer before the output and L2 regularization.
+    // Compare errors on future reactions the model has yet to see.
     const output = layers.dense({ units: 1, activation: 'sigmoid', name: 'smile' })
       .apply(features) as SymbolicTensor;
     this.model = model({ inputs: [imageId, soundId], outputs: output });
-    // MSE mocno karze duże pomyłki. Przy odstających pikach warto porównać Huber.
+    // MSE penalizes large errors heavily. Try Huber loss if peak scores contain outliers.
     this.model.compile({ optimizer: this.optimizer, loss: 'meanSquaredError' });
   }
 
@@ -65,7 +65,7 @@ export class ReactionNetwork {
     const inputs = this.inputs(samples);
     const targets = tf.tensor2d(samples.map(s => s.peakSmile / MAX_SMILE), [samples.length, 1]);
     try {
-      // Mieszamy replay z nowymi obserwacjami, aby ostatni batch nie był zawsze najnowszy.
+      // Shuffle replay and fresh samples together to avoid always training on the newest ones last.
       await this.model.fit(inputs, targets, {
         epochs: config.epochs, batchSize: config.batchSize, shuffle: true, verbose: 0
       });
@@ -86,8 +86,8 @@ export class ReactionNetwork {
     return Array.from(this.model.getLayer('smile').getWeights()[0].dataSync());
   }
 
-  // Embedding to odczyt jednego wiersza. Zachowujemy aktywacje i wagi
-  // zwycięskiej pary przed kolejnym fit(), bez dodatkowego wywołania predict().
+  // Each embedding lookup reads one row. Capture the selected pair's activations
+  // and weights before the next fit() without calling predict() again.
   snapshot(pair: ContentPair, weightChanges?: readonly number[]): NetworkSnapshot {
     const row = (layer: string, index: number) => {
       const start = index * config.embeddingSize;
@@ -104,8 +104,8 @@ export class ReactionNetwork {
     };
   }
 
-  // Zapisujemy wagi, bez stanu optymalizatora. Po ponownym otwarciu Adam
-  // rozpoczyna estymację momentów od zera, predykcje zachowują poprzednie wartości.
+  // Save the weights only. After a reload, Adam starts with fresh moment estimates
+  // while the restored weights preserve the previous predictions.
   weights(): Float32Array[] {
     return this.model.getWeights().map(weight => new Float32Array(weight.dataSync()));
   }

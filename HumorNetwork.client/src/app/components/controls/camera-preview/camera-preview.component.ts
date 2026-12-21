@@ -41,7 +41,7 @@ export class CameraPreviewComponent implements OnDestroy {
     if (this.isStarting || this.isActive) return;
 
     if (!navigator.mediaDevices?.getUserMedia) {
-      this.errorMessage = 'Kamera wymaga obsługiwanej przeglądarki i połączenia HTTPS.';
+      this.errorMessage = 'The camera requires HTTPS and a supported browser.';
       return;
     }
 
@@ -71,10 +71,10 @@ export class CameraPreviewComponent implements OnDestroy {
       this.releaseCamera();
       const name = error instanceof DOMException ? error.name : '';
       this.errorMessage = name === 'NotAllowedError'
-        ? 'Dostęp do kamery został zablokowany. Zezwól na dostęp w ustawieniach przeglądarki.'
+        ? 'Camera blocked. Allow access in your browser settings.'
         : name === 'NotFoundError'
-          ? 'Nie znaleziono kamery na tym urządzeniu.'
-          : 'Nie udało się uruchomić kamery. Sprawdź, czy nie używa jej inna aplikacja.';
+          ? 'No camera found on this device.'
+          : 'Can’t start the camera. Check if another app is using it.';
     } finally {
       if (requestId === this.requestId) this.isStarting = false;
     }
@@ -125,7 +125,7 @@ export class CameraPreviewComponent implements OnDestroy {
       this.zone.runOutsideAngular(() => this.detectFrame());
     } catch {
       if (requestId === this.requestId) {
-        this.analysisError = 'Nie udało się załadować modelu MediaPipe.';
+        this.analysisError = 'Couldn’t load the MediaPipe model.';
       }
     } finally {
       if (requestId === this.requestId) this.isLoadingModel = false;
@@ -156,7 +156,7 @@ export class CameraPreviewComponent implements OnDestroy {
       } catch {
         this.zone.run(() => {
           this.stopDetection();
-          this.analysisError = 'Nie udało się analizować obrazu z kamery.';
+          this.analysisError = 'Couldn’t analyze the camera feed.';
         });
         return;
       }

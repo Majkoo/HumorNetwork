@@ -1,5 +1,5 @@
 1. (low prio). remove i18n completely
-2. (low prio). remove all polish from the app - translate every text into english
+2. [x] Translate all remaining Polish text in the app into English.
 3. [x] Adapt Scroll for phones with swipe-up navigation and a slide-out Settings and Data drawer.
 4. [x] Animate output weight changes with floating numbers in the Scroll Data network diagram.
 5. [x] Make the Statistics sidebar rows more compact so both top lists fit without scrolling on laptop screens.

@@ -6,17 +6,17 @@ import { ScrollSettingsService } from '../../../services/scroll-settings.service
   selector: 'app-recommendation-settings',
   template: `
     <label for="exploration">
-      <span>Odkrywanie <strong>{{ percent() }}%</strong></span>
-      <span>Znane <strong>{{ 100 - percent() }}%</strong></span>
+      <span>Discovery <strong>{{ percent() }}%</strong></span>
+      <span>Familiar <strong>{{ 100 - percent() }}%</strong></span>
     </label>
     <input #exploration id="exploration" type="range" min="0" max="100" step="1"
-           aria-label="Udział odkrywania" aria-describedby="discovery-hint"
-           [attr.aria-valuetext]="percent() + '% odkrywania, ' + (100 - percent()) + '% znanych treści'"
+           aria-label="Discovery rate" aria-describedby="discovery-hint"
+           [attr.aria-valuetext]="percent() + '% discovery, ' + (100 - percent()) + '% familiar content'"
            [value]="percent()" (input)="settings.updateRecommendations({ explorationRate: exploration.valueAsNumber / 100 })" />
-    <p id="discovery-hint">Po zebraniu {{ warmup }} próbek. Gdy brakuje znanych treści, zobaczysz nowe.</p>
+    <p id="discovery-hint">Applies after {{ warmup }} measured reactions. If familiar content runs out, you’ll see new images.</p>
 
     <label for="target-smile">
-      <span>Docelowy uśmiech</span>
+      <span>Target smile</span>
       <strong>{{ targetText() }}</strong>
     </label>
     <input #target id="target-smile" type="range" [min]="all" [max]="maxSmile" step="0.1"
@@ -25,9 +25,9 @@ import { ScrollSettingsService } from '../../../services/scroll-settings.service
            (input)="settings.updateRecommendations({ targetSmile: target.valueAsNumber === all ? null : target.valueAsNumber })" />
     <p id="target-hint">
       @if (settings.recommendations().targetSmile === null) {
-        Prognoza uśmiechu nie wpływa na wybór treści.
+        All predicted scores are eligible.
       } @else {
-        Model szuka najbliższej prognozy. Przesuń suwak do końca w lewo, by wybrać „Wszystko”.
+        The model looks for the closest predicted score. Slide all the way left to select All.
       }
     </p>
   `,
@@ -48,6 +48,6 @@ export class RecommendationSettingsComponent {
   protected readonly percent = computed(() => Math.round(this.settings.recommendations().explorationRate * 100));
   protected readonly targetText = computed(() => {
     const score = this.settings.recommendations().targetSmile;
-    return score === null ? 'Wszystko' : `${score.toFixed(1).replace('.', ',')} / ${this.maxSmile}`;
+    return score === null ? 'All' : `${score.toFixed(1)} / ${this.maxSmile}`;
   });
 }

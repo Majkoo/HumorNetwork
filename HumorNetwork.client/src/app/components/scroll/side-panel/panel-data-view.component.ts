@@ -5,8 +5,7 @@ import { MAX_SMILE, ML_CONFIG } from '../../../services/ml/ml-config';
 import { RunReactionService } from '../run-reaction.service';
 import { ReactionNetworkComponent } from './reaction-network/reaction-network.component';
 
-const numberFormat = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const plurals = new Intl.PluralRules('pl-PL');
+const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 @Component({
   selector: 'app-panel-data-view',
@@ -21,13 +20,6 @@ export class PanelDataViewComponent {
   protected readonly scale = MAX_SMILE;
   protected readonly warmup = ML_CONFIG.warmup;
   protected readonly interval = ML_CONFIG.updateEvery;
-  protected readonly sampleLabel = computed(() => {
-    switch (plurals.select(this.training().samples)) {
-      case 'one': return 'zebrana próbka';
-      case 'few': return 'zebrane próbki';
-      default: return 'zebranych próbek';
-    }
-  });
 
   // Compare predictions made before measurement, including baseline predictions.
   protected readonly history = computed(() => {

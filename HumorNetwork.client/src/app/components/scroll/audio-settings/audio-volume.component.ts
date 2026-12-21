@@ -5,12 +5,12 @@ import { AudioPlaybackService } from './audio-playback.service';
   selector: 'app-audio-volume',
   template: `
     <button type="button" class="volume-toggle" [class.is-muted]="audio.volume() === 0"
-            [attr.aria-label]="audio.volume() === 0 ? 'Włącz dźwięk' : 'Wycisz dźwięk'"
+            [attr.aria-label]="audio.volume() === 0 ? 'Unmute' : 'Mute'"
             [attr.aria-pressed]="audio.volume() === 0" (click)="audio.toggleMute()">
       <i class="fa" [class.fa-volume-up]="audio.volume() > 0"
          [class.fa-volume-off]="audio.volume() === 0" aria-hidden="true"></i>
     </button>
-    <input type="range" min="0" max="100" step="1" aria-label="Głośność"
+    <input type="range" min="0" max="100" step="1" aria-label="Volume"
            [value]="audio.volume()" (input)="onInput($event)" />
   `,
   styles: `

@@ -8,7 +8,7 @@ import { RecommendationSettingsComponent } from './recommendation-settings.compo
   imports: [AudioSettingsComponent, VideoSettingsComponent, RecommendationSettingsComponent],
   template: `
     <section class="mb-4" aria-labelledby="recommendations-title">
-      <h2 id="recommendations-title" class="small text-uppercase text-white-50 fw-semibold mb-3">Dobór treści</h2>
+      <h2 id="recommendations-title" class="small text-uppercase text-white-50 fw-semibold mb-3">Recommendations</h2>
       <app-recommendation-settings />
     </section>
     <section class="mb-4" aria-labelledby="audio-settings-title">
