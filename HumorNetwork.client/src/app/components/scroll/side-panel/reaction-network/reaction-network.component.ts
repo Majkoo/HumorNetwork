@@ -47,8 +47,15 @@ export class ReactionNetworkComponent {
     });
   }
 
+  protected weightDelta(change: number): string {
+    // Keep the sign of updates that would round to zero at three decimal places.
+    return change !== 0 && Math.abs(change) < .001
+      ? (change > 0 ? '+' : '') + change.toExponential(0)
+      : this.signed(change);
+  }
+
   protected describe(feature: Feature): string {
     return `Aktywacja ${this.signed(feature.activation)} · Waga ${this.signed(feature.weight)}` +
-      (feature.change !== undefined ? ` · Zmiana ${this.signed(feature.change)}` : '');
+      (feature.change !== undefined ? ` · Zmiana ${this.weightDelta(feature.change)}` : '');
   }
 }

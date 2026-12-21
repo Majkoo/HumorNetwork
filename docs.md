@@ -57,7 +57,8 @@ For example, if the prediction is 3.2 and the meter moves from 1.0 to 4.1 and ba
 
 - The three groups represent the **image**, **sound** (or silence) and their **interaction**. Each signed number shows how much the prediction changes when that group's contribution is included. These numbers do not add up to the final score.
 - Green lines indicate an increase and red lines a decrease. Thicker lines indicate a larger effect. Brighter dots indicate stronger activation within a group.
-- Hover over, focus or select a dot to inspect its activation, output weight and any available weight change. Changed weights flash after training unless you prefer reduced motion. Press **Esc** to dismiss the detail or use the information button for the legend.
+- After training, watch for small numbers floating below each group. Each one shows the change in the highlighted dot's output weight since the start of that training run. Green means the weight increased and red means it decreased. These changes are in weight units, separate from the group's effect in smile points.
+- Hover over, focus or select a dot to inspect its activation, output weight and any available weight change. These details remain available with reduced motion enabled. Press **Esc** to dismiss the detail or use the information button for the legend.
 
 **Training** (*Uczenie*) shows the number of usable samples and progress toward the next update. After the initial 20, the model normally updates every 5 new samples. The small chart plots recent absolute errors from oldest to newest. The mean absolute error (MAE) averages up to 20 comparable predictions, including baseline estimates. Lower values mean closer predictions on those examples.
 

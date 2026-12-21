@@ -14,7 +14,8 @@
     Porównujemy wynik sieci z wynikiem po pominięciu tego składnika. Te różnice nie sumują się do prognozy.
     Zieleń oznacza wzrost, czerwień spadek. Grubsza linia oznacza większy wpływ,
     a jaśniejszy punkt silniejszą aktywację w grupie.
-    Wybierz punkt, aby sprawdzić jego wagę. Błysk oznacza zmianę wagi po treningu.
+    Wybierz punkt, aby sprawdzić jego wagę. Po treningu liczby pod grupą pokazują,
+    o ile wzrosła lub spadła każda waga wyjściowa.
   </p>
 }
 <div class="visual">
@@ -39,13 +40,20 @@
             {{ group.id === 'sound' && current?.soundId === null ? 'Cisza' : group.label }}
           </b>
           <div class="neurons">
-            @for (feature of group.features; track $index) {
+            <!-- Restart the pulse only for dots updated by this fit, even if the delta repeats. -->
+            @for (feature of group.features; track feature?.change ? feature : $index) {
               <button type="button" [disabled]="!feature" [class.changed]="feature?.change"
+                      [class.positive]="(feature?.change ?? 0) > 0" [class.negative]="(feature?.change ?? 0) < 0"
                       [attr.aria-label]="group.label + ' ' + ($index + 1) + (feature ? ' · ' + describe(feature) : '')"
                       (mouseenter)="selected.set(feature)" (mouseleave)="selected.set(null)"
                       (focus)="selected.set(feature)" (blur)="selected.set(null)"
                       (click)="selected.set(feature)" (keydown.escape)="selected.set(null)">
-                <span [style.opacity]="feature && group.peak ? 0.35 + 0.65 * abs(feature.activation) / group.peak : 1"></span>
+                <span class="dot" [style.opacity]="feature && group.peak ? 0.35 + 0.65 * abs(feature.activation) / group.peak : 1"></span>
+                @if (feature?.change; as change) {
+                  <span class="delta" aria-hidden="true">
+                    {{ weightDelta(change) }}
+                  </span>
+                }
               </button>
             }
           </div>
@@ -74,7 +82,7 @@
       <span>Aktywacja<b>{{ signed(feature.activation) }}</b></span>
       <span>Waga<b>{{ signed(feature.weight) }}</b></span>
       @if (feature.change !== undefined) {
-        <span>Zmiana<b>{{ signed(feature.change) }}</b></span>
+        <span>Zmiana<b>{{ weightDelta(feature.change) }}</b></span>
       }
     </div>
   }
