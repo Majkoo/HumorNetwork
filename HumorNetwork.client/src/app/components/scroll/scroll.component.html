@@ -1,10 +1,54 @@
 @let onStats = panel.showingStatistics;
-<div class="scroll-page overflow-hidden" [class.panel-closed]="!panel.open()" [class.with-hint]="panel.statisticsHintVisible()" [hidden]="onStats">
-  @if (!onStats && settingsService.video().cameraEnabled) {
-    <div class="floating-camera overflow-hidden" [class.preview-collapsed]="previewCollapsed">
-      <app-camera-preview #camera [attr.inert]="previewCollapsed ? '' : null"
+@let setup = !panel.runStarted() && !onStats;
+<div [class]="setup ? 'row align-items-center g-3 g-lg-4 gx-xl-5 py-3 py-lg-5' : 'scroll-page overflow-hidden'"
+     [class.panel-closed]="!panel.open()" [class.with-hint]="panel.statisticsHintVisible()" [hidden]="onStats">
+  @if (setup) {
+    <section class="col-lg-6" aria-labelledby="setup-title">
+      <h1 class="stats-title mb-2 mb-lg-3" id="setup-title" [@fadeInOut]>Before you scroll</h1>
+      <p class="mb-2 mb-lg-3">Browse images paired with sounds. Swipe up, press Space or choose <strong>Next</strong>
+        to move on. Your smiles help pick the next pair.</p>
+      <p class="mb-2 mb-lg-3"><strong>Try a smile.</strong> Center your face and watch the 0–5 meter.
+        Practice smiles don’t count.</p>
+      <p class="small text-body-secondary border-top border-dark pt-2 pt-lg-3 mb-0">
+        <i class="fa fa-lock me-1" aria-hidden="true"></i>
+        Video stays on your device. Your browser learns from smile scores. First camera setup downloads about 7 MB.</p>
+    </section>
+  }
+  @if (!onStats && (setup || settingsService.video().cameraEnabled)) {
+    <!-- Keep this video and its detector mounted as the preview moves into the feed. -->
+    <div [class]="setup ? 'col-lg-6' : 'floating-camera overflow-hidden'" [class.preview-collapsed]="previewCollapsed">
+      <app-camera-preview #camera [setup]="setup" [attr.inert]="previewCollapsed ? '' : null"
                           [attr.aria-hidden]="previewCollapsed" />
-      @if (previewCollapsed) {
+      @if (setup) {
+        @let failed = camera.errorMessage || camera.analysisError;
+        @let ready = camera.isActive && smile() !== null;
+        <div class="my-2 my-lg-3 text-center" role="status">
+          @if (failed) {
+            Check your camera permissions and connection, or continue without the camera.
+          } @else if (camera.isStarting || camera.isLoadingModel) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            {{ camera.isStarting ? 'Allow camera access in your browser.' : 'Preparing smile detection…' }}
+          } @else if (ready) {
+            <i class="fa fa-check me-1" aria-hidden="true"></i> Face detected. You’re ready!
+          } @else if (camera.isActive) {
+            Look at the camera and make sure your face is well lit.
+          } @else {
+            You can change this later in Settings.
+          }
+        </div>
+        <div class="d-grid d-sm-flex justify-content-sm-center gap-2">
+          @if (failed) {
+            <button type="button" class="btn btn-dark rounded-pill px-4" (click)="retryCamera(camera)">Try again</button>
+          } @else if (!camera.isStarting && !camera.isActive) {
+            <button type="button" class="btn btn-dark rounded-pill px-4" (click)="camera.startCamera()">Enable camera</button>
+          } @else {
+            <button type="button" class="btn btn-dark rounded-pill px-4" [disabled]="!ready"
+                    (click)="startRun(true)">Start scrolling</button>
+          }
+          <button type="button" class="btn btn-outline-dark rounded-pill px-4"
+                  (click)="startRun(false)">Continue without camera</button>
+        </div>
+      } @else if (previewCollapsed) {
         <button type="button" class="restore-preview border-0 rounded-circle text-white position-absolute w-100 h-100 fs-5" (click)="settingsService.updateVideo({ showPreview: true })"
                 [attr.aria-label]="camera.isActive ? 'Show active camera preview' : 'Show camera preview'">
           <i class="fa fa-video-camera" aria-hidden="true"></i>
@@ -18,7 +62,7 @@
 
   <!-- Preserve the paused run across navigation. A reset defers the new run until Scroll opens. -->
   @for (session of [sessionId()]; track session) {
-    @defer (when !onStats) {
+    @defer (when panel.runStarted() && !onStats) {
       <div class="scroll-content">
         <app-scroll-run [paused]="onStats" />
       </div>

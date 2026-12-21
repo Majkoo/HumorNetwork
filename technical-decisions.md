@@ -85,6 +85,8 @@ The first successful training can offer a Statistics hint. `humorNetwork.statist
 
 ### D-009 — Preserve the run across Statistics and replay
 
+The first visit to Scroll in each session shows setup. The camera starts on explicit request. A fresh detection, including a score of zero, enables the start button. The camera preview stays mounted when the feed opens so the same stream and Face Landmarker continue running. The alternative path disables the camera in Scroll settings. Both paths defer the feed until the user chooses, so practice frames have no active exposure to update. Leaving the shared route resets setup.
+
 The English-only interface has three entry points, Home, Scroll and About. Statistics and pair playback belong to Scroll. The client needs no account, sign-in or translation service.
 
 The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, lazy-loaded [ScrollComponent](HumorNetwork.client/src/app/components/scroll/scroll.component.ts) for `/scroll/run`, the Statistics routes and `/pair/:imageId/:soundId`. It provides the session's settings, audio, smile, reaction, log, catalog, serving and ML services. Angular defers creation of the run and its side panel until the run is first requested.

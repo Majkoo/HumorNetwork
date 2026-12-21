@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, NgZone, OnDestroy, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, input, NgZone, OnDestroy, viewChild } from '@angular/core';
 import type { FaceLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision';
 import { FaceContoursOverlayComponent } from '../face-contours-overlay/face-contours-overlay.component';
 import { SmileScoreOverlayComponent } from '../smile-score-overlay/smile-score-overlay.component';
@@ -15,6 +15,7 @@ const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarke
   imports: [FaceContoursOverlayComponent, SmileScoreOverlayComponent]
 })
 export class CameraPreviewComponent implements OnDestroy {
+  readonly setup = input(false);
   private readonly zone = inject(NgZone);
   private readonly smileState = inject(SmileStateService);
   protected readonly settingsService = inject(ScrollSettingsService);

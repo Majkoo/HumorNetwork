@@ -18,9 +18,53 @@ import { SmileStateService } from '../../services/smile-state.service';
 import { AudioPlaybackService } from './audio-settings/audio-playback.service';
 import { ScrollRunComponent } from './scroll-run.component';
 import { ScrollComponent } from './scroll.component';
+import { CameraPreviewComponent } from '../controls/camera-preview/camera-preview.component';
 import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.component';
 
 describe('Statistics navigation', () => {
+  it('waits for consent and a measured face, then keeps the same camera without logging practice', async () => {
+    const insert = jasmine.createSpy();
+    const suggest = jasmine.createSpy().and.resolveTo({ imageId: 7, soundId: null });
+    const start = spyOn(CameraPreviewComponent.prototype, 'startCamera').and.resolveTo();
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [provideRouter(routes), provideNoopAnimations(),
+        { provide: LogsRepository, useValue: { read: async () => [], insert } }]
+    });
+    TestBed.overrideProvider(ScrollSettingsService, { useValue: {
+      video: () => ({ cameraEnabled: true, showPreview: false }), audio: () => ({ volume: 0 }),
+      recommendations: () => ({ explorationRate: .45, targetSmile: null }), setVideoOption: jasmine.createSpy()
+    } });
+    TestBed.overrideProvider(ContentServingService, { useValue: {
+      suggest, getSound: () => null,
+      getImg: () => ({ id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' })
+    } });
+    const harness = await RouterTestingHarness.create('/scroll');
+    harness.fixture.autoDetectChanges();
+    await harness.fixture.whenStable();
+    const page = harness.routeDebugElement!;
+    const camera = () => page.query(By.directive(CameraPreviewComponent)).componentInstance as CameraPreviewComponent;
+    const preview = camera();
+    const primary = () => page.nativeElement.querySelector('button.btn-dark') as HTMLButtonElement;
+    expect(start).not.toHaveBeenCalled();
+    expect(suggest).not.toHaveBeenCalled();
+    primary().click();
+    preview.isActive = true;
+    harness.detectChanges();
+    expect(primary().disabled).toBeTrue();
+    page.injector.get(SmileStateService).update(0, 0);
+    harness.detectChanges();
+    expect(primary().disabled).toBeFalse();
+    primary().click();
+    await harness.fixture.whenStable();
+    expect(camera()).toBe(preview);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(suggest).toHaveBeenCalledTimes(1);
+    expect(insert).not.toHaveBeenCalled();
+    await harness.navigateByUrl('/about');
+    expect(TestBed.inject(ScrollPanelService).runStarted()).toBeFalse();
+  });
+
   it('warns about early predictions until 50 measured reactions, including measured zeros', async () => {
     const image = { id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', vendorUrl: null };
     const sound = { id: 0, name: 'Huh?', url: 'huh.mp3' };
@@ -304,6 +348,7 @@ describe('Statistics navigation', () => {
     expect(bestPairs).not.toHaveBeenCalled();
     expect(suggest).not.toHaveBeenCalled();
 
+    TestBed.inject(ScrollPanelService).runStarted.set(true);
     await harness.navigateByUrl('/scroll/run');
     await settled();
     const run = () => harness.routeDebugElement!.query(By.directive(ScrollRunComponent)).componentInstance as ScrollRunComponent;
@@ -357,10 +402,10 @@ describe('Statistics navigation', () => {
     const insert = jasmine.createSpy();
     TestBed.configureTestingModule({
       imports: [ScrollComponent],
-      providers: [provideRouter(routes), { provide: LogsRepository, useValue: { read: async () => [], insert } }]
+      providers: [provideRouter(routes), provideNoopAnimations(), { provide: LogsRepository, useValue: { read: async () => [], insert } }]
     });
     TestBed.overrideProvider(ScrollSettingsService, { useValue: {
-      video: () => ({ cameraEnabled: false }), audio: () => ({ volume: 0 }),
+      setVideoOption: jasmine.createSpy(), video: () => ({ cameraEnabled: false }), audio: () => ({ volume: 0 }),
       recommendations: () => ({ explorationRate: .45, targetSmile: null })
     } });
     TestBed.overrideProvider(ContentServingService, { useValue: {
@@ -372,6 +417,11 @@ describe('Statistics navigation', () => {
     const settled = () => harness.fixture.whenStable();
     await settled();
     const page = harness.routeNativeElement!;
+    expect(page.querySelector('app-scroll-run')).toBeNull();
+    expect(suggest).not.toHaveBeenCalled();
+    page.querySelector<HTMLButtonElement>('.btn-outline-dark')!.click();
+    await settled();
+    expect(page.querySelector('app-camera-preview')).toBeNull();
     const panel = TestBed.inject(ScrollPanelService);
     const drawer = () => page.querySelector<HTMLDialogElement>('app-scroll-side-panel dialog')!;
     expect(panel.open()).toBeFalse();
@@ -441,6 +491,7 @@ describe('Statistics navigation', () => {
     expect(suggest).not.toHaveBeenCalled();
     expect(page.queryAll(By.css('dd')).map(el => el.nativeElement.textContent)).toEqual(['2', '2.0 / 5']);
 
+    TestBed.inject(ScrollPanelService).runStarted.set(true);
     await harness.navigateByUrl('/scroll/run');
     await settled();
     const run = page.query(By.directive(ScrollRunComponent)).componentInstance as ScrollRunComponent;

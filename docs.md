@@ -4,8 +4,8 @@ HumorNetwork pairs an image with a sound and learns which combinations tend to m
 
 ## First run
 
-1. On the home page, try the **Simulated smile** slider to see the scoring scale without using the camera or saving a reaction. Choose **Start scrolling** or open `/scroll/run` directly. No sign-in is required.
-2. Allow camera access if you want to measure reactions. Keep your face in view and wait for the **SMILE** meter to appear. You can still browse with the camera off.
+1. On the home page, try the **Simulated smile** slider to see the scoring scale without using the camera or saving a reaction. Choose **Set up Scroll** or open `/scroll/run` directly. No sign-in is required.
+2. Choose **Enable camera** and allow access. The first download takes about 7 MB. Center your face and try the **SMILE** meter, then choose **Start scrolling**. A neutral face counts as ready. Practice scores are discarded. If setup fails, choose **Try again** or **Continue without camera**. You can also skip the camera from the start and turn it on later in **Settings**.
 3. Swipe up over the image, choose **Next** or press **Space** to finish the current image and load another. Short drags, horizontal swipes and two-finger gestures leave the current pair in place. Space leaves focused controls such as buttons and sliders alone.
 4. Open **Data** in the side panel to compare the prediction with your strongest smile so far. The first training run needs **20 completed, measured reactions**. Twenty clicks alone may produce fewer samples.
 5. Choose the **Statistics** bar chart in the header. After the first training run, a one-time **View predictions** hint also points here. Close it with the × button or **Esc**.
@@ -18,7 +18,7 @@ To try a comparison, open **Preference matrix**, select two scores in the same r
 | --- | --- | --- |
 | Home | Brand link or `/` | Opens the landing page. Leaving the Scroll session ends the current exposure. |
 | About | **About** in the Home header or `/about` | Gives a short overview of HumorNetwork and local learning. |
-| Scroll | `/scroll` redirects to `/scroll/run` | Shows one image at a time, with sound when enabled and available. |
+| Scroll | `/scroll` redirects to `/scroll/run` | A new session starts with camera setup. Returning from Statistics resumes the current session. |
 | [Statistics](#statistics) | Header chart, `/stats` or the older `/scroll/stats` link | Opens `/stats/predictions`. Visiting any Statistics view pauses the current run and releases the camera. |
 | [Pair player](#playing-and-sharing-a-pair) | **Play pair**, a matrix double-click or `/pair/{imageId}/{soundId}` | Opens a specific image and sound. Direct visits to the player or Statistics leave the camera off. |
 

@@ -1,6 +1,7 @@
 @let onPair = scrollPanel.showingPair;
 @let onStats = scrollPanel.showingStatistics;
-@let onScroll = router.url.startsWith('/scroll') || onStats;
+@let onSetup = router.url.startsWith('/scroll/run') && !scrollPanel.runStarted();
+@let onScroll = (router.url.startsWith('/scroll/run') && !onSetup) || onStats;
 @let panelOpen = scrollPanel.open();
 <div class="app-component app-container" [class.panel-closed]="onScroll && !panelOpen">
   <nav id="header" class="navbar navbar-light bg-body fixed-top"
@@ -47,6 +48,8 @@
             <app-statistics-hint [anchor]="statsLink" />
           }
         </div>
+      } @else if (onSetup) {
+        <a class="link-dark fw-semibold" routerLink="/">Back home</a>
       } @else {
         <div class="d-flex align-items-center gap-3 fw-semibold">
           <a class="link-dark text-decoration-none" routerLink="/scroll/run">Scroll</a>
