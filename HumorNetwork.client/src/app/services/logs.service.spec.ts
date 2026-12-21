@@ -24,6 +24,16 @@ describe('LogsService', () => {
 
   afterEach(() => db.delete());
 
+  it('rolls back history deletion when the model cannot be deleted', async () => {
+    const logs = TestBed.inject(LogsService);
+    await logs.ready;
+    await logs.add(newer);
+    spyOn(db.models, 'delete').and.callFake(() => { throw new Error('Storage unavailable'); });
+    await expectAsync(logs.resetLearningData()).toBeRejected();
+    expect(logs.entries()).toEqual([newer]);
+    expect(await db.logs.toArray()).toEqual([newer]);
+  });
+
   it('retains reactions added during startup and reads newest first after reopening', async () => {
     await repository.insert(older);
     const logs = TestBed.inject(LogsService);

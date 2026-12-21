@@ -6,17 +6,7 @@
 @let historyTitle = 'statistics.BestHistoricalMatches' | translate;
 <div class="stats-view" [class.inactive]="playing" [attr.inert]="playing ? '' : null">
   <header>
-    <nav aria-label="Statistics view">
-      <a routerLink="/stats/predictions" routerLinkActive="active" ariaCurrentWhenActive="page">
-        {{ predictionsTitle }}
-      </a>
-      <a routerLink="/stats/historical" routerLinkActive="active" ariaCurrentWhenActive="page">
-        {{ historyTitle }}
-      </a>
-      <a routerLink="/stats/preferences" routerLinkActive="active" ariaCurrentWhenActive="page">
-        {{ 'statistics.PreferenceMatrix' | translate }}
-      </a>
-    </nav>
+    <app-statistics-nav />
     <h1 id="stats-title">{{ matrixOpen ? 'What works together?' : historyOpen ? historyTitle : predictionsTitle }}</h1>
     <p class="subtitle">
       @if (historyOpen) {

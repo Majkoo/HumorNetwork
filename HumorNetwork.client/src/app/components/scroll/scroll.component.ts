@@ -25,6 +25,7 @@ import { RunReactionService } from './run-reaction.service';
 })
 export class ScrollComponent {
   protected readonly panel = inject(ScrollPanelService);
+  protected readonly sessionId = inject(RunReactionService).sessionId;
   protected readonly settingsService = inject(ScrollSettingsService);
   private readonly camera = viewChild(CameraPreviewComponent);
 

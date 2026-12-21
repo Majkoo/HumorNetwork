@@ -3,6 +3,8 @@ import Dexie, { type Table } from 'dexie';
 import { ReactionLogEntry } from '../models/reaction-log-entry.model';
 import { ModelCheckpoint } from '../models/model-checkpoint.model';
 
+export const REACTION_MODEL_KEY = 'reaction';
+
 export class LocalDatabase extends Dexie {
   readonly logs!: Table<ReactionLogEntry, string>;
   readonly models!: Table<ModelCheckpoint, string>;

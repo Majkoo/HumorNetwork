@@ -16,12 +16,14 @@
     </div>
   }
 
-  <!-- A direct visit to Statistics must not start a run. Once loaded, keep the pair and panel alive. -->
-  @defer (when !onStats) {
-    <div class="scroll-content">
-      <app-scroll-run [paused]="onStats" />
-    </div>
-    <app-scroll-side-panel id="scroll-side-panel" [attr.inert]="panel.open() ? null : ''" />
+  <!-- Preserve the paused run across navigation. A reset defers the new run until Scroll opens. -->
+  @for (session of [sessionId()]; track session) {
+    @defer (when !onStats) {
+      <div class="scroll-content">
+        <app-scroll-run [paused]="onStats" />
+      </div>
+      <app-scroll-side-panel id="scroll-side-panel" [attr.inert]="panel.open() ? null : ''" />
+    }
   }
 </div>
 <router-outlet />

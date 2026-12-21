@@ -53,4 +53,14 @@ export class ScrollPanelService {
   dismissStatisticsHint(): void {
     this.hintVisible.set(false);
   }
+
+  resetStatisticsHint(): void {
+    this.dismissStatisticsHint();
+    this.hintOffered = false;
+    try {
+      localStorage.removeItem(hintKey);
+    } catch {
+      // The new session can still show the hint if storage is blocked.
+    }
+  }
 }

@@ -38,6 +38,25 @@ describe('MlService', () => {
 
   afterEach(() => db.delete());
 
+  it('queues a reset behind training and starts fresh in memory and on disk', async () => {
+    await db.logs.bulkAdd(Array.from({ length: config.warmup }, (_, i) => entry(i, 4)));
+    TestBed.configureTestingModule({ providers: [MlService, LogsService, { provide: LOCAL_DATABASE, useValue: db }] });
+    const ml = TestBed.inject(MlService);
+    const training = ml.suggest(ids, true);
+    const reset = ml.reset();
+    expect((await training).predictor).toBe('network');
+    await reset;
+    expect(ml.training()).toEqual({ phase: 'warmup', samples: 0, pending: 0 });
+    expect(TestBed.inject(LogsService).entries()).toEqual([]);
+    expect(await ml.suggest(ids, true)).toEqual(jasmine.objectContaining({
+      predictor: 'baseline', strategy: 'discovery', predictedSmile: 2.5
+    }));
+    db.close();
+    await db.open();
+    expect(await db.logs.count()).toBe(0);
+    expect(await db.models.get('reaction')).toBeUndefined();
+  });
+
   it('distinguishes no measurement from zero and excludes obsolete IDs', async () => {
     const ml = create();
     logs.push(...Array.from({ length: config.warmup }, (_, i) => entry(i, null)));

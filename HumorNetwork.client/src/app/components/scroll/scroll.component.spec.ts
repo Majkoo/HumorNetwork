@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -8,6 +9,7 @@ import en from '../../../../public/locale/en.json';
 import { routes } from '../../app.routes';
 import { CatalogIds, ContentPair } from '../../models/content.model';
 import { LogsRepository } from '../../repositories/logs.repository';
+import { AlertService, MessageSeverity } from '../../services/alert.service';
 import { ContentApiService } from '../../services/content-api.service';
 import { ContentServingService } from '../../services/content-serving.service';
 import { LogsService } from '../../services/logs.service';
@@ -121,7 +123,9 @@ describe('Statistics navigation', () => {
     const page = harness.routeNativeElement!;
     const tabs = page.querySelectorAll<HTMLAnchorElement>('nav a');
     expect(TestBed.inject(Router).url).toBe('/stats/predictions');
-    expect(Array.from(tabs, tab => tab.pathname)).toEqual(['/stats/predictions', '/stats/historical', '/stats/preferences']);
+    expect(Array.from(tabs, tab => tab.pathname)).toEqual([
+      '/stats/predictions', '/stats/historical', '/stats/preferences', '/stats/danger-zone'
+    ]);
     expect(tabs[0].getAttribute('aria-current')).toBe('page');
     tabs[1].click();
     await harness.fixture.whenStable();
@@ -178,7 +182,7 @@ describe('Statistics navigation', () => {
     expect(page.querySelector('table')).toBeNull();
     const top = page.querySelectorAll('aside li:first-child .item-title');
     expect(Array.from(top, item => item.textContent)).toEqual(['#7', 'Boom']);
-    page.querySelector<HTMLAnchorElement>('nav a:last-child')!.click();
+    page.querySelector<HTMLAnchorElement>('nav a[href="/stats/preferences"]')!.click();
     await settled();
     expect(TestBed.inject(Router).url).toBe('/stats/preferences');
     expect(page.querySelector('tbody th')!.textContent).toContain('#7');
@@ -268,6 +272,85 @@ describe('Statistics navigation', () => {
     expect(TestBed.inject(ScrollPanelService).statisticsView()).toBe('predictions');
     await harness.navigateByUrl('/stats/predictions');
     expect(suggest).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it('only resets from Danger zone after confirmation and discards the paused run', async () => {
+    const insert = jasmine.createSpy('insert');
+    const reset = jasmine.createSpy('reset').and.rejectWith(new Error('Storage unavailable'));
+    const suggest = jasmine.createSpy('suggest').and.resolveTo({
+      imageId: 7, soundId: null, baselineSmile: 2, predictedSmile: 2, predictor: 'baseline', strategy: 'discovery'
+    });
+    const bestPairs = jasmine.createSpy('bestPairs');
+    const image = { id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', vendorUrl: null };
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [
+        provideRouter(routes),
+        provideNoopAnimations(),
+        { provide: LogsRepository, useValue: {
+          read: async () => [{ peakSmile: 0 }, { peakSmile: null }], insert, resetLearningData: reset
+        } }
+      ]
+    });
+    TestBed.overrideProvider(ScrollSettingsService, { useValue: {
+      video: () => ({ cameraEnabled: false }), audio: () => ({ volume: 0 }),
+      recommendations: () => ({ explorationRate: .45, targetSmile: null })
+    } });
+    TestBed.overrideProvider(ContentServingService, { useValue: {
+      suggest, bestPairs, getImg: () => image, getSound: () => null
+    } });
+    const showError = spyOn(TestBed.inject(AlertService), 'showStickyMessage');
+    const clearHint = spyOn(TestBed.inject(ScrollPanelService), 'resetStatisticsHint');
+    const harness = await RouterTestingHarness.create('/stats/danger-zone');
+    harness.fixture.autoDetectChanges();
+    const settled = () => harness.fixture.whenStable();
+    await settled();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('app-statistics, app-scroll-run, app-camera-preview')).toBeNull();
+    expect(Array.from(page.querySelectorAll('dd'), el => el.textContent)).toEqual(['2', '1']);
+    expect(bestPairs).not.toHaveBeenCalled();
+    expect(suggest).not.toHaveBeenCalled();
+
+    await harness.navigateByUrl('/scroll/run');
+    await settled();
+    const run = () => harness.routeDebugElement!.query(By.directive(ScrollRunComponent)).componentInstance as ScrollRunComponent;
+    const previous = run();
+    await previous.onImageLoad(previous.current()!);
+    harness.routeDebugElement!.injector.get(SmileStateService).update(1, 1);
+    await harness.navigateByUrl('/stats/predictions');
+    await settled();
+    expect(page.querySelector('app-danger-zone, dialog')).toBeNull();
+    page.querySelector<HTMLAnchorElement>('nav a[href="/stats/danger-zone"]')!.click();
+    await settled();
+    const launch = page.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!;
+    const dialog = page.querySelector<HTMLDialogElement>('dialog')!;
+    launch.click();
+    expect(dialog.open).toBeTrue();
+    dialog.querySelector('button')!.click();
+    expect(reset).not.toHaveBeenCalled();
+
+    launch.click();
+    const confirm = dialog.querySelector<HTMLButtonElement>('.btn-danger')!;
+    confirm.click();
+    await settled();
+    expect(dialog.open).toBeFalse();
+    expect(showError).toHaveBeenCalledTimes(1);
+    expect(showError.calls.mostRecent().args[2]).toBe(MessageSeverity.error);
+    expect(run()).toBe(previous);
+    expect(clearHint).not.toHaveBeenCalled();
+    reset.and.resolveTo();
+    launch.click();
+    confirm.click();
+    await settled();
+    expect(dialog.open).toBeFalse();
+    expect(clearHint).toHaveBeenCalledTimes(1);
+    expect(page.querySelector('app-scroll-run')).toBeNull();
+    expect(Array.from(page.querySelectorAll('dd'), el => el.textContent)).toEqual(['0', '0']);
+    await harness.navigateByUrl('/scroll/run');
+    await settled();
+    expect(run()).not.toBe(previous);
+    expect(suggest).toHaveBeenCalledTimes(2);
     expect(insert).not.toHaveBeenCalled();
   });
 

@@ -51,6 +51,19 @@ export class MlService implements OnDestroy {
     return this.enqueue(() => this.select(ids, withSound, settings));
   }
 
+  reset(): Promise<void> {
+    // Let in-flight fits and checkpoint writes finish before clearing either store.
+    return this.enqueue(async () => {
+      await this.logs.resetLearningData();
+      this.network?.dispose();
+      this.network = undefined;
+      this.trainedThrough = undefined;
+      this.priorLogCount = undefined;
+      this.disabled = false;
+      this.progress.set({ phase: 'warmup', samples: 0, pending: 0 });
+    });
+  }
+
   // Statistics can restore a checkpoint, but never train, sample a suggestion or advance the session.
   private readModel<T>(ids: CatalogIds, signal: AbortSignal,
     read: (history: ReactionHistory, through: string, network: ReactionNetwork) => T | Promise<T>): Promise<T | null> {

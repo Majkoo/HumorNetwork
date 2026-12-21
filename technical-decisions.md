@@ -83,7 +83,7 @@ The distinction matters when the image changes. A new measurement window must wa
 
 ### D-009 — Preserve the run across Statistics and replay
 
-The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, lazy-loaded [ScrollComponent](HumorNetwork.client/src/app/components/scroll/scroll.component.ts) for `/scroll/run`, the three Statistics routes and `/pair/:imageId/:soundId`. It provides the session's settings, audio, smile, reaction, log, catalog, serving and ML services. Angular defers creation of the run and its side panel until the run is first requested.
+The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, lazy-loaded [ScrollComponent](HumorNetwork.client/src/app/components/scroll/scroll.component.ts) for `/scroll/run`, the Statistics routes and `/pair/:imageId/:soundId`. It provides the session's settings, audio, smile, reaction, log, catalog, serving and ML services. Angular defers creation of the run and its side panel until the run is first requested.
 
 | Transition | Lifetime decision |
 | --- | --- |
@@ -113,6 +113,10 @@ The original localStorage log was replaced by the [Dexie database](HumorNetwork.
 | `models` (added in schema v2) | [ModelRepository](HumorNetwork.client/src/app/repositories/model.repository.ts) uses `save()` and `read()` for a single replaceable checkpoint under the key `reaction`. |
 
 [LogsService](HumorNetwork.client/src/app/services/logs.service.ts) updates memory before awaiting the database write. This makes the finished item available to the next suggestion immediately. Initial reads merge by ID with any entries added while loading. Storage errors are logged, and an unsaved entry may be lost on reload. History currently loads in full, so memory use grows with the profile. Storage is scoped to the site origin and browser profile, with no account synchronization.
+
+[Danger zone](HumorNetwork.client/src/app/components/scroll/statistics/danger-zone.component.ts) loads separately at `/stats/danger-zone` so it can show local counts without ranking the catalog. A confirmed reset waits for queued ML work and pending log writes. One Dexie transaction clears `logs` and deletes the `reaction` checkpoint. Keeping the logs would let the next training run rebuild the old preferences.
+
+Only after the transaction commits does the app clear in-memory history, dispose of the network and discard the paused exposure. The next visit to Scroll creates a fresh run with the existing camera, audio and recommendation settings. If the transaction fails, the user can retry or resume the paused run.
 
 ## Content delivery
 

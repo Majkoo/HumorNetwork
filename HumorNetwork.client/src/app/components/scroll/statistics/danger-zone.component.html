@@ -1,0 +1,52 @@
+@let busy = state() === 'resetting';
+<div class="content pb-5" [@fadeInOut]>
+  <app-statistics-nav />
+  <h1>Danger zone</h1>
+  <p class="fs-5 text-body-secondary mb-4">Manage the learning data stored in this browser.</p>
+  <section class="border border-2 border-dark rounded-4 p-4" aria-labelledby="reset-heading">
+    @if (state() === 'done') {
+      <h2 id="reset-heading" class="h4 fw-bold">Model reset</h2>
+      <p role="status">Your reaction history is empty. Your settings are unchanged.</p>
+      <a class="btn btn-primary rounded-pill px-4 fw-semibold" routerLink="/scroll/run">Start scrolling</a>
+    } @else {
+      <h2 id="reset-heading" class="h4 fw-bold">Reset model</h2>
+      <p>Delete your trained model and all saved reactions to start learning from scratch.
+        <strong>This cannot be undone.</strong></p>
+      <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-semibold"
+              aria-haspopup="dialog" (click)="confirmation.showModal()">Reset model</button>
+    }
+  </section>
+</div>
+
+<aside class="bg-dark text-light px-4 py-5" aria-labelledby="device-title">
+  <h2 id="device-title" class="fw-bold mb-4">On this device</h2>
+  <dl class="mb-4">
+    <dt class="fw-normal">Saved views</dt>
+    <dd class="fs-3 fw-bold">{{ entries().length }}</dd>
+    <dt class="fw-normal">Measured reactions</dt>
+    <dd class="fs-3 fw-bold">{{ measured() }}</dd>
+  </dl>
+  <h3 class="h6 fw-bold">What stays</h3>
+  <p>Your camera, audio and recommendation settings.</p>
+  <h3 class="h6 fw-bold mt-4">Starting over</h3>
+  <p>Training starts again after {{ warmup }} new measured reactions.</p>
+</aside>
+
+<dialog #confirmation aria-labelledby="reset-title" aria-describedby="reset-description"
+        class="border-0 rounded-4 p-4 shadow bg-body text-body"
+        (cancel)="!busy || $event.preventDefault()">
+  <h2 id="reset-title" class="h4 fw-bold">Reset your model?</h2>
+  <div id="reset-description">
+    <p>This permanently deletes your model and all saved views and reactions in this browser.
+      Your rankings will disappear and any paused pair will be discarded.</p>
+    <p>Your camera, audio and recommendation settings will stay the same.</p>
+  </div>
+  <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4">
+    <button type="button" class="btn btn-outline-secondary rounded-pill px-3"
+            [disabled]="busy" (click)="confirmation.close()">Cancel</button>
+    <button type="button" class="btn btn-danger rounded-pill px-3 fw-semibold"
+            [disabled]="busy" (click)="confirm(confirmation)">
+      {{ busy ? 'Resetting…' : 'Delete model and history' }}
+    </button>
+  </div>
+</dialog>

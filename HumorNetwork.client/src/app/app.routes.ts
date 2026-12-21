@@ -28,6 +28,11 @@ export const routes: Routes = [
       { path: 'scroll', redirectTo: 'scroll/run', pathMatch: 'full' },
       { path: 'scroll/run', children: [], title: 'Scroll' },
       {
+        path: 'stats/danger-zone',
+        loadComponent: () => import('./components/scroll/statistics/danger-zone.component').then(m => m.DangerZoneComponent),
+        title: 'Danger zone'
+      },
+      {
         path: '',
         loadComponent: () => import('./components/scroll/statistics/statistics.component').then(m => m.StatisticsComponent),
         children: [

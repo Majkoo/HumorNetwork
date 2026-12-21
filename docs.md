@@ -70,6 +70,7 @@ Each view has its own address. You can bookmark it, reload it or use the browser
 | Best predictions | `/stats/predictions` |
 | Best historical matches | `/stats/historical` |
 | Preference matrix | `/stats/preferences` |
+| Danger zone | `/stats/danger-zone` |
 
 With 1–49 measured reactions, **Best predictions** and **Preference matrix** show a reminder that early predictions may be inaccurate. **Best historical matches** explains how a single smile can shift a short ranking. A measured zero counts. Skips without a measurement do not. The reminder disappears at 50 reactions, but prediction accuracy still depends on what the model has seen.
 
@@ -96,6 +97,12 @@ Both lists highlight the first pair and show up to three results initially. Expa
 | Double-click a cell or choose **Play pair** | Opens that exact pair and starts sound when enabled. This works even for a cell marked **—**. |
 
 Each cell shows a **prediction**. Use the **Lower / Higher** legend to interpret colors for this grid. **—** means no prediction is available. **0.00** is a valid score. The selected pair also has a copy-link button.
+
+### Danger zone
+
+Review the number of saved views and measured reactions, then choose **Reset model**. You can cancel or press **Esc** to keep everything. Confirming **Delete model and history** permanently removes the trained model, saved views and reactions from this browser profile. It also clears the rankings and discards any paused pair.
+
+Camera, audio and recommendation settings stay unchanged. Choose **Start scrolling** to begin again. Training resumes after 20 new measured reactions.
 
 ## Playing and sharing a pair
 

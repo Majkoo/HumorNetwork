@@ -6,6 +6,7 @@ import { LogsRepository } from '../repositories/logs.repository';
 export class LogsService {
   private readonly repository = inject(LogsRepository);
   private readonly state = signal<ReactionLogEntry[]>([]);
+  private readonly pendingWrites = new Set<Promise<void>>();
   readonly entries = this.state.asReadonly();
   readonly ready = this.load();
 
@@ -24,10 +25,21 @@ export class LogsService {
 
   async add(entry: ReactionLogEntry): Promise<void> {
     this.state.update(entries => [entry, ...entries]);
+    const write = this.repository.insert(entry);
+    this.pendingWrites.add(write);
     try {
-      await this.repository.insert(entry);
+      await write;
     } catch (error) {
       console.warn('Could not save reaction log', error);
+    } finally {
+      this.pendingWrites.delete(write);
     }
+  }
+
+  async resetLearningData(): Promise<void> {
+    await this.ready;
+    await Promise.allSettled(this.pendingWrites);
+    await this.repository.resetLearningData();
+    this.state.set([]);
   }
 }

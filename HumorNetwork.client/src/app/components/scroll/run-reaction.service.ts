@@ -3,12 +3,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ServedContent } from '../../models/content.model';
 import { ReactionLogEntry } from '../../models/reaction-log-entry.model';
 import { LogsService } from '../../services/logs.service';
+import { MlService } from '../../services/ml.service';
 import { SmileStateService } from '../../services/smile-state.service';
 
 @Injectable()
 export class RunReactionService {
   paused = false;
   private readonly logs = inject(LogsService);
+  private readonly ml = inject(MlService);
+  private readonly session = signal(0);
+  readonly sessionId = this.session.asReadonly();
   private readonly current = signal<{
     content: ServedContent;
     startedAt: string;
@@ -34,6 +38,14 @@ export class RunReactionService {
         this.current.set({ ...active, peakSmile: score });
       }
     });
+  }
+
+  async resetModel(): Promise<void> {
+    await this.ml.reset();
+    // Discard the paused exposure before the old run is destroyed and calls finish().
+    this.current.set(null);
+    this.paused = false;
+    this.session.update(id => id + 1);
   }
 
   start(content: ServedContent): void {
