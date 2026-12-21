@@ -19,6 +19,7 @@
 17. [x] Add an optional camera setup and smile check before each new Scroll session.
 18. Im thinking of renaming /scroll to /feed
 19. Also, I'd like the preliminary scroll setup step to be in a separate route. And the pipeMedia model should start downloading as soon as user in on /scroll (or /feed)
+20. A better name for this app would be "LocalHumorModel" - I think.
 
 Once the app is ready-ish;
 
