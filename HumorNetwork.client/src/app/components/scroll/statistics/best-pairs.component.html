@@ -11,7 +11,7 @@
       </h2>
       @if (pair.count !== null) {
         <span class="detail">
-          {{ (pair.count === 1 ? 'statistics.OneReaction' : 'statistics.Reactions') | translate: { count: pair.count } }}
+          {{ pair.count }} {{ pair.count === 1 ? 'reaction' : 'reactions' }}
         </span>
       } @else if (pair.isNew) {
         <span class="detail new">New pair</span>
@@ -21,7 +21,7 @@
       }
       <strong class="score">
         <span class="visually-hidden">
-          @if (pair.count !== null) { {{ 'statistics.AveragePeak' | translate }} } @else { Predicted smile }
+          @if (pair.count !== null) { Average peak smile } @else { Predicted smile }
         </span>
         {{ pair.score | number:'1.2-2' }} <small>/ {{ maxSmile }}</small>
       </strong>

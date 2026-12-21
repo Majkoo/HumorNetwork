@@ -21,8 +21,7 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
-              "zone.js",
-              "@angular/localize/init"
+              "zone.js"
             ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
@@ -40,58 +39,6 @@
               {
                 "input": "public/styles-external.css",
                 "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/cerulean.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/cosmo.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/flatly.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/journal.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/lumen.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/minty.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/pulse.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/sketchy.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/slate.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/solar.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/spacelab.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/superhero.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/united.scss",
-                "inject": false
               }
             ],
             "stylePreprocessorOptions": {
@@ -101,10 +48,7 @@
                   "global-builtin"
                 ]
               }
-            },
-            "scripts": [
-              "src/app/assets/scripts/alertify.js"
-            ]
+            }
           },
           "configurations": {
             "production": {
@@ -147,21 +91,14 @@
               "hmr": true
             }
           },
-          "defaultConfiguration": "development",
-          "options": {
-            "proxyConfig": "src/proxy.conf.js"
-          }
-        },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n"
+          "defaultConfiguration": "development"
         },
         "test": {
           "builder": "@angular/build:karma",
           "options": {
             "polyfills": [
               "zone.js",
-              "zone.js/testing",
-              "@angular/localize/init"
+              "zone.js/testing"
             ],
             "tsConfig": "tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
@@ -174,58 +111,6 @@
             "styles": [
               {
                 "input": "src/styles.scss"
-              },
-              {
-                "input": "src/app/assets/themes/cerulean.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/cosmo.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/flatly.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/journal.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/lumen.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/minty.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/pulse.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/sketchy.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/slate.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/solar.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/spacelab.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/superhero.scss",
-                "inject": false
-              },
-              {
-                "input": "src/app/assets/themes/united.scss",
-                "inject": false
               }
             ],
             "scripts": [],

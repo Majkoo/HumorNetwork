@@ -17,6 +17,7 @@ To try a comparison, open **Preference matrix**, select two scores in the same r
 | Destination | How to get there | What happens |
 | --- | --- | --- |
 | Home | Brand link or `/` | Opens the landing page. Leaving the Scroll session ends the current exposure. |
+| About | **About** in the Home header or `/about` | Gives a short overview of HumorNetwork and local learning. |
 | Scroll | `/scroll` redirects to `/scroll/run` | Shows one image at a time, with sound when enabled and available. |
 | [Statistics](#statistics) | Header chart, `/stats` or the older `/scroll/stats` link | Opens `/stats/predictions`. Visiting any Statistics view pauses the current run and releases the camera. |
 | [Pair player](#playing-and-sharing-a-pair) | **Play pair**, a matrix double-click or `/pair/{imageId}/{soundId}` | Opens a specific image and sound. Direct visits to the player or Statistics leave the camera off. |
@@ -25,7 +26,7 @@ Use the panel icon beside the chart to open **Settings** and **Data**. On phones
 
 On desktop the panel starts open and can be collapsed independently. An in-app trip to Statistics and back preserves the current item, selected panel tab and desktop panel state. The phone drawer closes on navigation. The camera restarts on return if enabled.
 
-The separate `/about`, `/login` and `/settings` pages belong to the QuickApp template. The Scroll controls described below live in its side panel. Unknown routes offer a link back home.
+Scroll settings live in the side panel. Unknown addresses, including the former `/login` and `/settings` links, redirect to Home.
 
 ## Settings
 

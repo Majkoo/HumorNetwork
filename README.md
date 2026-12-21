@@ -95,7 +95,6 @@ AI performs best when the rules are clear. QuickApp makes the rules boring and o
 - ✅ **Consistent service patterns** - EndpointBase with automatic token refresh
 - ✅ **Structured component architecture** - Standalone components with lazy loading
 - ✅ **Bootstrap 5 theming** - Responsive design out of the box
-- ✅ **Internationalization** - Multi-language support
 - ✅ **Token management** - Automatic refresh token handling
 
 ### Architecture
@@ -265,7 +264,6 @@ Create:
 7. Angular endpoint service (extend EndpointBase)
 8. Angular component with list view
 9. Route configuration with AuthGuard
-10. Translation keys in locale files
 
 Follow the exact patterns from UserAccountController and UserRoleController examples.
 ```

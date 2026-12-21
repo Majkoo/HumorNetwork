@@ -24,17 +24,28 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'QuickApp' title`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.appTitle).toEqual('QuickApp');
-  });
-
-  it('should render Loaded! in a h1 tag', () => {
+  it('links Home, Scroll and About from the public header', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Loaded!');
+    await fixture.componentInstance.router.navigateByUrl('/about');
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(Array.from(root.querySelectorAll<HTMLAnchorElement>('#header a'), a => a.pathname))
+      .toEqual(['/', '/scroll/run', '/about']);
+    expect(root.querySelector('app-about h1')?.textContent).toContain('HumorNetwork');
+  });
+
+  it('redirects old account links and unknown pages to Home', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const router = fixture.componentInstance.router;
+    for (const url of ['/login', '/settings', '/admin']) {
+      await router.navigateByUrl('/about');
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      expect(router.url).withContext(url).toBe('/');
+      expect(fixture.nativeElement.querySelector('app-home')).toBeTruthy();
+    }
   });
 
   it('offers predictions once and leaves the statistics icon available after dismissal', () => {
@@ -95,11 +106,11 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle')).toBeNull();
     expect(header.querySelector('.stats-link')).toBeNull();
-    expect(header.querySelector('.fa-info-circle')).toBeTruthy();
+    expect(header.querySelector('a[href="/about"]')).toBeTruthy();
 
     url.and.returnValue('/scroll/run');
     fixture.detectChanges();
-    expect(header.querySelector('.fa-info-circle')).toBeNull();
+    expect(header.querySelector('a[href="/about"]')).toBeNull();
     const button = header.querySelector<HTMLButtonElement>('.panel-toggle')!;
     expect(button.getAttribute('aria-expanded')).toBe('true');
     button.click();

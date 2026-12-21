@@ -1,7 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
 import { StatisticsPair } from '../../../models/content.model';
 import { MAX_SMILE } from '../../../services/ml/ml-config';
 import { RunReactionService } from '../run-reaction.service';
@@ -10,7 +9,7 @@ import { soundLabel } from './preferences';
 
 @Component({
   selector: 'app-best-pairs',
-  imports: [DecimalPipe, RouterLink, TranslateModule, CopyPairLinkComponent],
+  imports: [DecimalPipe, RouterLink, CopyPairLinkComponent],
   templateUrl: './best-pairs.component.html',
   styleUrl: './best-pairs.component.scss'
 })

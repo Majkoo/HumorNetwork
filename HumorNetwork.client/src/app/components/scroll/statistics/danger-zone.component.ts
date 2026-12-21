@@ -27,7 +27,7 @@ import { StatisticsNavComponent } from './statistics-nav.component';
   `
 })
 export class DangerZoneComponent {
-  private readonly alerts = inject(AlertService);
+  protected readonly alerts = inject(AlertService);
   private readonly reactions = inject(RunReactionService);
   private readonly panel = inject(ScrollPanelService);
   protected readonly entries = inject(LogsService).entries;

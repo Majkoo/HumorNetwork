@@ -6,27 +6,12 @@
 
 import { Injectable } from "@angular/core";
 import { DefaultUrlSerializer, UrlTree } from "@angular/router";
-import { Utilities } from "./utilities";
 
 @Injectable()
 export class LowerCaseUrlSerializer extends DefaultUrlSerializer {
   override parse(url: string): UrlTree {
     // The catalog can contain case-sensitive string IDs.
     if (/^\/pair\//i.test(url)) return super.parse('/pair/' + url.slice(6));
-    const possibleSeparators = /[?;#]/;
-    const indexOfSeparator = url.search(possibleSeparators);
-    let processedUrl: string;
-
-    if (indexOfSeparator > -1) {
-      const separator = url.charAt(indexOfSeparator);
-      const urlParts = Utilities.splitInTwo(url, separator);
-      urlParts.firstPart = urlParts.firstPart.toLowerCase();
-
-      processedUrl = urlParts.firstPart + separator + urlParts.secondPart;
-    } else {
-      processedUrl = url.toLowerCase();
-    }
-
-    return super.parse(processedUrl);
+    return super.parse(url.replace(/^[^?;#]+/, path => path.toLowerCase()));
   }
 }

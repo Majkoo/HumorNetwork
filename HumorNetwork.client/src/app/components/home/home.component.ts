@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { fadeInOut } from '../../services/animations';
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  styleUrl: './home.component.scss',
+  animations: [fadeInOut],
   imports: [RouterLink]
 })
 export class HomeComponent {

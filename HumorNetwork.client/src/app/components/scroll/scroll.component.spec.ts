@@ -4,8 +4,6 @@ import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import en from '../../../../public/locale/en.json';
 import { routes } from '../../app.routes';
 import { CatalogIds, ContentPair } from '../../models/content.model';
 import { LogsRepository } from '../../repositories/logs.repository';
@@ -23,10 +21,6 @@ import { ScrollComponent } from './scroll.component';
 import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.component';
 
 describe('Statistics navigation', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
-  });
-
   it('warns about early predictions until 50 measured reactions, including measured zeros', async () => {
     const image = { id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', vendorUrl: null };
     const sound = { id: 0, name: 'Huh?', url: 'huh.mp3' };
@@ -37,9 +31,6 @@ describe('Statistics navigation', () => {
     TestBed.overrideProvider(ContentServingService, { useValue: {
       bestPairs: async () => [{ image, sound, predictedSmile: 3, seen: true }]
     } });
-    const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', en);
-    translate.use('en');
     const harness = await RouterTestingHarness.create('/stats/predictions');
     harness.fixture.autoDetectChanges();
     await harness.fixture.whenStable();
@@ -49,18 +40,18 @@ describe('Statistics navigation', () => {
     entries.update(logs => [log, ...logs]);
     await harness.fixture.whenStable();
     expect(note()!.querySelector('strong')!.textContent).toBe('1 reaction');
-    expect(note()!.textContent).toContain(en.statistics.EarlyPredictions);
+    expect(note()!.textContent).toContain('With so little data, predictions may be inaccurate.');
 
     entries.update(logs => [...Array(48).fill(log), ...logs]);
     await harness.navigateByUrl('/stats/historical');
     await harness.fixture.whenStable();
     expect(note()!.textContent).toContain('49 reactions');
-    expect(note()!.textContent).toContain(en.statistics.LimitedHistory);
+    expect(note()!.textContent).toContain('With so few reactions, one smile can change the ranking.');
 
     await harness.navigateByUrl('/stats/predictions');
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement!.querySelector('.featured')).not.toBeNull();
-    expect(note()!.textContent).toContain(en.statistics.EarlyPredictions);
+    expect(note()!.textContent).toContain('With so little data, predictions may be inaccurate.');
     entries.update(logs => [log, ...logs]);
     await harness.fixture.whenStable();
     expect(note()).toBeNull();
@@ -300,7 +291,8 @@ describe('Statistics navigation', () => {
     TestBed.overrideProvider(ContentServingService, { useValue: {
       suggest, bestPairs, getImg: () => image, getSound: () => null
     } });
-    const showError = spyOn(TestBed.inject(AlertService), 'showStickyMessage');
+    spyOn(console, 'error');
+    const showError = spyOn(TestBed.inject(AlertService), 'showStickyMessage').and.callThrough();
     const clearHint = spyOn(TestBed.inject(ScrollPanelService), 'resetStatisticsHint');
     const harness = await RouterTestingHarness.create('/stats/danger-zone');
     harness.fixture.autoDetectChanges();
@@ -337,6 +329,7 @@ describe('Statistics navigation', () => {
     expect(dialog.open).toBeFalse();
     expect(showError).toHaveBeenCalledTimes(1);
     expect(showError.calls.mostRecent().args[2]).toBe(MessageSeverity.error);
+    expect(page.querySelector('app-danger-zone [role="alert"]')?.textContent).toContain('Your data is unchanged');
     expect(run()).toBe(previous);
     expect(clearHint).not.toHaveBeenCalled();
     reset.and.resolveTo();
@@ -345,6 +338,7 @@ describe('Statistics navigation', () => {
     await settled();
     expect(dialog.open).toBeFalse();
     expect(clearHint).toHaveBeenCalledTimes(1);
+    expect(page.querySelector('app-danger-zone [role="alert"]')).toBeNull();
     expect(page.querySelector('app-scroll-run')).toBeNull();
     expect(Array.from(page.querySelectorAll('dd'), el => el.textContent)).toEqual(['0', '0']);
     await harness.navigateByUrl('/scroll/run');

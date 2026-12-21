@@ -1,4 +1,4 @@
-1. (low prio). remove i18n completely
+1. [x] Remove i18n and use English throughout the application.
 2. [x] Translate all remaining Polish text in the app into English.
 3. [x] Adapt Scroll for phones with swipe-up navigation and a slide-out Settings and Data drawer.
 4. [x] Animate output weight changes with floating numbers in the Scroll Data network diagram.
@@ -12,6 +12,7 @@
 12. Have a good README.MD, focusing on the same thing as the homepage (see 7)
 13. [x] Document the [user interface](docs.md) and [technical decisions](technical-decisions.md) in English.
 14. [x] Link the development rules from [AGENTS.md](AGENTS.md).
+15. [x] Remove account and admin features, keeping Home, Scroll and About.
 
 Once the app is ready-ish;
 

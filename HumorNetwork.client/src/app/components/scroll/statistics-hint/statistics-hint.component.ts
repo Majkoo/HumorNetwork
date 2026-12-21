@@ -1,11 +1,10 @@
 import { Component, ElementRef, HostListener, inject, input, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
 import { ScrollPanelService } from '../../../services/scroll-panel.service';
 
 @Component({
   selector: 'app-statistics-hint',
-  imports: [RouterLink, TranslateModule],
+  imports: [RouterLink],
   templateUrl: './statistics-hint.component.html',
   styleUrl: './statistics-hint.component.scss'
 })

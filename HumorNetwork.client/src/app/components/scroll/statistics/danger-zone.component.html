@@ -12,6 +12,12 @@
       <h2 id="reset-heading" class="h4 fw-bold">Reset model</h2>
       <p>Delete your trained model and all saved reactions to start learning from scratch.
         <strong>This cannot be undone.</strong></p>
+      @if (!busy && alerts.message(); as alert) {
+        <div role="alert" class="alert alert-danger alert-dismissible">
+          <strong>{{ alert.summary }}</strong> {{ alert.detail }}
+          <button type="button" class="btn-close" aria-label="Dismiss error" (click)="alerts.dismiss()"></button>
+        </div>
+      }
       <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-semibold"
               aria-haspopup="dialog" (click)="confirmation.showModal()">Reset model</button>
     }
@@ -46,7 +52,7 @@
             [disabled]="busy" (click)="confirmation.close()">Cancel</button>
     <button type="button" class="btn btn-danger rounded-pill px-3 fw-semibold"
             [disabled]="busy" (click)="confirm(confirmation)">
-      {{ busy ? 'Resetting…' : 'Delete model and history' }}
+      {{ busy ? alerts.message()?.summary : 'Delete model and history' }}
     </button>
   </div>
 </dialog>

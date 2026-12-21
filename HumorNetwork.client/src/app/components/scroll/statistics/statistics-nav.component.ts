@@ -1,20 +1,19 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-statistics-nav',
-  imports: [RouterLink, RouterLinkActive, TranslateModule],
+  imports: [RouterLink, RouterLinkActive],
   template: `
     <nav aria-label="Statistics view">
       <a routerLink="/stats/predictions" routerLinkActive="active" ariaCurrentWhenActive="page">
-        {{ 'statistics.BestPredictions' | translate }}
+        Best predictions
       </a>
       <a routerLink="/stats/historical" routerLinkActive="active" ariaCurrentWhenActive="page">
-        {{ 'statistics.BestHistoricalMatches' | translate }}
+        Best historical matches
       </a>
       <a routerLink="/stats/preferences" routerLinkActive="active" ariaCurrentWhenActive="page">
-        {{ 'statistics.PreferenceMatrix' | translate }}
+        Preference matrix
       </a>
       <a routerLink="/stats/danger-zone" routerLinkActive="active" ariaCurrentWhenActive="page">
         Danger zone

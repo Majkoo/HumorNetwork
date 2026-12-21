@@ -2,15 +2,13 @@
 @let playing = panel.showingPair;
 @let historyOpen = view() === 'historical';
 @let matrixOpen = view() === 'preferences';
-@let predictionsTitle = 'statistics.BestPredictions' | translate;
-@let historyTitle = 'statistics.BestHistoricalMatches' | translate;
 <div class="stats-view" [class.inactive]="playing" [attr.inert]="playing ? '' : null">
   <header>
     <app-statistics-nav />
-    <h1 id="stats-title">{{ matrixOpen ? 'What works together?' : historyOpen ? historyTitle : predictionsTitle }}</h1>
+    <h1 id="stats-title">{{ matrixOpen ? 'What works together?' : historyOpen ? 'Best historical matches' : 'Best predictions' }}</h1>
     <p class="subtitle">
       @if (historyOpen) {
-        {{ 'statistics.HistorySubtitle' | translate: { max: maxSmile } }}
+        Average peak smile per pair (0–{{ maxSmile }})
       } @else {
         Predicted smile on a scale of 0–{{ maxSmile }}
       }
@@ -23,8 +21,9 @@
           <path d="M12 11v5M12 8h.01" />
         </svg>
         <span>
-          <strong>{{ (stats.count === 1 ? 'statistics.OneReaction' : 'statistics.Reactions') | translate: { count: stats.count } }}</strong>
-          {{ (historyOpen ? 'statistics.LimitedHistory' : 'statistics.EarlyPredictions') | translate }}
+          <strong>{{ stats.count }} {{ stats.count === 1 ? 'reaction' : 'reactions' }}</strong>
+          {{ historyOpen ? 'With so few reactions, one smile can change the ranking.'
+            : 'With so little data, predictions may be inaccurate.' }}
         </span>
       </p>
     }
@@ -54,8 +53,8 @@
         </div>
         <div class="message">
           @if (historyOpen) {
-            <h2>{{ 'statistics.NoMatches' | translate }}</h2>
-            <p>{{ 'statistics.HistoryHint' | translate }}</p>
+            <h2>No measured pairs yet</h2>
+            <p>Scroll with your camera and sound on to record your first reaction to an image and sound together.</p>
           } @else if (ranking.error()) {
             <h2>Predictions are unavailable</h2>
             <p>We couldn’t load the ranking. Your saved reactions are still available.</p>
@@ -74,7 +73,7 @@
           }
           @if (historyOpen || !ranking.error()) {
             <a class="action" routerLink="/scroll/run">
-              {{ 'statistics.ContinueScrolling' | translate }} <span aria-hidden="true">→</span>
+              Continue scrolling <span aria-hidden="true">→</span>
             </a>
           }
         </div>
@@ -96,7 +95,7 @@
             <dd>{{ stats.average | number:'1.1-1' }} <small>/ {{ maxSmile }}</small></dd>
           </div>
         </dl>
-        <p class="small mt-2">{{ 'statistics.PreferenceRanking' | translate }}</p>
+        <p class="small mt-2">Averages based on more reactions carry more weight in the ranking.</p>
       </div>
       @for (group of [{ title: 'Top images', rows: stats.images }, { title: 'Top sounds', rows: stats.sounds }];
             track group.title) {
