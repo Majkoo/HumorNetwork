@@ -1,6 +1,6 @@
 1. (low prio). remove i18n completely
 2. (low prio). remove all polish from the app - translate every text into english
-3. adjust to phone (scroll page - swiping, etc)
+3. [x] Adapt Scroll for phones with swipe-up navigation and a slide-out Settings and Data drawer.
 4. [x] Animate output weight changes with floating numbers in the Scroll Data network diagram.
 5. [x] Make the Statistics sidebar rows more compact so both top lists fit without scrolling on laptop screens.
 6. (low prio). make the UI less vibe-coding looking (needs more specs - a good start is the UI_RULES.md file). Also, I need to dump this ocean od CSS and make the app use just built in classes, & adjust the theme.

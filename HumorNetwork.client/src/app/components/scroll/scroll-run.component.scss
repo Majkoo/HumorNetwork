@@ -22,6 +22,7 @@
 }
 
 .image-host {
+  touch-action: pinch-zoom;
   display: flex;
   flex: 1;
   min-height: 0;
@@ -44,26 +45,49 @@
   color: var(--bs-secondary-color);
 }
 
-.next-button {
+.advance {
   align-self: center;
   margin: 0.75rem 0 1rem;
 }
 
-@media (max-width: 1000px) {
-  .image-browser {
-    padding: 1rem;
-  }
+.swipe-hint { display: none; }
 
-  .image-stage {
-    padding-top: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .image-host img { transform: translateY(calc(-1 * var(--pull))); transition: transform 100ms ease-out; }
+}
+
+@media (max-width: 1000px) {
+  .image-browser { padding: .5rem .75rem var(--bottom-gap); }
+  .image-stage { padding-top: 0; width: 100%; }
+  .advance {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-height: max(4.5rem, var(--preview-width) * .75);
+    margin: .75rem var(--preview-width) 0 0;
+  }
+  .next-button { min-width: 8rem; min-height: 44px; }
+  .swipe-hint {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: .8125rem;
+    i { margin-right: .25rem; }
   }
 }
 
-@media (max-width: 1000px) and (max-height: 550px) {
-  :host-context(.with-hint) {
-    .image-browser { padding-block: .25rem; }
-    .image-stage { flex-direction: row-reverse; gap: .75rem; }
-    .image-host { min-width: 0; }
-    .next-button { margin: 0; }
+@media (max-width: 1000px) and (max-height: 550px) and (orientation: landscape) {
+  .image-stage { flex-direction: row; gap: .75rem; }
+  .image-host { min-width: 0; }
+  .advance {
+    align-self: flex-end;
+    margin: 0;
+    width: max(8rem, var(--preview-width));
+  }
+  // The first-training hint leaves too little height to stack Next below the camera.
+  :host-context(.with-hint) .image-stage {
+    flex-direction: row-reverse;
+    padding-right: var(--preview-width);
   }
 }

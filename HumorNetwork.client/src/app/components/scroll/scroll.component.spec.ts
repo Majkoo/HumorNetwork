@@ -320,11 +320,11 @@ describe('Statistics navigation', () => {
     harness.routeDebugElement!.injector.get(SmileStateService).update(1, 1);
     await harness.navigateByUrl('/stats/predictions');
     await settled();
-    expect(page.querySelector('app-danger-zone, dialog')).toBeNull();
+    expect(page.querySelector('app-danger-zone, dialog[open]')).toBeNull();
     page.querySelector<HTMLAnchorElement>('nav a[href="/stats/danger-zone"]')!.click();
     await settled();
     const launch = page.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!;
-    const dialog = page.querySelector<HTMLDialogElement>('dialog')!;
+    const dialog = page.querySelector<HTMLDialogElement>('app-danger-zone dialog')!;
     launch.click();
     expect(dialog.open).toBeTrue();
     dialog.querySelector('button')!.click();
@@ -354,7 +354,65 @@ describe('Statistics navigation', () => {
     expect(insert).not.toHaveBeenCalled();
   });
 
+  it('keeps the phone drawer separate from desktop and closes it on navigation without advancing', async () => {
+    const screen = window.matchMedia('all');
+    spyOn(window, 'matchMedia').and.returnValue(screen);
+    const suggest = jasmine.createSpy().and.resolveTo({
+      imageId: 7, soundId: null, baselineSmile: 2, predictedSmile: 2, predictor: 'baseline', strategy: 'discovery'
+    });
+    const insert = jasmine.createSpy();
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [provideRouter(routes), { provide: LogsRepository, useValue: { read: async () => [], insert } }]
+    });
+    TestBed.overrideProvider(ScrollSettingsService, { useValue: {
+      video: () => ({ cameraEnabled: false }), audio: () => ({ volume: 0 }),
+      recommendations: () => ({ explorationRate: .45, targetSmile: null })
+    } });
+    TestBed.overrideProvider(ContentServingService, { useValue: {
+      suggest, getSound: () => null,
+      getImg: () => ({ id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' })
+    } });
+    const harness = await RouterTestingHarness.create('/scroll/run');
+    harness.fixture.autoDetectChanges();
+    const settled = () => harness.fixture.whenStable();
+    await settled();
+    const page = harness.routeNativeElement!;
+    const panel = TestBed.inject(ScrollPanelService);
+    const drawer = () => page.querySelector<HTMLDialogElement>('app-scroll-side-panel dialog')!;
+    expect(panel.open()).toBeFalse();
+    panel.toggle();
+    await settled();
+    expect(drawer().open).toBeTrue();
+    drawer().querySelector<HTMLButtonElement>('.panel-switcher button:nth-child(2)')!.click();
+    drawer().querySelector<HTMLButtonElement>('.backdrop')!.click();
+    await settled();
+    expect(drawer().open).toBeFalse();
+    panel.toggle();
+    await settled();
+    expect(drawer().querySelector('app-panel-data-view')).not.toBeNull();
+    drawer().querySelector<HTMLButtonElement>('.close-drawer')!.click();
+    await settled();
+    expect(panel.open()).toBeFalse();
+    screen.dispatchEvent(new MediaQueryListEvent('change', { matches: false }));
+    await settled();
+    expect(panel.open()).toBeTrue();
+    expect(drawer()).toBeNull();
+    screen.dispatchEvent(new MediaQueryListEvent('change', { matches: true }));
+    await settled();
+    expect(panel.open()).toBeFalse();
+    panel.toggle();
+    await settled();
+    await harness.navigateByUrl('/stats/historical');
+    await settled();
+    expect(drawer().open).toBeFalse();
+    expect(suggest).toHaveBeenCalledTimes(1);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
   it('starts on demand and preserves the same run and panel for a round trip', async () => {
+    const desktop = window.matchMedia('not all');
+    spyOn(window, 'matchMedia').and.returnValue(desktop);
     const insert = jasmine.createSpy('insert');
     const training = signal<ReturnType<MlService['training']>>({ phase: 'warmup', samples: 2, pending: 2 });
     const suggest = jasmine.createSpy('suggest').and.resolveTo({

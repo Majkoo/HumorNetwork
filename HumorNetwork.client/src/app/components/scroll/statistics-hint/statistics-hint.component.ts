@@ -16,6 +16,7 @@ export class StatisticsHintComponent implements OnDestroy {
 
   @HostListener('document:keydown.escape')
   protected dismiss(click?: MouseEvent): void {
+    if (this.panel.mobile() && this.panel.open()) return;
     if (!click?.detail && this.host.contains(this.host.ownerDocument.activeElement)) {
       this.anchor().focus({ preventScroll: true });
     }

@@ -89,17 +89,15 @@ main {
 }
 
 @media (max-width: 1000px) {
-  .scroll-run-header { padding-right: 108px; }
-  .panel-toggle svg { transform: rotate(90deg); }
-
-  // Give the hint its own row so it cannot cover the image or the camera on narrow screens.
-  .app-container:has(app-statistics-hint) {
+  // Keep the header and optional Statistics hint above the available image area.
+  .app-container:has(.scroll-run-header) {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - #{$footerHeight});
+    height: 100dvh;
+    overflow: hidden;
     #header.scroll-run-header {
       position: relative;
-      padding: .5rem 0 0;
+      padding: .5rem 0;
       > div { flex-wrap: wrap; }
       .navbar-brand { margin-inline-end: auto; }
     }
@@ -111,6 +109,10 @@ main {
 
 @media (max-width: 420px) {
   #header.stats-header .navbar-brand span { display: none; }
+}
+
+@media (max-width: 350px) {
+  #header.scroll-run-header .navbar-brand { font-size: 1rem; margin-right: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

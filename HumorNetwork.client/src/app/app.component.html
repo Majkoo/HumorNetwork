@@ -40,6 +40,7 @@
             </svg>
           </a>
           <button type="button" class="panel-toggle" aria-controls="scroll-side-panel"
+                  [attr.aria-haspopup]="scrollPanel.mobile() ? 'dialog' : null"
                   [attr.aria-expanded]="panelOpen" [attr.aria-label]="label" [title]="label"
                   (click)="scrollPanel.toggle()">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"

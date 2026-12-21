@@ -15,6 +15,8 @@ export class ScrollRunComponent implements OnInit {
   private readonly audio = inject(AudioPlaybackService);
   private readonly reactions = inject(RunReactionService);
   private loadedWhilePaused = false;
+  private swipeStart?: Touch;
+  protected readonly pull = signal(0);
 
   readonly current = signal<ServedContent | null>(null);
   readonly loading = signal(false);
@@ -24,8 +26,10 @@ export class ScrollRunComponent implements OnInit {
   @Input() set paused(value: boolean) {
     if (this.reactions.paused === value) return;
     this.reactions.paused = value;
-    if (value) this.audio.pause();
-    else void this.resume();
+    if (value) {
+      this.cancelSwipe();
+      this.audio.pause();
+    } else void this.resume();
   }
 
   constructor() {
@@ -54,6 +58,7 @@ export class ScrollRunComponent implements OnInit {
 
   async next(): Promise<void> {
     if (this.reactions.paused || this.loading()) return;
+    this.cancelSwipe();
     this.reactions.finish();
     this.audio.stop();
     this.loading.set(true);
@@ -73,6 +78,40 @@ export class ScrollRunComponent implements OnInit {
     }
   }
 
+  protected startSwipe(event: TouchEvent): void {
+    this.cancelSwipe();
+    if (event.touches.length === 1 && !this.reactions.paused && !this.loading()) {
+      this.swipeStart = event.touches[0];
+    }
+  }
+
+  protected moveSwipe(event: TouchEvent): void {
+    if (!this.swipeStart) return;
+    if (event.touches.length !== 1) return this.cancelSwipe();
+    const distance = this.swipeDistance(event.touches[0]);
+    // Keep the browser from treating a quick flick as momentum scrolling and swallowing the next tap.
+    if (distance > 0 && event.cancelable) event.preventDefault();
+    this.pull.set(Math.min(72, distance / 2));
+  }
+
+  protected endSwipe(event: TouchEvent): void {
+    const advance = !event.touches.length && this.swipeDistance(event.changedTouches[0]) >= 56;
+    this.cancelSwipe();
+    if (advance) void this.next();
+  }
+
+  protected cancelSwipe(): void {
+    this.swipeStart = undefined;
+    this.pull.set(0);
+  }
+
+  private swipeDistance(touch: Touch): number {
+    const start = this.swipeStart;
+    if (!start || touch.identifier !== start.identifier) return 0;
+    const up = start.clientY - touch.clientY;
+    return up > Math.abs(touch.clientX - start.clientX) * 1.5 ? up : 0;
+  }
+
   @HostListener('document:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
     if (this.reactions.paused || event.code !== 'Space' || event.repeat || !this.current() ||
@@ -80,7 +119,7 @@ export class ScrollRunComponent implements OnInit {
 
     const target = event.target;
     if (target instanceof HTMLElement &&
-        target.closest('button, input, textarea, select, a, [contenteditable], [role="button"]')) return;
+        target.closest('dialog, button, input, textarea, select, a, [contenteditable], [role="button"]')) return;
 
     event.preventDefault();
     void this.next();

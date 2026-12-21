@@ -53,6 +53,45 @@ describe('Scroll content and reaction collection', () => {
     return component.current()!;
   }
 
+  it('advances once per upward swipe and ignores short, sideways, downward and interrupted gestures', async () => {
+    fixture.detectChanges();
+    http.expectOne(environment.cdnUrl + '/images.json').flush([{ id: 8, 'img-url': '/a.jpg' }]);
+    http.expectOne(environment.cdnUrl + '/sounds.json').flush([]);
+    await fixture.whenStable();
+    const stage = fixture.nativeElement.querySelector('.image-host') as HTMLElement;
+    const touch = (x: number, y: number, identifier = 1) =>
+      new Touch({ target: stage, identifier, clientX: x, clientY: y });
+    const start = () => stage.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(120, 300)] }));
+    const end = (x: number, y: number) =>
+      stage.dispatchEvent(new TouchEvent('touchend', { changedTouches: [touch(x, y)] }));
+    const advance = spyOn(component, 'next').and.callThrough();
+    start();
+    end(120, 280);
+    start();
+    end(225, 220);
+    start();
+    end(120, 410);
+    start();
+    stage.dispatchEvent(new TouchEvent('touchcancel'));
+    end(120, 100);
+    start();
+    stage.dispatchEvent(new TouchEvent('touchmove', { touches: [touch(120, 220), touch(200, 200, 2)] }));
+    end(120, 100);
+    expect(advance).not.toHaveBeenCalled();
+
+    start();
+    const move = new TouchEvent('touchmove', { cancelable: true, touches: [touch(130, 200)] });
+    stage.dispatchEvent(move);
+    expect(move.defaultPrevented).toBeTrue();
+    end(143, 125);
+    expect(advance).toHaveBeenCalledTimes(1);
+    await advance.calls.mostRecent().returnValue;
+    start();
+    component.paused = true;
+    end(120, 100);
+    expect(advance).toHaveBeenCalledTimes(1);
+  });
+
   it('resolves both assets from one suggestion and measures only after image load', async () => {
     const content = await load();
     expect(content.image.url).toBe(environment.cdnUrl + '/a.jpg');

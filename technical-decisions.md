@@ -79,7 +79,9 @@ The distinction matters when the image changes. A new measurement window must wa
 
 [ScrollSettingsService](HumorNetwork.client/src/app/services/scroll-settings.service.ts) exposes signals for recommendations, audio and video. It validates saved values field by field and writes `humorNetwork.scrollSettings` to localStorage. Defaults include 20% volume, volume leveling, all video switches enabled, 45% exploration and no target. The last audible level makes unmuting reversible.
 
-[ScrollPanelService](HumorNetwork.client/src/app/services/scroll-panel.service.ts) keeps panel expansion in memory. The first successful training can offer a Statistics hint. `humorNetwork.statisticsHintSeen` is set on display so that navigating away consumes the hint too. A blocked localStorage write leaves controls usable in memory.
+[ScrollPanelService](HumorNetwork.client/src/app/services/scroll-panel.service.ts) tracks the desktop sidebar and mobile drawer separately. At widths up to 1000 CSS pixels the same controls open in a native modal dialog for focus management and background isolation. Navigation and breakpoint changes close the drawer. An upward one-finger swipe on the image uses the same `next()` path as the button and Space, so it finishes the same reaction window exactly once.
+
+The first successful training can offer a Statistics hint. `humorNetwork.statisticsHintSeen` is set on display so that navigating away consumes the hint too. A blocked localStorage write leaves controls usable in memory.
 
 ### D-009 — Preserve the run across Statistics and replay
 

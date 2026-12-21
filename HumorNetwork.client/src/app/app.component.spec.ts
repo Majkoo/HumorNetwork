@@ -66,6 +66,8 @@ describe('AppComponent', () => {
   });
 
   it('dismisses the hint with Escape even with storage disabled and the panel closed', () => {
+    const desktop = window.matchMedia('not all');
+    spyOn(window, 'matchMedia').and.returnValue(desktop);
     const fixture = TestBed.createComponent(AppComponent);
     spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/scroll/run');
     const panel = TestBed.inject(ScrollPanelService);
@@ -85,6 +87,8 @@ describe('AppComponent', () => {
   });
 
   it('keeps the statistics link beside the toggle even when the sidebar is collapsed', () => {
+    const desktop = window.matchMedia('not all');
+    spyOn(window, 'matchMedia').and.returnValue(desktop);
     const fixture = TestBed.createComponent(AppComponent);
     const url = spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/');
     const header = fixture.nativeElement.querySelector('#header') as HTMLElement;

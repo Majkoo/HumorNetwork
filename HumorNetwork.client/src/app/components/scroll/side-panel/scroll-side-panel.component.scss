@@ -4,8 +4,6 @@
   transition: transform var(--panel-motion), visibility var(--panel-motion);
 }
 
-:host([inert]) { visibility: hidden; }
-
 @media (min-width: 1001px) {
   :host {
     position: fixed;
@@ -16,11 +14,12 @@
     width: var(--scroll-sidebar-width);
   }
 
-  :host([inert]) { transform: translateX(100%); }
+  :host([inert]) { visibility: hidden; transform: translateX(100%); }
   .panel-switcher { margin-right: 108px; }
 }
 
 .panel {
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -37,10 +36,55 @@
 }
 
 @media (max-width: 1000px) {
-  :host { height: min(48dvh, 26rem); }
+  :host { position: absolute; }
+  dialog {
+    --drawer-width: min(24rem, 100% - 2.5rem);
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    background: transparent;
+    transition: display var(--panel-motion) allow-discrete, overlay var(--panel-motion) allow-discrete;
+    &::backdrop {
+      background: rgb(10 9 25 / 50%);
+      opacity: 0;
+      transition: opacity var(--panel-motion), display var(--panel-motion) allow-discrete, overlay var(--panel-motion) allow-discrete;
+    }
+    &[open]::backdrop { opacity: 1; }
+    &[open] .panel { transform: translateX(0); }
+  }
+  .backdrop {
+    position: absolute;
+    inset: 0 var(--drawer-width) 0 0;
+    border: 0;
+    background: transparent;
+  }
   .panel {
-    padding-block: .75rem !important;
-    .panel-content { margin-top: .75rem !important; }
+    position: relative;
+    width: var(--drawer-width);
+    margin-left: auto;
+    padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+    transform: translateX(100%);
+    transition: transform var(--panel-motion);
+  }
+  .close-drawer {
+    position: absolute;
+    top: max(1rem, env(safe-area-inset-top));
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+  }
+  .panel-switcher { margin-right: 3.25rem; }
+  .panel-content { overscroll-behavior: contain; }
+  @starting-style {
+    dialog[open] .panel { transform: translateX(100%); }
+    dialog[open]::backdrop { opacity: 0; }
   }
 }
 

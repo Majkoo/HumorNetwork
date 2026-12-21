@@ -1,6 +1,8 @@
 <section class="image-browser" aria-label="Obrazy i dźwięki">
   <div class="image-stage">
-    <div class="image-host">
+    <div class="image-host" [style.--pull.px]="pull()"
+         (touchstart)="startSwipe($event)" (touchmove)="moveSwipe($event)"
+         (touchend)="endSwipe($event)" (touchcancel)="cancelSwipe()">
       @if (loading()) {
         <p class="load-status" role="status">Dobieranie treści…</p>
       }
@@ -21,7 +23,10 @@
       }
     </div>
 
-    <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold next-button" (click)="next()"
-            [disabled]="loading()">Next</button>
+    <div class="advance">
+      <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold next-button" (click)="next()"
+              [disabled]="loading()">Next</button>
+      <span class="swipe-hint"><i class="fa fa-arrow-up" aria-hidden="true"></i> Swipe up</span>
+    </div>
   </div>
 </section>

@@ -1,7 +1,7 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { filter, fromEvent, map } from 'rxjs';
 
 const hintKey = 'humorNetwork.statisticsHintSeen';
 type StatisticsView = 'predictions' | 'historical' | 'preferences';
@@ -9,8 +9,17 @@ type StatisticsView = 'predictions' | 'historical' | 'preferences';
 @Injectable({ providedIn: 'root' })
 export class ScrollPanelService {
   private readonly router = inject(Router);
+  private readonly narrowScreen = window.matchMedia('(max-width: 1000px)');
+  readonly mobile = toSignal(fromEvent<MediaQueryListEvent>(this.narrowScreen, 'change').pipe(
+    map(event => event.matches)
+  ), { initialValue: this.narrowScreen.matches });
   private readonly expanded = signal(true);
-  readonly open = this.expanded.asReadonly();
+  // A modal must never follow the user to another route or replace the desktop preference.
+  private readonly drawer = linkedSignal({
+    source: () => [this.mobile(), this.router.lastSuccessfulNavigation()],
+    computation: () => false
+  });
+  readonly open = computed(() => this.mobile() ? this.drawer() : this.expanded());
   private readonly hintVisible = signal(false);
   readonly statisticsHintVisible = this.hintVisible.asReadonly();
   private hintOffered = false;
@@ -34,7 +43,12 @@ export class ScrollPanelService {
   }
 
   toggle(): void {
-    this.expanded.update(open => !open);
+    const state = this.mobile() ? this.drawer : this.expanded;
+    state.update(open => !open);
+  }
+
+  closeDrawer(): void {
+    this.drawer.set(false);
   }
 
   offerStatisticsHint(): void {

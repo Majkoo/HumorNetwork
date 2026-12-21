@@ -6,7 +6,7 @@ HumorNetwork pairs an image with a sound and learns which combinations tend to m
 
 1. On the home page, choose **Check it out**. You can also open `/scroll/run` directly. No sign-in is required.
 2. Allow camera access if you want to measure reactions. Keep your face in view and wait for the **SMILE** meter to appear. You can still browse with the camera off.
-3. Choose **Next** or press **Space** to finish the current image and load another. Space leaves focused controls such as buttons and sliders alone.
+3. Swipe up over the image, choose **Next** or press **Space** to finish the current image and load another. Short drags, horizontal swipes and two-finger gestures leave the current pair in place. Space leaves focused controls such as buttons and sliders alone.
 4. Open **Data** in the side panel to compare the prediction with your strongest smile so far. The first training run needs **20 completed, measured reactions**. Twenty clicks alone may produce fewer samples.
 5. Choose the **Statistics** bar chart in the header. After the first training run, a one-time **View predictions** hint also points here. Close it with the × button or **Esc**.
 
@@ -21,7 +21,9 @@ To try a comparison, open **Preference matrix**, select two scores in the same r
 | [Statistics](#statistics) | Header chart, `/stats` or the older `/scroll/stats` link | Opens `/stats/predictions`. Visiting any Statistics view pauses the current run and releases the camera. |
 | [Pair player](#playing-and-sharing-a-pair) | **Play pair**, a matrix double-click or `/pair/{imageId}/{soundId}` | Opens a specific image and sound. Direct visits to the player or Statistics leave the camera off. |
 
-Use the panel icon beside the chart to collapse or reopen the side panel. The chart stays available. On narrow screens the panel sits below the image. An in-app trip to Statistics and back preserves the current item, the selected panel tab and the panel's open or closed state. The camera restarts on return if enabled.
+Use the panel icon beside the chart to open **Settings** and **Data**. On phones the panel starts closed and slides in from the right. Tap **×**, tap the dimmed area or press **Esc** to close it. Scrolling inside the drawer leaves the current pair in place.
+
+On desktop the panel starts open and can be collapsed independently. An in-app trip to Statistics and back preserves the current item, selected panel tab and desktop panel state. The phone drawer closes on navigation. The camera restarts on return if enabled.
 
 The separate `/about`, `/login` and `/settings` pages belong to the QuickApp template. The Scroll controls described below live in its side panel. Unknown routes offer a link back home.
 
