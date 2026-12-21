@@ -3,7 +3,7 @@
 3. [x] Adapt Scroll for phones with swipe-up navigation and a slide-out Settings and Data drawer.
 4. [x] Animate output weight changes with floating numbers in the Scroll Data network diagram.
 5. [x] Make the Statistics sidebar rows more compact so both top lists fit without scrolling on laptop screens.
-6. (low prio). make the UI less vibe-coding looking (needs more specs - a good start is the UI_RULES.md file). Also, I need to dump this ocean od CSS and make the app use just built in classes, & adjust the theme.
+6. (low prio). make the UI less vibe-coding looking (needs more specs - a good start is the UI_RULES.md file). Also, I need to dump this ocean od CSS and make the app use just built in bootstrap classes, & adjust the theme.
 7. make a homepage - that explains the application, with an extra effort highlighting that everything happens on the clients side, including model storage. This should be readable to both technical and non technical people - recruiters should know whats going on in this app. Focus: Transparency, app goal, readibility. Maybe some demo on the homepage or so.
 8. [x] Reset the local model and reaction history from the Danger zone page in Statistics.
 9. [x] Warn users in Statistics when there are too few measured reactions for reliable predictions.
