@@ -22,6 +22,7 @@
 20. A better name for this app would be "LocalHumorModel" - I think.
 21. [x] Replace vague scrolling prompts with clear instructions for teaching the model and opening the feed.
 22. [x] Use Bootstrap Toast for the one-time Data tip and reuse Bootstrap navigation, progress bars, alerts and close buttons.
+23. [x] Use Bootstrap Offcanvas for the mobile sidebar and Bootstrap Modal for model reset confirmation.
 
 Once the app is ready-ish;
 

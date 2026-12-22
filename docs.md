@@ -105,7 +105,7 @@ Each cell shows a **prediction**. Use the **Lower / Higher** legend to interpret
 
 ### Danger zone
 
-Review the number of saved views and measured reactions, then choose **Reset model**. You can cancel or press **Esc** to keep everything. Confirming **Delete model and history** permanently removes the trained model, saved views and reactions from this browser profile. It also clears the rankings and discards any paused pair.
+Review the number of saved views and measured reactions, then choose **Reset model**. Before confirming, choose **Cancel**, press **Esc** or click outside the dialog to keep everything. Once the reset starts, the dialog stays open until it finishes. Confirming **Delete model and history** permanently removes the trained model, saved views and reactions from this browser profile. It also clears the rankings and discards any paused pair.
 
 Camera, audio and recommendation settings stay unchanged. Choose **Open feed** to begin again. Training resumes after 20 new measured reactions.
 

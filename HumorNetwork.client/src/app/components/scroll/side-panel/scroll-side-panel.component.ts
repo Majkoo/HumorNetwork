@@ -25,6 +25,12 @@ export class ScrollSidePanelComponent {
     this.panel.dataOpened();
   }
 
+  protected onHide(event: Event, drawer: HTMLElement): void {
+    this.panel.closeDrawer();
+    // A quick backdrop tap must let Bootstrap finish activating the focus trap before hiding.
+    if (drawer.classList.contains('showing')) event.preventDefault();
+  }
+
   constructor() {
     afterRenderEffect(onCleanup => {
       const element = this.drawer()?.nativeElement;
@@ -56,10 +62,11 @@ export class ScrollSidePanelComponent {
     });
 
     afterRenderEffect(() => {
+      const open = this.panel.open();
       const drawer = this.offcanvas();
       const element = this.drawer()?.nativeElement;
       if (!drawer || !element || element.matches('.showing, .hiding')) return;
-      if (this.panel.open()) drawer.show();
+      if (open) drawer.show();
       else drawer.hide();
     });
   }

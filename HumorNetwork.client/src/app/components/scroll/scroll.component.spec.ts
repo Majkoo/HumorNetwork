@@ -551,7 +551,9 @@ describe('Feed and Statistics navigation', () => {
     confirm.click();
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(dialog.classList.contains('show')).toBeTrue();
+    const hidden = new Promise(resolve => dialog.addEventListener('hidden.bs.modal', resolve, { once: true }));
     finish();
+    await hidden;
     await settled();
     expect(dialog.classList.contains('show')).toBeFalse();
     expect(clearHint).toHaveBeenCalledTimes(1);
@@ -586,7 +588,15 @@ describe('Feed and Statistics navigation', () => {
     } });
     const harness = await RouterTestingHarness.create('/feed');
     harness.fixture.autoDetectChanges();
-    const settled = () => harness.fixture.whenStable();
+    const settled = async () => {
+      await harness.fixture.whenStable();
+      const drawer = harness.routeNativeElement!.querySelector('.offcanvas');
+      if (drawer?.matches('.showing, .hiding')) {
+        const event = drawer.classList.contains('showing') ? 'shown' : 'hidden';
+        await new Promise(resolve => drawer.addEventListener(event + '.bs.offcanvas', resolve, { once: true }));
+        await harness.fixture.whenStable();
+      }
+    };
     await settled();
     const page = harness.routeNativeElement!;
     expect(page.querySelector('app-scroll-run')).toBeNull();

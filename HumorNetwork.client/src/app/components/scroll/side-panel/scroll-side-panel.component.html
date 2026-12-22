@@ -1,6 +1,6 @@
 @if (panel.mobile()) {
   <div #drawer class="offcanvas offcanvas-end border-0 bg-dark" tabindex="-1" aria-label="Settings and data"
-       (hide.bs.offcanvas)="panel.closeDrawer()">
+       (hide.bs.offcanvas)="onHide($event, drawer)">
     <ng-container *ngTemplateOutlet="content" />
   </div>
 } @else {
