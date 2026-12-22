@@ -21,7 +21,7 @@ export class ContentServingService {
   private ids?: Promise<CatalogIds>;
 
   private catalogIds(): Promise<CatalogIds> {
-    // Statistics and an in-flight Scroll request share the exact same ID ordering.
+    // Statistics and an in-flight Feed request share the exact same ID ordering.
     return this.ids ??= this.api.loadCatalog().then(catalog => {
       if (!catalog.images.size) throw new Error('Empty image catalog');
       this.catalog = catalog;

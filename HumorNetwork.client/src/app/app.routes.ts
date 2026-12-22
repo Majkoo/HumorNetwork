@@ -14,14 +14,17 @@ export const routes: Routes = [
     title: 'Home'
   },
   { path: 'stats', redirectTo: 'stats/predictions', pathMatch: 'full' },
+  { path: 'feed/stats', redirectTo: 'stats/predictions', pathMatch: 'full' },
+  // Preserve old bookmarks without creating another feed session.
   { path: 'scroll/stats', redirectTo: 'stats/predictions', pathMatch: 'full' },
   {
-    // Keep the paused run and its local services alive across Scroll, Statistics and playback.
+    // Keep the paused run and its local services alive across Feed, Statistics and playback.
     path: '',
     loadComponent: () => import('./components/scroll/scroll.component').then(m => m.ScrollComponent),
     children: [
-      { path: 'scroll', redirectTo: 'scroll/run', pathMatch: 'full' },
-      { path: 'scroll/run', children: [], title: 'Scroll' },
+      { path: 'scroll', redirectTo: 'feed', pathMatch: 'full' },
+      { path: 'scroll/run', redirectTo: 'feed', pathMatch: 'full' },
+      { path: 'feed', children: [], title: 'Feed' },
       {
         path: 'stats/danger-zone',
         loadComponent: () => import('./components/scroll/statistics/danger-zone.component').then(m => m.DangerZoneComponent),

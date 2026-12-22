@@ -22,6 +22,23 @@ import { CameraPreviewComponent } from '../controls/camera-preview/camera-previe
 import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.component';
 
 describe('Statistics navigation', () => {
+  it('redirects existing bookmarks to the canonical feed and statistics routes', async () => {
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [provideRouter(routes), provideNoopAnimations(),
+        { provide: LogsRepository, useValue: { read: async () => [] } }]
+    });
+    const harness = await RouterTestingHarness.create();
+    const router = TestBed.inject(Router);
+    for (const url of ['/scroll', '/scroll/run']) {
+      await harness.navigateByUrl(url);
+      expect(router.url).withContext(url).toBe('/feed');
+      expect(harness.routeNativeElement?.querySelector('#setup-title')).toBeTruthy();
+    }
+    await harness.navigateByUrl('/feed/stats');
+    expect(router.url).toBe('/stats/predictions');
+  });
+
   it('waits for consent and a measured face, then keeps the same camera without logging practice', async () => {
     const insert = jasmine.createSpy();
     const suggest = jasmine.createSpy().and.resolveTo({ imageId: 7, soundId: null });
@@ -39,7 +56,7 @@ describe('Statistics navigation', () => {
       suggest, getSound: () => null,
       getImg: () => ({ id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' })
     } });
-    const harness = await RouterTestingHarness.create('/scroll');
+    const harness = await RouterTestingHarness.create('/feed');
     harness.fixture.autoDetectChanges();
     await harness.fixture.whenStable();
     const page = harness.routeDebugElement!;
@@ -49,7 +66,7 @@ describe('Statistics navigation', () => {
     expect(start).not.toHaveBeenCalled();
     expect(suggest).not.toHaveBeenCalled();
     primary().click();
-    preview.isActive = true;
+    preview.stage.set('ready');
     harness.detectChanges();
     expect(primary().disabled).toBeTrue();
     page.injector.get(SmileStateService).update(0, 0);
@@ -101,7 +118,7 @@ describe('Statistics navigation', () => {
     expect(note()).toBeNull();
   });
 
-  it('opens historical matches directly without starting Scroll or ranking the catalog', async () => {
+  it('opens historical matches directly without starting Feed or ranking the catalog', async () => {
     const log = {
       imageId: 7, imageUrl: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',
       soundId: 0, soundName: 'Huh?', peakSmile: 4
@@ -348,8 +365,9 @@ describe('Statistics navigation', () => {
     expect(bestPairs).not.toHaveBeenCalled();
     expect(suggest).not.toHaveBeenCalled();
 
+    spyOn(CameraPreviewComponent.prototype, 'startCamera').and.resolveTo();
     TestBed.inject(ScrollPanelService).runStarted.set(true);
-    await harness.navigateByUrl('/scroll/run');
+    await harness.navigateByUrl('/feed');
     await settled();
     const run = () => harness.routeDebugElement!.query(By.directive(ScrollRunComponent)).componentInstance as ScrollRunComponent;
     const previous = run();
@@ -386,7 +404,7 @@ describe('Statistics navigation', () => {
     expect(page.querySelector('app-danger-zone [role="alert"]')).toBeNull();
     expect(page.querySelector('app-scroll-run')).toBeNull();
     expect(Array.from(page.querySelectorAll('dd'), el => el.textContent)).toEqual(['0', '0']);
-    await harness.navigateByUrl('/scroll/run');
+    await harness.navigateByUrl('/feed');
     await settled();
     expect(run()).not.toBe(previous);
     expect(suggest).toHaveBeenCalledTimes(2);
@@ -412,16 +430,20 @@ describe('Statistics navigation', () => {
       suggest, getSound: () => null,
       getImg: () => ({ id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' })
     } });
-    const harness = await RouterTestingHarness.create('/scroll/run');
+    const harness = await RouterTestingHarness.create('/feed');
     harness.fixture.autoDetectChanges();
     const settled = () => harness.fixture.whenStable();
     await settled();
     const page = harness.routeNativeElement!;
     expect(page.querySelector('app-scroll-run')).toBeNull();
     expect(suggest).not.toHaveBeenCalled();
-    page.querySelector<HTMLButtonElement>('.btn-outline-dark')!.click();
+    const preview = harness.routeDebugElement!.query(By.directive(CameraPreviewComponent)).componentInstance as CameraPreviewComponent;
+    preview.stage.set('ready');
+    harness.routeDebugElement!.injector.get(SmileStateService).update(0, 0);
+    harness.detectChanges();
+    page.querySelector<HTMLButtonElement>('button.btn-dark')!.click();
     await settled();
-    expect(page.querySelector('app-camera-preview')).toBeNull();
+    expect(page.querySelector('app-camera-preview')).not.toBeNull();
     const panel = TestBed.inject(ScrollPanelService);
     const drawer = () => page.querySelector<HTMLDialogElement>('app-scroll-side-panel dialog')!;
     expect(panel.open()).toBeFalse();
@@ -491,8 +513,9 @@ describe('Statistics navigation', () => {
     expect(suggest).not.toHaveBeenCalled();
     expect(page.queryAll(By.css('dd')).map(el => el.nativeElement.textContent)).toEqual(['2', '2.0 / 5']);
 
+    spyOn(CameraPreviewComponent.prototype, 'startCamera').and.resolveTo();
     TestBed.inject(ScrollPanelService).runStarted.set(true);
-    await harness.navigateByUrl('/scroll/run');
+    await harness.navigateByUrl('/feed');
     await settled();
     const run = page.query(By.directive(ScrollRunComponent)).componentInstance as ScrollRunComponent;
     const side = page.query(By.directive(ScrollSidePanelComponent)).componentInstance as ScrollSidePanelComponent;
@@ -516,7 +539,7 @@ describe('Statistics navigation', () => {
     await harness.navigateByUrl('/stats/historical');
     expect(page.query(By.css('.scroll-page')).nativeElement.hidden).toBeTrue();
     smile.update(1, 1);
-    await harness.navigateByUrl('/scroll/run');
+    await harness.navigateByUrl('/feed');
     await settled();
     expect(page.query(By.directive(ScrollRunComponent)).componentInstance).toBe(run);
     expect(run.current()).toBe(content);

@@ -33,7 +33,7 @@ export async function rankPairs(history: ReactionHistory, trainedThrough: string
       batch.push({ imageId, soundId });
       if (batch.length < batchSize) continue;
       scoreBatch();
-      // Let the user return to Scroll even on a large profile and a CPU-only backend.
+      // Let the user return to Feed even on a large profile and a CPU-only backend.
       if (performance.now() - lastYield >= 16) {
         await new Promise(resolve => setTimeout(resolve, 0));
         if (signal.aborted) return [];

@@ -13,7 +13,7 @@ import { AudioPlaybackService } from './audio-settings/audio-playback.service';
 import { ScrollRunComponent } from './scroll-run.component';
 import { RunReactionService } from './run-reaction.service';
 
-describe('Scroll content and reaction collection', () => {
+describe('Feed content and reaction collection', () => {
   let http: HttpTestingController;
   let fixture: ComponentFixture<ScrollRunComponent>;
   let component: ScrollRunComponent;

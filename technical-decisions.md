@@ -1,6 +1,6 @@
 # HumorNetwork technical decisions
 
-This record covers the implemented Scroll, Statistics and pair playback features. See the [UI guide](docs.md) for user-facing behavior. The [original ML assumptions](HumorNetwork.client/ZALOZENIA.md) and [Statistics UX plan](HumorNetwork.client/mockups/stats-ux-plan.md) describe the design work that preceded the implementation.
+This record covers the implemented Feed, Statistics and pair playback features. See the [UI guide](docs.md) for user-facing behavior. The [original ML assumptions](HumorNetwork.client/ZALOZENIA.md) and [Statistics UX plan](HumorNetwork.client/mockups/stats-ux-plan.md) describe the design work that preceded the implementation.
 
 D-001 through D-010 retain the identifiers of the original camera and reaction log decisions. D-009 and D-010 describe how routing and storage have changed since that first implementation.
 
@@ -43,7 +43,7 @@ Camera access depends on browser permission and a secure context such as HTTPS o
 
 ### D-002 — Tie camera lifetime to the visible run
 
-The [Scroll template](HumorNetwork.client/src/app/components/scroll/scroll.component.html) owns one preview while the run is visible and the camera is enabled. Camera settings live beside the content, so changing a panel tab needs no setup route or second stream.
+The [Feed template](HumorNetwork.client/src/app/components/scroll/scroll.component.html) owns one preview while the run is visible and the camera is enabled. Camera settings live beside the content, so changing a panel tab needs no setup route or second stream.
 
 Opening Statistics or a pair removes the preview, stops the media tracks and releases the detector. Returning recreates it if enabled. A direct visit to Statistics or a shared link can therefore work without asking for camera permission.
 
@@ -69,7 +69,7 @@ Missing or non-finite inputs produce `null`. A valid zero contributes to trainin
 
 ### D-007 — Expose both current state and fresh measurements
 
-[SmileStateService](HumorNetwork.client/src/app/services/smile-state.service.ts) belongs to the Scroll component tree. A read-only computed signal exposes the latest score. An RxJS stream emits every valid new reading, including consecutive equal values.
+[SmileStateService](HumorNetwork.client/src/app/services/smile-state.service.ts) belongs to the Feed component tree. A read-only computed signal exposes the latest score. An RxJS stream emits every valid new reading, including consecutive equal values.
 
 The distinction matters when the image changes. A new measurement window must wait for a fresh frame, even when its value matches the previous frame. Reading the last signal value on image load would assign a reaction to the wrong image.
 
@@ -85,21 +85,21 @@ The first successful training can offer a Statistics hint. `humorNetwork.statist
 
 ### D-009 — Preserve the run across Statistics and replay
 
-The first visit to Scroll in each session shows setup. The camera starts on explicit request. A fresh detection, including a score of zero, enables the start button. The camera preview stays mounted when the feed opens so the same stream and Face Landmarker continue running. The alternative path disables the camera in Scroll settings. Both paths defer the feed until the user chooses, so practice frames have no active exposure to update. Leaving the shared route resets setup.
+The first visit to Feed in each session shows setup. The camera starts on explicit request. A fresh detection, including a score of zero, enables the start button. The camera preview stays mounted when the feed opens so the same stream and Face Landmarker continue running. The alternative path disables the camera in Feed settings. Both paths defer the feed until the user chooses, so practice frames have no active exposure to update. Leaving the shared route resets setup.
 
-The English-only interface has three entry points, Home, Scroll and About. Statistics and pair playback belong to Scroll. The client needs no account, sign-in or translation service.
+The English-only interface has three entry points, Home, Feed and About. Statistics and pair playback belong to Feed. The client needs no account, sign-in or translation service.
 
-The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, lazy-loaded [ScrollComponent](HumorNetwork.client/src/app/components/scroll/scroll.component.ts) for `/scroll/run`, the Statistics routes and `/pair/:imageId/:soundId`. It provides the session's settings, audio, smile, reaction, log, catalog, serving and ML services. Angular defers creation of the run and its side panel until the run is first requested.
+The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, lazy-loaded [ScrollComponent](HumorNetwork.client/src/app/components/scroll/scroll.component.ts) for `/feed`, the Statistics routes and `/pair/:imageId/:soundId`. It provides the session's settings, audio, smile, reaction, log, catalog, serving and ML services. Angular defers creation of the run and its side panel until the run is first requested.
 
 | Transition | Lifetime decision |
 | --- | --- |
-| Scroll → Statistics | Keep the loaded run and panel mounted. Pause audio and ignore measurements. Release the camera. |
+| Feed → Statistics | Keep the loaded run and panel mounted. Pause audio and ignore measurements. Release the camera. |
 | Statistics → pair | Keep Statistics mounted and inert behind the player. Preserve the active view, list expansion, scroll position and selection. |
 | Pair → Statistics | Restore focus to the selected link or matrix cell without scrolling the page. |
-| Statistics → Scroll | Resume the same exposure and any paused audio. Start a deferred image measurement only when the image is ready and the run is visible. |
+| Statistics → Feed | Resume the same exposure and any paused audio. Start a deferred image measurement only when the image is ready and the run is visible. |
 | Leave the shared route tree | Finish the active exposure, stop audio and dispose of the network after queued work completes. |
 
-Each Statistics view has its own route, so reloading and browser history restore the requested view. Route data identifies the view at `/stats/predictions`, `/stats/historical` or `/stats/preferences`. Both `/stats` and the former `/scroll/stats` redirect to predictions. The historical view reads local measurements without requesting a model ranking.
+Each Statistics view has its own route, so reloading and browser history restore the requested view. Route data identifies the view at `/stats/predictions`, `/stats/historical` or `/stats/preferences`. The routes `/stats`, `/feed/stats` and the legacy `/scroll/stats` redirect to predictions. Old bookmarks for `/scroll` and `/scroll/run` redirect to `/feed`. The historical view reads local measurements without requesting a model ranking.
 
 [ScrollPanelService](HumorNetwork.client/src/app/services/scroll-panel.service.ts) retains the originating view during pair navigation. The header uses it for the return link, and the player uses the corresponding ranking for **Next pair**. This context lives in memory. A fresh visit to a shared pair defaults to predictions and keeps the URL independent of the sender's view.
 
@@ -122,7 +122,7 @@ The original localStorage log was replaced by the [Dexie database](HumorNetwork.
 
 [Danger zone](HumorNetwork.client/src/app/components/scroll/statistics/danger-zone.component.ts) loads separately at `/stats/danger-zone` so it can show local counts without ranking the catalog. A confirmed reset waits for queued ML work and pending log writes. One Dexie transaction clears `logs` and deletes the `reaction` checkpoint. Keeping the logs would let the next training run rebuild the old preferences.
 
-Only after the transaction commits does the app clear in-memory history, dispose of the network and discard the paused exposure. The next visit to Scroll creates a fresh run with the existing camera, audio and recommendation settings. If the transaction fails, the user can retry or resume the paused run.
+Only after the transaction commits does the app clear in-memory history, dispose of the network and discard the paused exposure. The next visit to Feed creates a fresh run with the existing camera, audio and recommendation settings. If the transaction fails, the user can retry or resume the paused run.
 
 ## Content delivery
 
@@ -149,7 +149,7 @@ Optional leveling uses Web Audio compression, an analyser, bounded gain adjustme
 3. On the familiar-content branch, sample up to 48 distinct combinations of eligible measured items without building the full catalog product. Prefer untried pairs within the sample. Fall back to exploration when the familiar pool is empty.
 4. Use candidates with learned inputs when the network can score them. Otherwise use the baseline. With `targetSmile = null`, choose randomly within the resulting pool. With a numeric target, minimize `abs(prediction - target)`. A target of zero remains valid.
 
-These are [tunable defaults](HumorNetwork.client/src/app/services/ml/ml-config.ts). The target affects selection only. It never replaces the prediction or the measured label. Statistics evaluates a different pool so it can surface high-scoring pairs that Scroll currently avoids repeating.
+These are [tunable defaults](HumorNetwork.client/src/app/services/ml/ml-config.ts). The target affects selection only. It never replaces the prediction or the measured label. Statistics evaluates a different pool so it can surface high-scoring pairs that Feed currently avoids repeating.
 
 ## Local learning
 
@@ -162,7 +162,7 @@ baseline = (4 × profileMean + imageSum + soundSum)
            / (4 + imageCount + soundCount)
 ```
 
-A network prediction requires both inputs to appear in samples covered by the last successful training. They need not have appeared together. This avoids assigning a personal score from a random embedding row. Scroll can use the baseline during warm-up, for unfamiliar inputs or after a network failure. Statistics leaves an unsupported neural prediction blank.
+A network prediction requires both inputs to appear in samples covered by the last successful training. They need not have appeared together. This avoids assigning a personal score from a random embedding row. Feed can use the baseline during warm-up, for unfamiliar inputs or after a network failure. Statistics leaves an unsupported neural prediction blank.
 
 ### D-015 — Learn categorical IDs and their interaction
 
@@ -181,17 +181,17 @@ The element-wise product lets a particular combination change the estimate beyon
 
 ### D-016 — Predict before measurement and update incrementally
 
-The ordering keeps a reaction out of the model that predicts it. Scroll finishes the previous exposure, requests the next suggestion and stores that prediction with the eventual reaction. The [Data panel](HumorNetwork.client/src/app/components/scroll/side-panel/panel-data-view.component.ts) reports mean absolute error on up to 20 recent comparable predictions, including the baseline. Training loss measures fit on reused samples. To evaluate personalization, compare the saved prediction and baseline against the same future reactions.
+The ordering keeps a reaction out of the model that predicts it. Feed finishes the previous exposure, requests the next suggestion and stores that prediction with the eventual reaction. The [Data panel](HumorNetwork.client/src/app/components/scroll/side-panel/panel-data-view.component.ts) reports mean absolute error on up to 20 recent comparable predictions, including the baseline. Training loss measures fit on reused samples. To evaluate personalization, compare the saved prediction and baseline against the same future reactions.
 
 [MlService](HumorNetwork.client/src/app/services/ml.service.ts) loads TensorFlow.js on demand after warm-up. The first fit uses all eligible history. Subsequent fits run when a suggestion is requested with at least five new samples. Each update includes all fresh samples plus up to 64 older samples drawn without replacement to limit forgetting. Reusing an observation for training never increments the measured reaction count.
 
-A promise queue serializes fitting, prediction and Statistics reads so they cannot race over changing weights. Training tensors are released after use. A failed network update switches Scroll to the baseline for the rest of the session.
+A promise queue serializes fitting, prediction and Statistics reads so they cannot race over changing weights. Training tensors are released after use. A failed network update switches Feed to the baseline for the rest of the session.
 
 ### D-017 — Validate the checkpoint against the catalog and history
 
 The [checkpoint](HumorNetwork.client/src/app/models/model-checkpoint.model.ts) saves weight arrays, the model version, both ordered catalog ID lists and `trainedThrough`, the ID of the newest sample included in training. Restoration requires a matching version, identical ID order and a training marker still present among eligible samples. A reordered catalog could otherwise silently associate weights with the wrong media.
 
-When restoration fails, the next eligible Scroll suggestion can rebuild from logs. A failed save leaves the trained network usable in memory. Adam's optimizer state is omitted, so restored predictions retain the weights while the next fit starts with fresh moment estimates. Bump `modelVersion` when changing the architecture, ID encoding or label semantics. This is separate from Dexie's database schema version.
+When restoration fails, the next eligible Feed suggestion can rebuild from logs. A failed save leaves the trained network usable in memory. Adam's optimizer state is omitted, so restored predictions retain the weights while the next fit starts with fresh moment estimates. Bump `modelVersion` when changing the architecture, ID encoding or label semantics. This is separate from Dexie's database schema version.
 
 ### D-018 — Render a snapshot of the actual prediction
 
@@ -203,7 +203,7 @@ When restoration fails, the next eligible Scroll suggestion can rebuild from log
 
 ### D-019 — Keep model rankings and measured history separate
 
-[StatisticsComponent](HumorNetwork.client/src/app/components/scroll/statistics/statistics.component.ts) reads the same local history as Scroll. Model reads may restore a checkpoint but never train, generate a suggestion or advance the session. This lets users inspect their profile without changing it.
+[StatisticsComponent](HumorNetwork.client/src/app/components/scroll/statistics/statistics.component.ts) reads the same local history as Feed. Model reads may restore a checkpoint but never train, generate a suggestion or advance the session. This lets users inspect their profile without changing it.
 
 | View | Rule and consequence |
 | --- | --- |
@@ -227,17 +227,17 @@ The legend and [same-image comparison](HumorNetwork.client/src/app/components/sc
 
 [PairPlaybackComponent](HumorNetwork.client/src/app/components/scroll/statistics/pair-playback.component.ts) checks the transient Angular navigation value `info: 'play-pair'` after image load. Only an explicit in-app playback request with sound enabled can start audio automatically. Refreshes and shared URLs wait for a gesture. **Next pair** follows the active ranking when possible and replaces the current history entry so Back can return to Statistics.
 
-Replay never opens a reaction window. Its separate audio instance protects the paused Scroll sound. The comparison panel excludes the exact pair when computing how its image and sound performed in other combinations.
+Replay never opens a reaction window. Its separate audio instance protects the paused Feed sound. The comparison panel excludes the exact pair when computing how its image and sound performed in other combinations.
 
 ## UI theme
 
-[Global styles](HumorNetwork.client/src/styles.scss) configure Bootstrap and define shared extensions for Statistics, playback controls and the Scroll panel. Use Bootstrap utilities for layout, spacing and typography whenever they fit. The [theme](HumorNetwork.client/src/_theme.scss) exposes the Bootstrap spacer scale as CSS variables and defines additional values for fluid type, colors, measurements and motion.
+[Global styles](HumorNetwork.client/src/styles.scss) configure Bootstrap and define shared extensions for Statistics, playback controls and the Feed panel. Use Bootstrap utilities for layout, spacing and typography whenever they fit. The [theme](HumorNetwork.client/src/_theme.scss) exposes the Bootstrap spacer scale as CSS variables and defines additional values for fluid type, colors, measurements and motion.
 
 Component styles handle responsive grids, sticky cells, camera overlays and diagram geometry. Import the theme module for Sass media queries. Angular reads the drawer breakpoint from the same theme, and Foblex reads the node dimensions in pixels so the connections follow the rendered boxes.
 
 ## Verification references
 
-- [Scroll exposure tests](HumorNetwork.client/src/app/components/scroll/scroll-run.component.spec.ts) cover failed loads, blocked audio, late events and pausing.
+- [Feed exposure tests](HumorNetwork.client/src/app/components/scroll/scroll-run.component.spec.ts) cover failed loads, blocked audio, late events and pausing.
 - [Navigation tests](HumorNetwork.client/src/app/components/scroll/scroll.component.spec.ts) cover direct links, double-click playback, focus restoration and unchanged reaction history.
 - [ML tests](HumorNetwork.client/src/app/services/ml.service.spec.ts) cover training, checkpoint restoration, candidate selection, ranking and tensor disposal.
 - [Preference tests](HumorNetwork.client/src/app/components/scroll/statistics/preferences.spec.ts) and [matrix tests](HumorNetwork.client/src/app/components/scroll/statistics/preference-matrix.component.spec.ts) cover weighted ordering and grid behavior.

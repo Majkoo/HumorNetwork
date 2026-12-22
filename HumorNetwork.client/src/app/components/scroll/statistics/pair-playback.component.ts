@@ -8,7 +8,7 @@ import { soundLabel } from './preferences';
 @Component({
   selector: 'app-pair-playback',
   imports: [CopyPairLinkComponent],
-  // A replay must not replace the paused Scroll audio or open a reaction window.
+  // A replay must not replace the paused Feed audio or open a reaction window.
   providers: [AudioPlaybackService],
   templateUrl: './pair-playback.component.html',
   styleUrl: './pair-playback.component.scss'

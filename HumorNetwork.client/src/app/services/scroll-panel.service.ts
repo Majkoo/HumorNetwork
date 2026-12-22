@@ -8,7 +8,7 @@ type StatisticsView = 'predictions' | 'historical' | 'preferences';
 
 @Injectable({ providedIn: 'root' })
 export class ScrollPanelService {
-  // Shared with the header while the Scroll route is alive, including trips to Statistics.
+  // Shared with the header while the Feed route is alive, including trips to Statistics.
   readonly runStarted = signal(false);
   private readonly router = inject(Router);
   private readonly drawerBreakpoint = getComputedStyle(document.documentElement).getPropertyValue('--drawer-breakpoint').trim();

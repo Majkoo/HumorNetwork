@@ -24,14 +24,14 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('links Home, Scroll and About from the public header', async () => {
+  it('links Home, Feed and About from the public header', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     await fixture.componentInstance.router.navigateByUrl('/about');
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     expect(Array.from(root.querySelectorAll<HTMLAnchorElement>('#header a'), a => a.pathname))
-      .toEqual(['/', '/scroll/run', '/about']);
+      .toEqual(['/', '/feed', '/about']);
     expect(root.querySelector('app-about h1')?.textContent).toContain('HumorNetwork');
   });
 
@@ -65,7 +65,7 @@ describe('AppComponent', () => {
   it('offers predictions once and leaves the statistics icon available after dismissal', () => {
     TestBed.inject(ScrollPanelService).runStarted.set(true);
     const fixture = TestBed.createComponent(AppComponent);
-    spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/scroll/run');
+    spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/feed');
     const header = fixture.nativeElement.querySelector('#header') as HTMLElement;
     const panel = TestBed.inject(ScrollPanelService);
     fixture.detectChanges();
@@ -96,7 +96,7 @@ describe('AppComponent', () => {
     spyOn(window, 'matchMedia').and.returnValue(desktop);
     TestBed.inject(ScrollPanelService).runStarted.set(true);
     const fixture = TestBed.createComponent(AppComponent);
-    spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/scroll/run');
+    spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/feed');
     const panel = TestBed.inject(ScrollPanelService);
     const header = fixture.nativeElement.querySelector('#header') as HTMLElement;
     panel.toggle();
@@ -124,7 +124,7 @@ describe('AppComponent', () => {
     expect(header.querySelector('.stats-link')).toBeNull();
     expect(header.querySelector('a[href="/about"]')).toBeTruthy();
 
-    url.and.returnValue('/scroll/run');
+    url.and.returnValue('/feed');
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle, .stats-link')).toBeNull();
     TestBed.inject(ScrollPanelService).runStarted.set(true);
@@ -146,14 +146,14 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle')).toBeNull();
     expect(header.querySelector('.stats-link')).toBeNull();
-    expect(header.querySelector<HTMLAnchorElement>('.back-to-scroll')?.pathname).toBe('/scroll/run');
+    expect(header.querySelector<HTMLAnchorElement>('.back-to-scroll')?.pathname).toBe('/feed');
 
     url.and.returnValue('/pair/1042/102777');
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle')).toBeNull();
     expect(header.querySelector<HTMLAnchorElement>('.back-to-scroll')?.pathname).toBe('/stats/predictions');
 
-    url.and.returnValue('/scroll/run');
+    url.and.returnValue('/feed');
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle')?.getAttribute('aria-expanded')).toBe('false');
     const restored = header.querySelector<HTMLButtonElement>('.panel-toggle')!;

@@ -54,7 +54,7 @@
         <div class="message">
           @if (historyOpen) {
             <h2>No measured pairs yet</h2>
-            <p>Scroll with your camera and sound on to record your first reaction to an image and sound together.</p>
+            <p>Open the feed with your camera and sound on. Choose Next to save your first reaction to a pair.</p>
           } @else if (ranking.error()) {
             <h2>Predictions are unavailable</h2>
             <p>We couldn’t load the ranking. Your saved reactions are still available.</p>
@@ -62,18 +62,18 @@
           } @else {
             <h2>Your model is still learning</h2>
             @if (stats.count < warmup) {
-              <p>Keep scrolling with the camera and sound on. Training starts after {{ warmup }} measured reactions.</p>
+              <p>Try more pairs with your camera and sound on. Training starts after {{ warmup }} measured reactions.</p>
               <progress [value]="stats.count" [max]="warmup" aria-label="Reactions before first training"></progress>
               <span class="progress-label">{{ stats.count }} / {{ warmup }} reactions</span>
             } @else if (!stats.sounds.length) {
-              <p>Turn on sound while scrolling so the model can learn which sounds work with each image.</p>
+              <p>Turn on sound in the feed so the model can learn which sounds work with each image.</p>
             } @else {
-              <p>Keep scrolling to train the model on the current collection of images and sounds.</p>
+              <p>Try more images and sounds so your model can learn from your reactions.</p>
             }
           }
           @if (historyOpen || !ranking.error()) {
-            <a class="action btn btn-pair rounded-pill d-inline-flex align-items-center justify-content-center gap-2 btn-primary mt-4" routerLink="/scroll/run">
-              Continue scrolling <span aria-hidden="true">→</span>
+            <a class="action btn btn-pair rounded-pill d-inline-flex align-items-center justify-content-center gap-2 btn-primary mt-4" routerLink="/feed">
+              Open feed <span aria-hidden="true">→</span>
             </a>
           }
         </div>

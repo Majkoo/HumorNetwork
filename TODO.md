@@ -17,9 +17,10 @@
 16. [x] Replace the homepage slider with a four-scene GIF showing smile scores and model weight changes.
     The homepage looks good overall. I’d replace the current demo slider with a GIF showing the app in use in a small preview window. An image appears, the user smiles in the bottom-right corner, and numbers appear in the right panel to show the model learning. Repeat this for 3–5 images, with a different smile score each time.
 17. [x] Add an optional camera setup and smile check before each new Scroll session.
-18. Im thinking of renaming /scroll to /feed
+18. [x] Rename Scroll to Feed and use /feed as the main route, keeping redirects for old bookmarks.
 19. Also, I'd like the preliminary scroll setup step to be in a separate route. And the pipeMedia model should start downloading as soon as user in on /scroll (or /feed)
 20. A better name for this app would be "LocalHumorModel" - I think.
+21. [x] Replace vague scrolling prompts with clear instructions for teaching the model and opening the feed.
 
 Once the app is ready-ish;
 

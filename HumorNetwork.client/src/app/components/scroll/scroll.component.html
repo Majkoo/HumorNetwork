@@ -4,16 +4,15 @@
      [class.panel-closed]="!panel.open()" [class.with-hint]="panel.statisticsHintVisible()" [hidden]="onStats">
   @if (setup) {
     <section class="col-lg-6" aria-labelledby="setup-title">
-      <h1 class="stats-title mb-2 mb-lg-3" id="setup-title" [@fadeInOut]>Before you scroll</h1>
+      <h1 class="stats-title mb-2 mb-lg-3" id="setup-title" [@fadeInOut]>Before you start</h1>
       <p class="mb-2 mb-lg-3">Browse images paired with sounds. Swipe up, press Space or choose <strong>Next</strong>
         to move on.</p>
-      <p class="mb-2 mb-lg-3"><strong>Camera required.</strong> Without your smile scores, the model can’t
-        learn which pairs make you smile.</p>
+      <p class="mb-2 mb-lg-3"><strong>Camera required.</strong> Your browser measures your smile for each pair. Your neural network uses these scores to predict what you’ll enjoy.</p>
       <p class="mb-2 mb-lg-3"><strong>Try a smile.</strong> Center your face and watch the 0–5 meter.
         Practice smiles don’t count.</p>
       <p class="small text-body-secondary border-top border-dark pt-2 pt-lg-3 mb-0">
         <i class="fa fa-lock me-1" aria-hidden="true"></i>
-        Video stays on your device. Your browser learns from smile scores. First camera setup downloads about 7 MB.</p>
+        Video stays on your device. First camera setup downloads about 7 MB.</p>
     </section>
   }
   @if (!onStats) {
@@ -40,9 +39,7 @@
           } @else if (camera.isActive) {
             Look at the camera and make sure your face is well lit.
           } @else if (!camera.errorMessage) {
-            Scroll needs your camera, just for the smile detection. <br>
-          Just for local purposes.
-          <b>Not sent anywhere.</b>
+            Your browser uses the camera to measure your smile. <b>No video is uploaded.</b>
           }
         </div>
         <div class="d-grid d-sm-flex justify-content-sm-center gap-2">
@@ -54,7 +51,7 @@
             <button type="button" class="btn btn-outline-dark rounded-pill px-4" (click)="camera.stopCamera()">Cancel setup</button>
           } @else {
             <button type="button" class="btn btn-dark rounded-pill px-4" [disabled]="!ready"
-                    (click)="startRun()">Start scrolling</button>
+                    (click)="startRun()">Start teaching my model</button>
             <button type="button" class="btn btn-outline-dark rounded-pill px-4" (click)="camera.stopCamera()">Stop camera</button>
           }
         </div>
@@ -70,7 +67,7 @@
     </div>
   }
 
-  <!-- Preserve the paused run across navigation. A reset defers the new run until Scroll opens. -->
+  <!-- Preserve the paused run across navigation. A reset defers the new run until Feed opens. -->
   @for (session of [sessionId()]; track session) {
     @defer (when panel.runStarted() && !onStats) {
       <div class="scroll-content" [hidden]="setup">

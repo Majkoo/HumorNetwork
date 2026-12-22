@@ -40,7 +40,7 @@ export class MlService implements OnDestroy {
   private disabled = false;
   private pending = Promise.resolve();
 
-  // Use one catalog per Scroll session. The queue keeps fit() and predict() from racing.
+  // Use one catalog per Feed session. The queue keeps fit() and predict() from racing.
   private enqueue<T>(work: () => Promise<T>): Promise<T> {
     const next = this.pending.then(work);
     this.pending = next.then(() => undefined, () => undefined);
@@ -104,7 +104,7 @@ export class MlService implements OnDestroy {
     // Finish the previous view before calling suggest(). The current reaction
     // must stay out of the history used for training and prediction.
     const logs = this.logs.entries();
-    // MlService lives for the Scroll session. New entries go at the front of the log.
+    // MlService lives for the Feed session. New entries go at the front of the log.
     this.priorLogCount ??= logs.length;
     const history = new ReactionHistory(ids, logs, logs.length - this.priorLogCount);
     const samples = history.samples.length;
@@ -128,7 +128,7 @@ export class MlService implements OnDestroy {
         }
       } catch (error) {
         this.disabled = true;
-        console.warn('Using baseline for this scroll session', error);
+        console.warn('Using baseline for this feed session', error);
       }
     }
     if (this.disabled) this.progress.set({ phase: 'unavailable', samples, pending: 0 });

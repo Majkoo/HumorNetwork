@@ -23,7 +23,7 @@ export class StatisticsHintComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Following either statistics link or leaving Scroll also consumes the hint.
+    // Following either statistics link or leaving Feed also consumes the hint.
     this.panel.dismissStatisticsHint();
   }
 }

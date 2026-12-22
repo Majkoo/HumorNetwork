@@ -1,7 +1,8 @@
 @let onPair = scrollPanel.showingPair;
 @let onStats = scrollPanel.showingStatistics;
-@let onSetup = router.url.startsWith('/scroll/run') && !scrollPanel.runStarted();
-@let onScroll = (router.url.startsWith('/scroll/run') && !onSetup) || onStats;
+@let onFeed = router.url.startsWith('/feed');
+@let onSetup = onFeed && !scrollPanel.runStarted();
+@let onScroll = (onFeed && !onSetup) || onStats;
 @let panelOpen = scrollPanel.open();
 <div class="app-component app-container" [class.panel-closed]="onScroll && !panelOpen">
   <nav id="header" class="navbar navbar-light bg-body fixed-top"
@@ -17,12 +18,12 @@
         <span>HumorNetwork</span>
       </a>
       @if (onStats) {
-        <a [routerLink]="onPair ? ['/stats', scrollPanel.statisticsView()] : '/scroll/run'" class="back-to-scroll d-inline-flex align-items-center gap-2 fw-semibold">
+        <a [routerLink]="onPair ? ['/stats', scrollPanel.statisticsView()] : '/feed'" class="back-to-scroll d-inline-flex align-items-center gap-2 fw-semibold">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 12H4m7-7-7 7 7 7" />
           </svg>
-          {{ onPair ? 'Back to statistics' : 'Back to scrolling' }}
+          {{ onPair ? 'Back to statistics' : 'Back to feed' }}
         </a>
       } @else if (onScroll) {
         @let label = panelOpen ? 'Close panel' : 'Open panel';
@@ -52,7 +53,7 @@
         <a class="link-dark fw-semibold" routerLink="/">Back home</a>
       } @else {
         <div class="d-flex align-items-center gap-3 fw-semibold">
-          <a class="link-dark text-decoration-none" routerLink="/scroll/run">Scroll</a>
+          <a class="link-dark text-decoration-none" routerLink="/feed">Feed</a>
           <a class="link-dark" routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page">About</a>
         </div>
       }
