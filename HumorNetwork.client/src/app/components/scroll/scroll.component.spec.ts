@@ -17,6 +17,7 @@ import { ScrollPanelService } from '../../services/scroll-panel.service';
 import { ScrollSettingsService } from '../../services/scroll-settings.service';
 import { SmileStateService } from '../../services/smile-state.service';
 import { AudioPlaybackService } from './audio-settings/audio-playback.service';
+import { DataHintToastComponent } from './data-hint-toast.component';
 import { ScrollRunComponent } from './scroll-run.component';
 import { ScrollComponent } from './scroll.component';
 import { CameraPreviewComponent } from '../controls/camera-preview/camera-preview.component';
@@ -179,13 +180,32 @@ describe('Feed and Statistics navigation', () => {
     expect(panel.dataHintVisible()).toBeFalse();
   });
 
+  it('dismisses the Data tip through the Bootstrap close button', () => {
+    const fixture = TestBed.createComponent(DataHintToastComponent);
+    const panel = TestBed.inject(ScrollPanelService);
+    spyOn(Storage.prototype, 'getItem').and.returnValue(null);
+    spyOn(Storage.prototype, 'setItem');
+    for (let i = 0; i < 3; i++) panel.imageShown();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.toast.show .btn-close').click();
+    fixture.detectChanges();
+    expect(panel.dataHintVisible()).toBeFalse();
+    expect(fixture.nativeElement.querySelector('.toast')).toBeNull();
+  });
+
   it('hides the tip automatically and never repeats it when storage is blocked', () => {
     const panel = TestBed.inject(ScrollPanelService);
     spyOn(Storage.prototype, 'getItem').and.throwError('Storage blocked');
+    const fixture = TestBed.createComponent(DataHintToastComponent);
     jasmine.clock().install();
     try {
       for (let i = 0; i < 3; i++) panel.imageShown();
+      fixture.detectChanges();
+      const tip = fixture.nativeElement.querySelector('.toast.show') as HTMLElement;
+      tip.dispatchEvent(new MouseEvent('mouseover'));
+      jasmine.clock().tick(8000);
       expect(panel.dataHintVisible()).toBeTrue();
+      tip.dispatchEvent(new MouseEvent('mouseout'));
       jasmine.clock().tick(8000);
       expect(panel.dataHintVisible()).toBeFalse();
       for (let i = 0; i < 3; i++) panel.imageShown();

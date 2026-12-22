@@ -10,12 +10,12 @@
   </header>
   <div class="meter d-grid align-items-center">
     <span>Prediction</span>
-    <div class="track overflow-hidden"><div [style.width.%]="(prediction ?? 0) / scale * 100"></div></div>
+    <div class="progress bg-secondary" aria-hidden="true"><div class="progress-bar rounded-pill" [style.width.%]="(prediction ?? 0) / scale * 100"></div></div>
     <strong>{{ score(prediction) }}</strong>
   </div>
   <div class="meter measured d-grid align-items-center">
     <span>Smile</span>
-    <div class="track overflow-hidden"><div [style.width.%]="(peak ?? 0) / scale * 100"></div></div>
+    <div class="progress bg-secondary" aria-hidden="true"><div class="progress-bar rounded-pill" [style.width.%]="(peak ?? 0) / scale * 100"></div></div>
     <strong>{{ score(peak) }}</strong>
   </div>
   <p>
@@ -46,9 +46,9 @@
   </div>
   @if (status.phase === 'warmup' || status.phase === 'ready') {
     @let target = status.phase === 'warmup' ? warmup : interval;
-    <div class="track progress-track overflow-hidden" role="progressbar" aria-label="Samples collected toward the next training run"
+    <div class="progress progress-track bg-secondary" role="progressbar" aria-label="Samples collected toward the next training run"
          [attr.aria-valuenow]="status.pending" [attr.aria-valuemax]="target">
-      <div [style.width.%]="100 * status.pending / target"></div>
+      <div class="progress-bar rounded-pill" [style.width.%]="100 * status.pending / target"></div>
     </div>
     <p class="progress-label justify-content-between align-items-center d-flex gap-2">
       <span>{{ status.phase === 'warmup' ? 'First training run' : 'Next training run' }}</span>

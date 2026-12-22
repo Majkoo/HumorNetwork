@@ -16,15 +16,13 @@ header { padding-bottom: var(--space-section); }
 
 .sample-note {
   margin-top: var(--space-sm);
-  padding: var(--space-2) var(--space-sm);
+  --bs-alert-padding-y: var(--space-2);
+  --bs-alert-padding-x: var(--space-sm);
+  --bs-alert-border-width: 0;
   border-inline-start: var(--focus-width) solid var(--warning-border);
-  border-radius: var(--bs-border-radius);
-  background: var(--bs-warning-bg-subtle);
-  color: var(--bs-dark);
   font-size: var(--type-note);
   line-height: var(--leading-copy);
-  svg { flex: none; margin-top: var(--space-xs); }
-  strong { margin-inline-end: var(--space-2); color: var(--bs-dark); white-space: nowrap; }
+  strong { margin-inline-end: var(--space-2); white-space: nowrap; }
 }
 
 .empty {

@@ -9,4 +9,4 @@
   {{ item.count | number }} {{ item.count === 1 ? 'reaction' : 'reactions' }}
 </div>
 <strong><span class="visually-hidden">Average peak smile</span>{{ item.average | number:'1.1-1' }}</strong>
-<span class="track" aria-hidden="true"><span [style.width.%]="100 * item.average / maxSmile"></span></span>
+<span class="progress" aria-hidden="true"><span class="progress-bar rounded-pill" [style.width.%]="100 * item.average / maxSmile"></span></span>

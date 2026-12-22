@@ -14,12 +14,8 @@
       }
     </p>
     @if (stats.count > 0 && stats.count < lowDataThreshold && (!historyOpen || stats.sounds.length)) {
-      <p class="sample-note d-flex align-items-start gap-2" role="status">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 11v5M12 8h.01" />
-        </svg>
+      <p class="sample-note alert alert-warning text-dark d-flex align-items-start gap-2 mb-0" role="status">
+        <i class="fa fa-info-circle mt-1" aria-hidden="true"></i>
         <span>
           <strong>{{ stats.count }} {{ stats.count === 1 ? 'reaction' : 'reactions' }}</strong>
           {{ historyOpen ? 'With so few reactions, one smile can change the ranking.'

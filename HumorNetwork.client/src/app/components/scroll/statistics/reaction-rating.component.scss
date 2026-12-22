@@ -23,12 +23,11 @@
   strong { font-weight: var(--weight-title); letter-spacing: var(--tracking-title); font-size: var(--type-xl); color: var(--bs-light); }
 }
 
-.track {
+.progress {
   grid-column: 2 / -1;
-  background: var(--panel-hover);
-  border-radius: var(--bs-border-radius-xl);
-  height: var(--meter-medium);
-  span { display: block; background: var(--accent); height: 100%; border-radius: inherit; }
+  --bs-progress-bg: var(--panel-hover);
+  --bs-progress-height: var(--meter-medium);
+  --bs-progress-bar-bg: var(--accent);
 }
 
 :host(.compact) {
@@ -36,5 +35,5 @@
   line-height: var(--leading-short);
   gap: var(--space-1) var(--space-sm);
   i { font-size: var(--type-xl); }
-  .track { height: var(--meter-thin); }
+  .progress { --bs-progress-height: var(--meter-thin); }
 }

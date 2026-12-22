@@ -30,11 +30,10 @@ strong { color: var(--bs-light); }
   strong { text-align: right; font-size: var(--bs-body-font-size); }
 }
 
-.track {
-  height: var(--meter-bar);
-  background: var(--bs-secondary);
-  border-radius: var(--bs-border-radius-xl);
-  div { height: 100%; background: var(--color); border-radius: inherit; }
+.progress {
+  --bs-progress-height: var(--meter-bar);
+  --bs-progress-bar-bg: var(--color);
+  --bs-progress-bar-transition: width var(--normal) ease;
 }
 
 p {
@@ -57,10 +56,6 @@ p {
 }
 
 .progress-track {
-  height: var(--meter-medium);
-  div { background: linear-gradient(90deg, var(--accent), var(--bs-success)); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .track div { transition: width var(--normal) ease; }
+  --bs-progress-height: var(--meter-medium);
+  .progress-bar { background: linear-gradient(90deg, var(--accent), var(--bs-success)); }
 }

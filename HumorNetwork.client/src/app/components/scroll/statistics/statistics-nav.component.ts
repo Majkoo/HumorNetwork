@@ -5,17 +5,17 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   selector: 'app-statistics-nav',
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav aria-label="Statistics view">
-      <a class="d-grid text-center text-decoration-none py-2 px-0" routerLink="/stats/predictions" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <nav class="nav nav-underline flex-nowrap" aria-label="Statistics view">
+      <a class="nav-link d-grid text-center" routerLink="/stats/predictions" routerLinkActive="active" ariaCurrentWhenActive="page">
         Best predictions
       </a>
-      <a class="d-grid text-center text-decoration-none py-2 px-0" routerLink="/stats/historical" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a class="nav-link d-grid text-center" routerLink="/stats/historical" routerLinkActive="active" ariaCurrentWhenActive="page">
         Best historical matches
       </a>
-      <a class="d-grid text-center text-decoration-none py-2 px-0" routerLink="/stats/preferences" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a class="nav-link d-grid text-center" routerLink="/stats/preferences" routerLinkActive="active" ariaCurrentWhenActive="page">
         Preference matrix
       </a>
-      <a class="d-grid text-center text-decoration-none py-2 px-0" routerLink="/stats/danger-zone" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a class="nav-link d-grid text-center" routerLink="/stats/danger-zone" routerLinkActive="active" ariaCurrentWhenActive="page">
         Danger zone
       </a>
     </nav>

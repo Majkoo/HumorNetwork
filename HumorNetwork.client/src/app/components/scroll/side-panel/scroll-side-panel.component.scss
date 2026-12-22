@@ -98,6 +98,13 @@
   background: var(--bs-success);
 }
 
+.panel-switcher {
+  --bs-nav-link-color: rgba(var(--bs-white-rgb), .5);
+  --bs-nav-link-hover-color: var(--bs-white);
+  --bs-nav-pills-link-active-color: var(--bs-dark);
+  --bs-nav-pills-link-active-bg: var(--bs-light);
+}
+
 .panel-switcher button {
   height: var(--control-size);
 }

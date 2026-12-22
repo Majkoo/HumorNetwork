@@ -45,10 +45,6 @@ button {
   right: var(--space-1);
   top: var(--space-1);
   width: var(--tap-size);
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  &:hover { color: var(--bs-dark); }
 }
 
 @media (min-width: theme.$desktop) {

@@ -15,34 +15,21 @@
         <i class="fa fa-times" aria-hidden="true"></i>
       </button>
     }
-    <div class="panel-switcher d-flex gap-1 rounded-pill bg-secondary p-1" role="group" aria-label="Panel view">
-      <button type="button" class="btn rounded-pill border-0 d-inline-flex align-items-center justify-content-center gap-1 px-1 small flex-fill"
-              [class.bg-light]="activeView() === 'settings'"
-              [class.text-dark]="activeView() === 'settings'"
-              [class.text-white-50]="activeView() !== 'settings'"
+    <div class="panel-switcher nav nav-pills nav-fill flex-nowrap gap-1 rounded-pill bg-secondary p-1" role="group" aria-label="Panel view">
+      <button type="button" class="nav-link rounded-pill d-inline-flex align-items-center justify-content-center gap-1 px-1 small"
+              [class.active]="activeView() === 'settings'"
               [attr.aria-pressed]="activeView() === 'settings'"
               (click)="activeView.set('settings')">
         <i class="fa fa-cog" aria-hidden="true"></i>
         <span>Settings</span>
       </button>
-      <button type="button" class="btn rounded-pill border-0 d-inline-flex align-items-center justify-content-center gap-1 px-1 small flex-fill"
-              [class.bg-light]="activeView() === 'data'"
-              [class.text-dark]="activeView() === 'data'"
-              [class.text-white-50]="activeView() !== 'data'"
+      <button type="button" class="nav-link rounded-pill d-inline-flex align-items-center justify-content-center gap-1 px-1 small"
+              [class.active]="activeView() === 'data'"
               [attr.aria-pressed]="activeView() === 'data'"
               (click)="openData()">
         <i class="fa fa-share-alt" aria-hidden="true"></i>
         <span>Data</span>
       </button>
-  <!--    <button type="button" class="btn rounded-pill border-0 d-inline-flex align-items-center justify-content-center gap-1 px-1 small flex-fill"-->
-  <!--            [class.bg-light]="activeView() === 'logs'"-->
-  <!--            [class.text-dark]="activeView() === 'logs'"-->
-  <!--            [class.text-white-50]="activeView() !== 'logs'"-->
-  <!--            [attr.aria-pressed]="activeView() === 'logs'"-->
-  <!--            (click)="activeView.set('logs')">-->
-  <!--      <i class="fa fa-list-alt" aria-hidden="true"></i>-->
-  <!--      <span>Logs</span>-->
-  <!--    </button>-->
     </div>
 
     <div class="panel-content mt-4 overflow-y-auto" [class.logs-view]="activeView() === 'logs'">

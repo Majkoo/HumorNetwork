@@ -5,7 +5,6 @@ import { filter, fromEvent, map } from 'rxjs';
 
 const dataHintKey = 'humorNetwork.dataHintSeen';
 const dataHintImageCount = 3;
-const dataHintDurationMs = 8000;
 const hintKey = 'humorNetwork.statisticsHintSeen';
 type StatisticsView = 'predictions' | 'historical' | 'preferences';
 
@@ -31,7 +30,6 @@ export class ScrollPanelService {
   private dataHintSeen = false;
   private readonly dataHint = signal(false);
   readonly dataHintVisible = this.dataHint.asReadonly();
-  private dataHintTimer?: ReturnType<typeof setTimeout>;
 
   // Pair URLs contain only media IDs. Keep the originating view through Play and Next pair.
   readonly statisticsView = toSignal(this.router.events.pipe(
@@ -69,7 +67,6 @@ export class ScrollPanelService {
     this.imagesShown++;
     if (this.imagesShown !== dataHintImageCount || !this.rememberDataHint()) return;
     this.dataHint.set(true);
-    this.dataHintTimer = setTimeout(() => this.dismissDataHint(), dataHintDurationMs);
   }
 
   // Opening Data independently also makes the introduction unnecessary.
@@ -92,7 +89,6 @@ export class ScrollPanelService {
   }
 
   dismissDataHint(): void {
-    clearTimeout(this.dataHintTimer);
     this.dataHint.set(false);
   }
 

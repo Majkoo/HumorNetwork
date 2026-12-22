@@ -81,6 +81,8 @@ The distinction matters when the image changes. A new measurement window must wa
 
 [ScrollPanelService](HumorNetwork.client/src/app/services/scroll-panel.service.ts) tracks the desktop sidebar and mobile drawer separately. At widths up to 1000 CSS pixels the same controls open in a native modal dialog for focus management and background isolation. Navigation and breakpoint changes close the drawer. An upward one-finger swipe on the image uses the same `next()` path as the button and Space, so it finishes the same reaction window exactly once.
 
+After the third displayed image, ScrollPanelService offers a one-time Data tip unless the user already opened Data. The browser stores this choice under `humorNetwork.dataHintSeen`. [DataHintToastComponent](HumorNetwork.client/src/app/components/scroll/data-hint-toast.component.ts) imports the Bootstrap Toast module for dismissal and an eight-second timeout that pauses on hover or keyboard focus. Angular disposes the instance when the tip leaves the view.
+
 The first successful training can offer a Statistics hint. `humorNetwork.statisticsHintSeen` is set on display so that navigating away consumes the hint too. A blocked localStorage write leaves controls usable in memory.
 
 ### D-009 — Preserve the run across Statistics and replay
