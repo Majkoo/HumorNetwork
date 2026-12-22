@@ -2,11 +2,11 @@ import { Component, ElementRef, inject, input, NgZone, OnDestroy, output, signal
 import type { FaceLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision';
 import { FaceContoursOverlayComponent } from '../face-contours-overlay/face-contours-overlay.component';
 import { SmileScoreOverlayComponent } from '../smile-score-overlay/smile-score-overlay.component';
+import { FaceModelService } from '../../../services/face-model.service';
 import { SmileStateService } from '../../../services/smile-state.service';
 import { ScrollSettingsService } from '../../../services/scroll-settings.service';
 
 const wasmUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm';
-const modelUrl = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
 const setupTimeoutMs = { access: 30_000, video: 15_000, model: 60_000 };
 type SetupStage = keyof typeof setupTimeoutMs;
@@ -20,6 +20,7 @@ type SetupStage = keyof typeof setupTimeoutMs;
 export class CameraPreviewComponent implements OnDestroy {
   readonly setup = input(false);
   readonly failed = output<void>();
+  private readonly model = inject(FaceModelService);
   private readonly zone = inject(NgZone);
   private readonly smileState = inject(SmileStateService);
   protected readonly settingsService = inject(ScrollSettingsService);
@@ -148,11 +149,13 @@ export class CameraPreviewComponent implements OnDestroy {
       const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
       if (requestId !== this.requestId) return;
 
-      const vision = await FilesetResolver.forVisionTasks(wasmUrl);
+      const [vision, modelAssetBuffer] = await Promise.all([
+        FilesetResolver.forVisionTasks(wasmUrl), this.model.load()
+      ]);
       if (requestId !== this.requestId) return;
 
       const landmarker = await FaceLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: modelUrl },
+        baseOptions: { modelAssetBuffer },
         runningMode: 'VIDEO',
         numFaces: 1,
         outputFaceBlendshapes: true

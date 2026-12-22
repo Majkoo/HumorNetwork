@@ -11,8 +11,6 @@ type StatisticsView = 'predictions' | 'historical' | 'preferences';
 
 @Injectable({ providedIn: 'root' })
 export class ScrollPanelService {
-  // Shared with the header while the Feed route is alive, including trips to Statistics.
-  readonly runStarted = signal(false);
   private readonly router = inject(Router);
   private readonly drawerBreakpoint = getComputedStyle(document.documentElement).getPropertyValue('--drawer-breakpoint').trim();
   private readonly narrowScreen = window.matchMedia(`(max-width: ${this.drawerBreakpoint})`);
@@ -44,6 +42,10 @@ export class ScrollPanelService {
       return route.data['statisticsView'] ?? 'predictions';
     })
   ), { initialValue: 'predictions' as const });
+
+  get showingSetup(): boolean {
+    return this.router.url.startsWith('/feed/setup');
+  }
 
   get showingStatistics(): boolean {
     return this.router.url.startsWith('/stats/') || this.showingPair;

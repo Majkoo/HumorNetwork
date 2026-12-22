@@ -63,7 +63,6 @@ describe('AppComponent', () => {
   });
 
   it('offers predictions once and leaves the statistics icon available after dismissal', () => {
-    TestBed.inject(ScrollPanelService).runStarted.set(true);
     const fixture = TestBed.createComponent(AppComponent);
     spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/feed');
     const header = fixture.nativeElement.querySelector('#header') as HTMLElement;
@@ -94,7 +93,6 @@ describe('AppComponent', () => {
   it('dismisses the hint with Escape even with storage disabled and the panel closed', () => {
     const desktop = window.matchMedia('not all');
     spyOn(window, 'matchMedia').and.returnValue(desktop);
-    TestBed.inject(ScrollPanelService).runStarted.set(true);
     const fixture = TestBed.createComponent(AppComponent);
     spyOnProperty(fixture.componentInstance.router, 'url', 'get').and.returnValue('/feed');
     const panel = TestBed.inject(ScrollPanelService);
@@ -124,10 +122,10 @@ describe('AppComponent', () => {
     expect(header.querySelector('.stats-link')).toBeNull();
     expect(header.querySelector('a[href="/about"]')).toBeTruthy();
 
-    url.and.returnValue('/feed');
+    url.and.returnValue('/feed/setup');
     fixture.detectChanges();
     expect(header.querySelector('.panel-toggle, .stats-link')).toBeNull();
-    TestBed.inject(ScrollPanelService).runStarted.set(true);
+    url.and.returnValue('/feed');
     fixture.detectChanges();
     expect(header.querySelector('a[href="/about"]')).toBeNull();
     const button = header.querySelector<HTMLButtonElement>('.panel-toggle')!;

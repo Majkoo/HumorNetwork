@@ -39,23 +39,23 @@ flowchart TD
 
 [CameraPreviewComponent](HumorNetwork.client/src/app/components/controls/camera-preview/camera-preview.component.ts) requests `getUserMedia({ video: true, audio: false })` and attaches the stream to a video element. Capturing only video avoids requesting microphone access. The application neither uploads camera frames nor saves recordings.
 
-Camera access depends on browser permission and a secure context such as HTTPS or localhost. Failure to acquire a stream leaves browsing available. A request identifier lets the component discard and stop a stream that arrives after the user has left or disabled the camera.
+Camera access depends on browser permission and a secure context such as HTTPS or localhost. A camera failure returns the user to `/feed/setup` with a retry option. A request identifier lets the component discard and stop a stream that arrives after the user has left or disabled the camera.
 
 ### D-002 — Tie camera lifetime to the visible run
 
-The [Feed template](HumorNetwork.client/src/app/components/scroll/scroll.component.html) owns one preview while the run is visible and the camera is enabled. Camera settings live beside the content, so changing a panel tab needs no setup route or second stream.
+The [Feed template](HumorNetwork.client/src/app/components/scroll/scroll.component.html) owns one preview across setup and the active feed. Camera settings live beside the content, so changing a panel tab needs no setup route or second stream.
 
-Opening Statistics or a pair removes the preview, stops the media tracks and releases the detector. Returning recreates it if enabled. A direct visit to Statistics or a shared link can therefore work without asking for camera permission.
+Opening Statistics or a pair removes the preview, stops the media tracks and releases the detector. Returning checks permission again before restarting capture. A direct visit to Statistics or a shared link can therefore work without asking for camera permission.
 
 ### D-003 — Run one face detector locally at a bounded rate
 
 The camera loads `@mediapipe/tasks-vision` on demand. Face Landmarker runs in video mode for one face and returns landmarks and blendshapes. The animation loop runs outside Angular, checks for a new video frame and waits at least 100 ms between inferences. Results re-enter Angular for display and measurement. This limits computation and UI updates on the user's device.
 
-The WebAssembly runtime comes from jsDelivr and the face model from Google Storage. Both must be reachable on a fresh load. Local inference still involves network requests for these assets. See the [MediaPipe package privacy notice](https://www.npmjs.com/package/@mediapipe/tasks-vision) for the SDK's own usage and performance metrics.
+The WebAssembly runtime comes from jsDelivr and the face model from Google Storage. The [feed guard](HumorNetwork.client/src/app/feed.guard.ts) starts downloading the model on entry to either feed route, before asking the browser for permission status. [FaceModelService](HumorNetwork.client/src/app/services/face-model.service.ts) shares the pending download and keeps the model bytes in memory for subsequent detector instances. A failed request can be retried. Both must be reachable on a fresh load. Local inference still involves network requests for these assets. See the [MediaPipe package privacy notice](https://www.npmjs.com/package/@mediapipe/tasks-vision) for the SDK's own usage and performance metrics.
 
 ### D-004 — Separate preview visibility from capture
 
-`video.showPreview` controls presentation. Minimizing keeps the video element attached so detection can continue and replaces the preview with a restore button. Its red indicator reflects an active stream. `video.cameraEnabled` controls capture. This distinction lets users hide their own image while continuing to provide feedback.
+`video.showPreview` controls presentation. Minimizing keeps the video element attached so detection can continue and replaces the preview with a restore button. Its red indicator reflects an active stream. Leaving the feed stops capture. This distinction lets users hide their own image while continuing to provide feedback.
 
 ### D-005 — Keep each overlay independent
 
@@ -85,11 +85,11 @@ The first successful training can offer a Statistics hint. `humorNetwork.statist
 
 ### D-009 — Preserve the run across Statistics and replay
 
-The first visit to Feed in each session shows setup. The camera starts on explicit request. A fresh detection, including a score of zero, enables the start button. The camera preview stays mounted when the feed opens so the same stream and Face Landmarker continue running. The alternative path disables the camera in Feed settings. Both paths defer the feed until the user chooses, so practice frames have no active exposure to update. Leaving the shared route resets setup.
+The guard admits visitors to `/feed` when the browser reports granted camera access. Otherwise it redirects to `/feed/setup`, where camera access starts with a button press. A fresh detection, including a score of zero, enables the start button. A transient navigation marker lets this working preview continue even in browsers without camera permission queries. Starting the feed replaces the setup history entry and retains the stream and detector. The feed waits for detection to be ready before starting or resuming an exposure.
 
 The English-only interface has three entry points, Home, Feed and About. Statistics and pair playback belong to Feed. The client needs no account, sign-in or translation service.
 
-The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, lazy-loaded [ScrollComponent](HumorNetwork.client/src/app/components/scroll/scroll.component.ts) for `/feed`, the Statistics routes and `/pair/:imageId/:soundId`. It provides the session's settings, audio, smile, reaction, log, catalog, serving and ML services. Angular defers creation of the run and its side panel until the run is first requested.
+The [Angular routes](HumorNetwork.client/src/app/app.routes.ts) use a shared, lazy-loaded [ScrollComponent](HumorNetwork.client/src/app/components/scroll/scroll.component.ts) for `/feed/setup`, `/feed`, the Statistics routes and `/pair/:imageId/:soundId`. It provides the session's settings, audio, smile, reaction, log, catalog, serving and ML services. Angular defers creation of the run and its side panel until the run is first requested.
 
 | Transition | Lifetime decision |
 | --- | --- |

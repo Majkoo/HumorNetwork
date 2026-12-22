@@ -1,5 +1,6 @@
 @let onStats = panel.showingStatistics;
-@let setup = !panel.runStarted() && !onStats;
+@let setup = panel.showingSetup;
+@let readyForFeed = !setup && !onStats && camera()?.stage() === 'ready';
 <div [class]="setup ? 'row align-items-center g-3 g-lg-4 gx-xl-5 py-3 py-lg-5' : 'scroll-page overflow-hidden'"
      [class.panel-closed]="!panel.open()" [class.with-hint]="panel.statisticsHintVisible()" [hidden]="onStats">
   @if (setup) {
@@ -18,48 +19,48 @@
   @if (!onStats) {
     <!-- Keep this video and its detector mounted as the preview moves into the feed. -->
     <div [class]="setup ? 'col-lg-6' : 'floating-camera overflow-hidden'" [class.preview-collapsed]="previewCollapsed">
-      <app-camera-preview #camera [setup]="setup" (failed)="cameraFailed()" [attr.inert]="previewCollapsed ? '' : null"
+      <app-camera-preview #preview [setup]="setup" (failed)="cameraFailed()" [attr.inert]="previewCollapsed ? '' : null"
                           [attr.aria-hidden]="previewCollapsed" />
       @if (setup) {
-        @let stage = camera.stage();
-        @let pending = camera.isStarting || stage === 'model';
+        @let stage = preview.stage();
+        @let pending = preview.isStarting || stage === 'model';
         @let ready = stage === 'ready' && smile() !== null;
         <div class="my-2 my-lg-3 text-center" role="status">
           @if (pending) {
             <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
             @if (stage === 'model') {
               Preparing smile detection…
-            } @else if (stage === 'video' || camera.permissionGranted()) {
+            } @else if (stage === 'video' || preview.permissionGranted()) {
               Camera access granted. Starting video…
             } @else {
               Allow camera access. No prompt? Check the site controls next to the address bar.
             }
           } @else if (ready) {
             <i class="fa fa-check me-1" aria-hidden="true"></i> Face detected. You’re ready!
-          } @else if (camera.isActive) {
+          } @else if (preview.isActive) {
             Look at the camera and make sure your face is well lit.
-          } @else if (!camera.errorMessage) {
+          } @else if (!preview.errorMessage) {
             Your browser uses the camera to measure your smile. <b>No video is uploaded.</b>
           }
         </div>
         <div class="d-grid d-sm-flex justify-content-sm-center gap-2">
           @if (stage === 'idle') {
-            <button type="button" class="btn btn-dark rounded-pill px-4" (click)="camera.startCamera()">
-              {{ camera.errorMessage ? 'Try again' : 'Enable camera to continue' }}
+            <button type="button" class="btn btn-dark rounded-pill px-4" (click)="preview.startCamera()">
+              {{ preview.errorMessage ? 'Try again' : 'Enable camera to continue' }}
             </button>
           } @else if (pending) {
-            <button type="button" class="btn btn-outline-dark rounded-pill px-4" (click)="camera.stopCamera()">Cancel setup</button>
+            <button type="button" class="btn btn-outline-dark rounded-pill px-4" (click)="preview.stopCamera()">Cancel setup</button>
           } @else {
             <button type="button" class="btn btn-dark rounded-pill px-4" [disabled]="!ready"
                     (click)="startRun()">Start teaching my model</button>
-            <button type="button" class="btn btn-outline-dark rounded-pill px-4" (click)="camera.stopCamera()">Stop camera</button>
+            <button type="button" class="btn btn-outline-dark rounded-pill px-4" (click)="preview.stopCamera()">Stop camera</button>
           }
         </div>
       } @else if (previewCollapsed) {
         <button type="button" class="restore-preview border-0 rounded-circle text-white position-absolute w-100 h-100 fs-5" (click)="settingsService.updateVideo({ showPreview: true })"
-                [attr.aria-label]="camera.isActive ? 'Show active camera preview' : 'Show camera preview'">
+                [attr.aria-label]="preview.isActive ? 'Show active camera preview' : 'Show camera preview'">
           <i class="fa fa-video-camera" aria-hidden="true"></i>
-          @if (camera.isActive) {
+          @if (preview.isActive) {
             <span class="rec-indicator position-absolute rounded-circle" aria-hidden="true"></span>
           }
         </button>
@@ -68,10 +69,16 @@
   }
 
   <!-- Preserve the paused run across navigation. A reset defers the new run until Feed opens. -->
+  @if (!setup && !onStats && !readyForFeed) {
+    <p class="position-absolute top-50 start-50 translate-middle text-center" role="status">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      Preparing camera and smile detection…
+    </p>
+  }
   @for (session of [sessionId()]; track session) {
-    @defer (when panel.runStarted() && !onStats) {
+    @defer (when readyForFeed) {
       <div class="scroll-content position-relative" [hidden]="setup">
-        <app-scroll-run [paused]="onStats || setup" />
+        <app-scroll-run [paused]="!readyForFeed" />
         <app-data-hint-toast (openData)="side.openData()" />
       </div>
       <app-scroll-side-panel #side id="scroll-side-panel" [hidden]="setup" [attr.inert]="panel.open() ? null : ''" />

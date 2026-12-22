@@ -1,7 +1,7 @@
 @let onPair = scrollPanel.showingPair;
 @let onStats = scrollPanel.showingStatistics;
 @let onFeed = router.url.startsWith('/feed');
-@let onSetup = onFeed && !scrollPanel.runStarted();
+@let onSetup = scrollPanel.showingSetup;
 @let onScroll = (onFeed && !onSetup) || onStats;
 @let panelOpen = scrollPanel.open();
 <div class="app-component app-container" [class.panel-closed]="onScroll && !panelOpen">

@@ -1,5 +1,6 @@
-import { Component, DestroyRef, effect, inject, untracked, viewChild } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, effect, inject, untracked, viewChild } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
+import { cameraReady } from '../../feed.guard';
 import { CameraPreviewComponent } from '../controls/camera-preview/camera-preview.component';
 import { SmileStateService } from '../../services/smile-state.service';
 import { ScrollSettingsService } from '../../services/scroll-settings.service';
@@ -31,24 +32,24 @@ export class ScrollComponent {
   protected readonly sessionId = inject(RunReactionService).sessionId;
   protected readonly settingsService = inject(ScrollSettingsService);
   protected readonly smile = inject(SmileStateService).smile;
-  private readonly camera = viewChild(CameraPreviewComponent);
+  private readonly router = inject(Router);
+  protected readonly camera = viewChild(CameraPreviewComponent);
 
   get previewCollapsed(): boolean {
-    return this.panel.runStarted() && !this.settingsService.video().showPreview && !this.camera()?.errorMessage;
+    return !this.panel.showingSetup && !this.settingsService.video().showPreview && !this.camera()?.errorMessage;
   }
 
   protected startRun(): void {
     if (this.camera()?.stage() !== 'ready' || this.smile() === null) return;
-    this.panel.runStarted.set(true);
+    void this.router.navigateByUrl('/feed', { replaceUrl: true, info: cameraReady });
   }
 
   protected cameraFailed(): void {
     this.panel.closeDrawer();
-    this.panel.runStarted.set(false);
+    if (!this.panel.showingSetup) void this.router.navigateByUrl('/feed/setup', { replaceUrl: true });
   }
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.panel.runStarted.set(false));
     const training = inject(MlService).training;
     effect(() => {
       const state = training();
@@ -56,7 +57,8 @@ export class ScrollComponent {
     });
 
     effect(() => {
-      if (!this.panel.runStarted()) return;
+      this.router.lastSuccessfulNavigation();
+      if (this.panel.showingSetup || this.panel.showingStatistics) return;
       const camera = this.camera();
       // Reconnect once on return from Statistics, never on a permission or loading state change.
       untracked(() => {

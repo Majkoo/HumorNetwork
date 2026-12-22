@@ -4,7 +4,7 @@ HumorNetwork pairs an image with a sound and learns which combinations tend to m
 
 ## First run
 
-1. The home page shows four simulated reactions and sample weight changes. The demo uses no camera and saves nothing. With reduced motion enabled, the browser shows a still image. Choose **Set up your feed** to begin a real session.
+1. The home page shows four simulated reactions and sample weight changes. The demo uses no camera and saves nothing. With reduced motion enabled, the browser shows a still image. Choose **Open feed** to begin a real session. The face model starts downloading as you enter. If your browser confirms camera access, the camera starts automatically and you can skip step 2.
 2. On **Before you start**, choose **Enable camera to continue** and allow access. The first download takes about 7 MB. Center your face and try the **SMILE** meter, then choose **Start teaching my model**. A neutral face counts as ready. Practice scores are discarded. Camera access is required to start. If setup fails, check site permissions and choose **Try again**.
 3. Swipe up over the image, choose **Next** or press **Space** to finish the current image and load another. Short drags, horizontal swipes and two-finger gestures leave the current pair in place. Space leaves focused controls such as buttons and sliders alone.
 4. Open **Data** in the side panel to compare the prediction with your strongest smile so far. After the third image, a one-time tip lets you open **Data** directly unless you already visited it. The first training run needs **20 completed, measured reactions**. Twenty clicks alone may produce fewer samples.
@@ -18,13 +18,14 @@ To try a comparison, open **Preference matrix**, select two scores in the same r
 | --- | --- | --- |
 | Home | Brand link or `/` | Opens the landing page. Leaving the Feed session ends the current exposure. |
 | About | **About** in the Home header or `/about` | Gives a short overview of HumorNetwork and local learning. |
-| Feed | `/feed` | A new session starts with camera setup. Returning from Statistics resumes the current session. |
+| Feed | `/feed` | Starts the camera when permission is granted. Otherwise it opens setup. Returning from Statistics resumes the current session once detection is ready. |
+| Camera setup | `/feed/setup` | Check your camera and try the smile meter. Start the feed when your face is detected. |
 | [Statistics](#statistics) | Header chart, `/stats` or `/feed/stats` | Opens `/stats/predictions`. Visiting any Statistics view pauses the current run and releases the camera. |
 | [Pair player](#playing-and-sharing-a-pair) | **Play pair**, a matrix double-click or `/pair/{imageId}/{soundId}` | Opens a specific image and sound. Direct visits to the player or Statistics leave the camera off. |
 
 Use the panel icon beside the chart to open **Settings** and **Data**. On phones the panel starts closed and slides in from the right. Tap **×**, tap the dimmed area or press **Esc** to close it. Scrolling inside the drawer leaves the current pair in place.
 
-On desktop the panel starts open and can be collapsed independently. An in-app trip to Statistics and back preserves the current item, selected panel tab and desktop panel state. The phone drawer closes on navigation. The camera restarts on return if enabled.
+On desktop the panel starts open and can be collapsed independently. An in-app trip to Statistics and back preserves the current item, selected panel tab and desktop panel state. The phone drawer closes on navigation. The browser checks camera permission again on return.
 
 Feed settings live in the side panel. Unknown addresses, including the former `/login` and `/settings` links, redirect to Home.
 
@@ -44,7 +45,7 @@ A target of **4.0** favors a prediction of **3.9** over **5.0** when both are ca
 ### Audio and video
 
 - **Audio** starts at 20% volume with **Balance volume across clips** enabled. The speaker button mutes or restores the previous audible level. At zero volume the next selection is image-only. Leveling reduces loudness differences between clips.
-- **Enable camera** controls both capture and smile detection. Turn it off to stop using the camera. The app requests video only.
+- The feed requires camera access. Leave the feed to stop capture and smile detection. The app requests video only.
 - **Show camera preview** controls visibility. Use the minus button to minimize the preview and the small camera button to restore it. **Measurement continues while minimized.** The red dot indicates an active camera.
 - **Mirror preview**, **Show face contours** and **Show smile score** change the preview. Hiding the face outline or the five-segment meter leaves measurement active. All video switches start on.
 

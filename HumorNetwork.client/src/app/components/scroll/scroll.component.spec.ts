@@ -10,6 +10,7 @@ import { LogsRepository } from '../../repositories/logs.repository';
 import { AlertService, MessageSeverity } from '../../services/alert.service';
 import { ContentApiService } from '../../services/content-api.service';
 import { ContentServingService } from '../../services/content-serving.service';
+import { FaceModelService } from '../../services/face-model.service';
 import { LogsService } from '../../services/logs.service';
 import { MlService } from '../../services/ml.service';
 import { ScrollPanelService } from '../../services/scroll-panel.service';
@@ -21,7 +22,20 @@ import { ScrollComponent } from './scroll.component';
 import { CameraPreviewComponent } from '../controls/camera-preview/camera-preview.component';
 import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.component';
 
-describe('Statistics navigation', () => {
+describe('Feed and Statistics navigation', () => {
+  let permission: jasmine.Spy;
+  beforeEach(() => {
+    spyOn(FaceModelService.prototype, 'load').and.resolveTo(new Uint8Array());
+    permission = spyOn(navigator.permissions, 'query').and.resolveTo({ state: 'prompt' } as PermissionStatus);
+  });
+
+  function grantCamera(): void {
+    permission.and.resolveTo({ state: 'granted' });
+    spyOn(CameraPreviewComponent.prototype, 'startCamera').and.callFake(async function (this: CameraPreviewComponent) {
+      this.stage.set('ready');
+    });
+  }
+
   it('redirects existing bookmarks to the canonical feed and statistics routes', async () => {
     TestBed.configureTestingModule({
       imports: [ScrollComponent],
@@ -32,11 +46,50 @@ describe('Statistics navigation', () => {
     const router = TestBed.inject(Router);
     for (const url of ['/scroll', '/scroll/run']) {
       await harness.navigateByUrl(url);
-      expect(router.url).withContext(url).toBe('/feed');
+      expect(router.url).withContext(url).toBe('/feed/setup');
       expect(harness.routeNativeElement?.querySelector('#setup-title')).toBeTruthy();
     }
     await harness.navigateByUrl('/feed/stats');
     expect(router.url).toBe('/stats/predictions');
+  });
+
+  it('keeps the camera off until a user gesture when access is denied or queries are unsupported', async () => {
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [provideRouter(routes), provideNoopAnimations(),
+        { provide: LogsRepository, useValue: { read: async () => [] } }]
+    });
+    const start = spyOn(CameraPreviewComponent.prototype, 'startCamera').and.resolveTo();
+    const harness = await RouterTestingHarness.create('/stats/danger-zone');
+    expect(FaceModelService.prototype.load).not.toHaveBeenCalled();
+    permission.and.resolveTo({ state: 'denied' });
+    await harness.navigateByUrl('/feed');
+    expect(TestBed.inject(Router).url).toBe('/feed/setup');
+    permission.and.rejectWith(new TypeError('Unsupported'));
+    await harness.navigateByUrl('/feed');
+    expect(TestBed.inject(Router).url).toBe('/feed/setup');
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('returns to setup if the camera fails after permission was granted', async () => {
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [provideRouter(routes), provideNoopAnimations(),
+        { provide: LogsRepository, useValue: { read: async () => [] } }]
+    });
+    permission.and.resolveTo({ state: 'granted' });
+    const start = spyOn(CameraPreviewComponent.prototype, 'startCamera').and.resolveTo();
+    const harness = await RouterTestingHarness.create('/feed');
+    await harness.fixture.whenStable();
+    const page = harness.routeDebugElement!;
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(page.query(By.css('#setup-title, app-scroll-run'))).toBeNull();
+    page.query(By.directive(CameraPreviewComponent)).componentInstance.failed.emit();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/feed/setup');
+    expect(page.query(By.css('#setup-title'))).toBeTruthy();
+    expect(start).toHaveBeenCalledTimes(1);
   });
 
   it('waits for consent and a measured face, then keeps the same camera without logging practice', async () => {
@@ -63,6 +116,8 @@ describe('Statistics navigation', () => {
     const camera = () => page.query(By.directive(CameraPreviewComponent)).componentInstance as CameraPreviewComponent;
     const preview = camera();
     const primary = () => page.nativeElement.querySelector('button.btn-dark') as HTMLButtonElement;
+    expect(TestBed.inject(Router).url).toBe('/feed/setup');
+    expect(FaceModelService.prototype.load).toHaveBeenCalled();
     expect(start).not.toHaveBeenCalled();
     expect(suggest).not.toHaveBeenCalled();
     primary().click();
@@ -74,18 +129,19 @@ describe('Statistics navigation', () => {
     expect(primary().disabled).toBeFalse();
     primary().click();
     await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/feed');
     expect(camera()).toBe(preview);
     expect(start).toHaveBeenCalledTimes(1);
     expect(suggest).toHaveBeenCalledTimes(1);
     expect(insert).not.toHaveBeenCalled();
     await harness.navigateByUrl('/about');
-    expect(TestBed.inject(ScrollPanelService).runStarted()).toBeFalse();
+    expect(preview.stage()).toBe('idle');
   });
 
   it('offers Data once after three displayed images and opens the collapsed panel from the tip', async () => {
     spyOn(Storage.prototype, 'getItem').and.returnValue(null);
     const save = spyOn(Storage.prototype, 'setItem');
-    spyOn(CameraPreviewComponent.prototype, 'startCamera').and.resolveTo();
+    grantCamera();
     TestBed.configureTestingModule({
       imports: [ScrollComponent],
       providers: [provideRouter(routes), provideNoopAnimations(),
@@ -97,7 +153,6 @@ describe('Statistics navigation', () => {
     } });
     const panel = TestBed.inject(ScrollPanelService);
     if (panel.open()) panel.toggle();
-    panel.runStarted.set(true);
     const harness = await RouterTestingHarness.create('/feed');
     await harness.fixture.whenStable();
     const page = harness.routeDebugElement!;
@@ -111,6 +166,7 @@ describe('Statistics navigation', () => {
     run.onImageError(run.current()!);
     await run.next();
     await run.onImageLoad(run.current()!);
+    expect(TestBed.inject(Router).url).toBe('/feed');
     expect(panel.dataHintVisible()).toBeFalse();
     await run.next();
     await run.onImageLoad(run.current()!);
@@ -435,8 +491,7 @@ describe('Statistics navigation', () => {
     expect(bestPairs).not.toHaveBeenCalled();
     expect(suggest).not.toHaveBeenCalled();
 
-    spyOn(CameraPreviewComponent.prototype, 'startCamera').and.resolveTo();
-    TestBed.inject(ScrollPanelService).runStarted.set(true);
+    grantCamera();
     await harness.navigateByUrl('/feed');
     await settled();
     const run = () => harness.routeDebugElement!.query(By.directive(ScrollRunComponent)).componentInstance as ScrollRunComponent;
@@ -583,8 +638,7 @@ describe('Statistics navigation', () => {
     expect(suggest).not.toHaveBeenCalled();
     expect(page.queryAll(By.css('dd')).map(el => el.nativeElement.textContent)).toEqual(['2', '2.0 / 5']);
 
-    spyOn(CameraPreviewComponent.prototype, 'startCamera').and.resolveTo();
-    TestBed.inject(ScrollPanelService).runStarted.set(true);
+    grantCamera();
     await harness.navigateByUrl('/feed');
     await settled();
     const run = page.query(By.directive(ScrollRunComponent)).componentInstance as ScrollRunComponent;

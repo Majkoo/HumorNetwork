@@ -5,6 +5,7 @@
 // ---------------------------------------
 
 import { Routes } from '@angular/router';
+import { feedGuard } from './feed.guard';
 
 export const routes: Routes = [
   {
@@ -24,7 +25,8 @@ export const routes: Routes = [
     children: [
       { path: 'scroll', redirectTo: 'feed', pathMatch: 'full' },
       { path: 'scroll/run', redirectTo: 'feed', pathMatch: 'full' },
-      { path: 'feed', children: [], title: 'Feed' },
+      { path: 'feed/setup', canActivate: [feedGuard], children: [], title: 'Camera setup' },
+      { path: 'feed', canActivate: [feedGuard], children: [], title: 'Feed' },
       {
         path: 'stats/danger-zone',
         loadComponent: () => import('./components/scroll/statistics/danger-zone.component').then(m => m.DangerZoneComponent),
