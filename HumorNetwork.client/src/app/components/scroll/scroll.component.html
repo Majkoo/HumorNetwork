@@ -70,10 +70,11 @@
   <!-- Preserve the paused run across navigation. A reset defers the new run until Feed opens. -->
   @for (session of [sessionId()]; track session) {
     @defer (when panel.runStarted() && !onStats) {
-      <div class="scroll-content" [hidden]="setup">
+      <div class="scroll-content position-relative" [hidden]="setup">
         <app-scroll-run [paused]="onStats || setup" />
+        <app-data-hint-toast (openData)="side.openData()" />
       </div>
-      <app-scroll-side-panel id="scroll-side-panel" [hidden]="setup" [attr.inert]="panel.open() ? null : ''" />
+      <app-scroll-side-panel #side id="scroll-side-panel" [hidden]="setup" [attr.inert]="panel.open() ? null : ''" />
     }
   }
 </div>

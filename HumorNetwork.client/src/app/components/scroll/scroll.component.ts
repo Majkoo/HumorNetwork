@@ -9,6 +9,7 @@ import { ContentApiService } from '../../services/content-api.service';
 import { ContentServingService } from '../../services/content-serving.service';
 import { MlService } from '../../services/ml.service';
 import { AudioPlaybackService } from './audio-settings/audio-playback.service';
+import { DataHintToastComponent } from './data-hint-toast.component';
 import { ScrollSidePanelComponent } from './side-panel/scroll-side-panel.component';
 import { ScrollRunComponent } from './scroll-run.component';
 import { RunReactionService } from './run-reaction.service';
@@ -19,7 +20,7 @@ import { fadeInOut } from '../../services/animations';
   templateUrl: './scroll.component.html',
   styleUrl: './scroll.component.scss',
   animations: [fadeInOut],
-  imports: [CameraPreviewComponent, RouterOutlet, ScrollRunComponent, ScrollSidePanelComponent],
+  imports: [CameraPreviewComponent, RouterOutlet, ScrollRunComponent, ScrollSidePanelComponent, DataHintToastComponent],
   providers: [
     SmileStateService, ScrollSettingsService, AudioPlaybackService, LogsService,
     ContentApiService, MlService, ContentServingService, RunReactionService

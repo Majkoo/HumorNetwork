@@ -82,6 +82,76 @@ describe('Statistics navigation', () => {
     expect(TestBed.inject(ScrollPanelService).runStarted()).toBeFalse();
   });
 
+  it('offers Data once after three displayed images and opens the collapsed panel from the tip', async () => {
+    spyOn(Storage.prototype, 'getItem').and.returnValue(null);
+    const save = spyOn(Storage.prototype, 'setItem');
+    spyOn(CameraPreviewComponent.prototype, 'startCamera').and.resolveTo();
+    TestBed.configureTestingModule({
+      imports: [ScrollComponent],
+      providers: [provideRouter(routes), provideNoopAnimations(),
+        { provide: LogsRepository, useValue: { read: async () => [], insert: jasmine.createSpy() } }]
+    });
+    TestBed.overrideProvider(ContentServingService, { useValue: {
+      suggest: async () => ({ imageId: 7, soundId: null }), getSound: () => null,
+      getImg: () => ({ id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' })
+    } });
+    const panel = TestBed.inject(ScrollPanelService);
+    if (panel.open()) panel.toggle();
+    panel.runStarted.set(true);
+    const harness = await RouterTestingHarness.create('/feed');
+    await harness.fixture.whenStable();
+    const page = harness.routeDebugElement!;
+    const run = page.query(By.directive(ScrollRunComponent)).componentInstance as ScrollRunComponent;
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    expect(run.current()).toBeTruthy();
+    await run.onImageLoad(run.current()!);
+    await run.onImageLoad(run.current()!);
+    await run.next();
+    run.onImageError(run.current()!);
+    await run.next();
+    await run.onImageLoad(run.current()!);
+    expect(panel.dataHintVisible()).toBeFalse();
+    await run.next();
+    await run.onImageLoad(run.current()!);
+    harness.detectChanges();
+    expect(save).toHaveBeenCalledWith('humorNetwork.dataHintSeen', '1');
+    page.query(By.css('.toast-body button')).nativeElement.click();
+    expect(panel.open()).toBeTrue();
+    expect(page.query(By.directive(ScrollSidePanelComponent)).componentInstance.activeView()).toBe('data');
+    panel.imageShown();
+    expect(panel.dataHintVisible()).toBeFalse();
+  });
+
+  it('hides the tip automatically and never repeats it when storage is blocked', () => {
+    const panel = TestBed.inject(ScrollPanelService);
+    spyOn(Storage.prototype, 'getItem').and.throwError('Storage blocked');
+    jasmine.clock().install();
+    try {
+      for (let i = 0; i < 3; i++) panel.imageShown();
+      expect(panel.dataHintVisible()).toBeTrue();
+      jasmine.clock().tick(8000);
+      expect(panel.dataHintVisible()).toBeFalse();
+      for (let i = 0; i < 3; i++) panel.imageShown();
+      expect(panel.dataHintVisible()).toBeFalse();
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('skips the tip after a previous visit to Data or a saved introduction', () => {
+    const get = spyOn(Storage.prototype, 'getItem').and.returnValue(null);
+    spyOn(Storage.prototype, 'setItem');
+    const panel = TestBed.inject(ScrollPanelService);
+    panel.dataOpened();
+    for (let i = 0; i < 4; i++) panel.imageShown();
+    expect(panel.dataHintVisible()).toBeFalse();
+    get.and.returnValue('1');
+    const reopened = TestBed.runInInjectionContext(() => new ScrollPanelService());
+    for (let i = 0; i < 4; i++) reopened.imageShown();
+    expect(reopened.dataHintVisible()).toBeFalse();
+  });
+
   it('warns about early predictions until 50 measured reactions, including measured zeros', async () => {
     const image = { id: 7, url: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', vendorUrl: null };
     const sound = { id: 0, name: 'Huh?', url: 'huh.mp3' };

@@ -30,7 +30,7 @@
               [class.text-dark]="activeView() === 'data'"
               [class.text-white-50]="activeView() !== 'data'"
               [attr.aria-pressed]="activeView() === 'data'"
-              (click)="activeView.set('data')">
+              (click)="openData()">
         <i class="fa fa-share-alt" aria-hidden="true"></i>
         <span>Data</span>
       </button>

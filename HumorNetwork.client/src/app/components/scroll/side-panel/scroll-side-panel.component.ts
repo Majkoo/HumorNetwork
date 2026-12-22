@@ -18,6 +18,11 @@ export class ScrollSidePanelComponent {
   private readonly drawer = viewChild<ElementRef<HTMLDialogElement>>('drawer');
   readonly activeView = signal<PanelView>('settings');
 
+  openData(): void {
+    this.activeView.set('data');
+    this.panel.dataOpened();
+  }
+
   constructor() {
     afterRenderEffect(() => {
       const dialog = this.drawer()?.nativeElement;

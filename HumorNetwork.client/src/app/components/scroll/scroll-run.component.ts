@@ -1,4 +1,5 @@
 import { Component, DestroyRef, HostListener, inject, Input, OnInit, signal } from '@angular/core';
+import { ScrollPanelService } from '../../services/scroll-panel.service';
 import { ServedContent } from '../../models/content.model';
 import { ContentServingService } from '../../services/content-serving.service';
 import { AudioPlaybackService } from './audio-settings/audio-playback.service';
@@ -10,6 +11,7 @@ import { RunReactionService } from './run-reaction.service';
   styleUrl: './scroll-run.component.scss'
 })
 export class ScrollRunComponent implements OnInit {
+  private readonly panel = inject(ScrollPanelService);
   private readonly serving = inject(ContentServingService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly audio = inject(AudioPlaybackService);
@@ -27,6 +29,7 @@ export class ScrollRunComponent implements OnInit {
     if (this.reactions.paused === value) return;
     this.reactions.paused = value;
     if (value) {
+      this.panel.dismissDataHint();
       this.cancelSwipe();
       this.audio.pause();
     } else void this.resume();
@@ -34,6 +37,7 @@ export class ScrollRunComponent implements OnInit {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      this.panel.dismissDataHint();
       this.reactions.finish();
       this.audio.stop();
     });
@@ -133,6 +137,7 @@ export class ScrollRunComponent implements OnInit {
     }
     this.imageLoading.set(false);
     this.reactions.start(content);
+    this.panel.imageShown();
     if (content.sound && await this.audio.play(content.sound.url)) {
       this.reactions.soundStarted(content);
     }

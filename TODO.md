@@ -18,7 +18,7 @@
     The homepage looks good overall. I’d replace the current demo slider with a GIF showing the app in use in a small preview window. An image appears, the user smiles in the bottom-right corner, and numbers appear in the right panel to show the model learning. Repeat this for 3–5 images, with a different smile score each time.
 17. [x] Add an optional camera setup and smile check before each new Scroll session.
 18. [x] Rename Scroll to Feed and use /feed as the main route, keeping redirects for old bookmarks.
-19. Also, I'd like the preliminary scroll setup step to be in a separate route. And the pipeMedia model should start downloading as soon as user in on /scroll (or /feed)
+19. Also, I'd like the preliminary scroll setup step to be in a separate route. And the pipeMedia model should start downloading as soon as user in on /scroll (or /feed). I also would like this step to be a conditional setup - only if the user didnt allow camera access. Maybe we can introduce some kind of guard for /feed page - if camera access isnt granted, we redirect to the setup.
 20. A better name for this app would be "LocalHumorModel" - I think.
 21. [x] Replace vague scrolling prompts with clear instructions for teaching the model and opening the feed.
 
