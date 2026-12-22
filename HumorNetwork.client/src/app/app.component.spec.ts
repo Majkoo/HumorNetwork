@@ -35,24 +35,18 @@ describe('AppComponent', () => {
     expect(root.querySelector('app-about h1')?.textContent).toContain('HumorNetwork');
   });
 
-  it('updates the simulated smile on Home and resets it on revisiting', async () => {
+  it('offers a still image for reduced motion without demo controls', async () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const router = fixture.componentInstance.router;
     fixture.detectChanges();
-    await router.navigateByUrl('/');
+    await fixture.componentInstance.router.navigateByUrl('/');
     await fixture.whenStable();
+    fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    const slider = root.querySelector<HTMLInputElement>('#demo-smile')!;
-    const score = () => root.querySelector('app-home output')?.textContent?.trim();
-    const initialScore = score();
-    slider.value = '0';
-    slider.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(score()).toBe('0 / 5');
-    await router.navigateByUrl('/about');
-    await router.navigateByUrl('/');
-    await fixture.whenStable();
-    expect(score()).toBe(initialScore);
+    const demo = root.querySelector('app-home picture')!;
+    expect(demo.querySelector('img')?.src).toContain('scroll-demo.gif');
+    expect(demo.querySelector('source[media="(prefers-reduced-motion: reduce)"]')?.getAttribute('srcset'))
+      .toBe('images/scroll-demo.png');
+    expect(root.querySelector('app-home figcaption, app-home button')).toBeNull();
   });
 
   it('redirects old account links and unknown pages to Home', async () => {

@@ -4,7 +4,7 @@ HumorNetwork pairs an image with a sound and learns which combinations tend to m
 
 ## First run
 
-1. On the home page, try the **Simulated smile** slider to see the scoring scale without using the camera or saving a reaction. Choose **Set up Scroll** or open `/scroll/run` directly. No sign-in is required.
+1. The home page shows four simulated reactions and sample weight changes. The demo uses no camera and saves nothing. With reduced motion enabled, the browser shows a still image. Choose **Set up Scroll** to begin a real session.
 2. Choose **Enable camera** and allow access. The first download takes about 7 MB. Center your face and try the **SMILE** meter, then choose **Start scrolling**. A neutral face counts as ready. Practice scores are discarded. If setup fails, choose **Try again** or **Continue without camera**. You can also skip the camera from the start and turn it on later in **Settings**.
 3. Swipe up over the image, choose **Next** or press **Space** to finish the current image and load another. Short drags, horizontal swipes and two-finger gestures leave the current pair in place. Space leaves focused controls such as buttons and sliders alone.
 4. Open **Data** in the side panel to compare the prediction with your strongest smile so far. The first training run needs **20 completed, measured reactions**. Twenty clicks alone may produce fewer samples.

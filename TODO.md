@@ -14,7 +14,7 @@
 13. [x] Document the [user interface](docs.md) and [technical decisions](technical-decisions.md) in English.
 14. [x] Link the development rules from [AGENTS.md](AGENTS.md).
 15. [x] Remove account and admin features, keeping Home, Scroll and About.
-16. [ ] Have a person review the homepage from a first-time visitor’s perspective, then improve the copy, layout and demo based on their feedback.
+16. [x] Replace the homepage slider with a four-scene GIF showing smile scores and model weight changes.
     The homepage looks good overall. I’d replace the current demo slider with a GIF showing the app in use in a small preview window. An image appears, the user smiles in the bottom-right corner, and numbers appear in the right panel to show the model learning. Repeat this for 3–5 images, with a different smile score each time.
 17. [x] Add an optional camera setup and smile check before each new Scroll session.
 18. Im thinking of renaming /scroll to /feed

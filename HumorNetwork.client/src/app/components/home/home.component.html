@@ -11,48 +11,12 @@
         Your browser trains and stores your model on this device.</p>
     </div>
 
-    <figure class="col-lg-6 mb-0">
-      <div class="demo rounded-4 overflow-hidden">
-        <svg viewBox="0 0 440 238" class="d-block w-100" aria-hidden="true" fill="none"
-             stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M75 41q0 23 19 23-19 0-19 23 0-23-19-23 19 0 19-23M369 153q0 20 17 20-17 0-17 20 0-20-17-20 17 0 17-20"
-                fill="var(--bs-light)" stroke-width="3"/>
-          <path d="M44 145v9m12-23v37m12-46v55m12-39v23m12-17v11M348 93v10m12-20v30m12-42v54m12-42v30m12-20v10"/>
-          <path d="M116 132C116-10 324-10 324 132" stroke-width="19"/>
-          <path d="M116 132C116-10 324-10 324 132" stroke="var(--bs-light)" stroke-width="9"/>
-          <path d="M120 239V128L135 49Q137 39 146 46L188 79Q220 72 252 79L294 46Q303 39 305 49L320 128V239"
-                fill="var(--bs-light)"/>
-          <path d="M140 95l6-30 23 20m102 0 23-20 6 30" fill="var(--bs-primary)" stroke="none"/>
-          <path d="M203 78l6 18m14-20 4 18m13-16 3 14" stroke-width="8"/>
-          <g fill="var(--bs-primary)">
-            <rect x="101" y="115" width="36" height="74" rx="16"/>
-            <rect x="303" y="115" width="36" height="74" rx="16"/>
-            <ellipse cx="163" cy="155" rx="12" ry="6" stroke="none"/>
-            <ellipse cx="277" cy="155" rx="12" ry="6" stroke="none"/>
-          </g>
-          <path d="M116 134v35m208-35v35M144 177l-43 13m43 1-36 19m188-33 43 13m-43 1 36 19"/>
-          @if (smile() >= 4) {
-            <path d="M164 135q11-20 22 0m68 0q11-20 22 0" stroke-width="7"/>
-          } @else {
-            <g fill="currentColor">
-              <ellipse cx="175" cy="130" rx="5" ry="9"/>
-              <ellipse cx="265" cy="130" rx="5" ry="9"/>
-            </g>
-          }
-          <path d="M214 144h12l-6 6z" fill="currentColor"/>
-          <path [attr.d]="mouth()" stroke-width="6"/>
-        </svg>
-        <div class="bg-dark text-light px-4 py-3">
-          <div class="d-flex align-items-center justify-content-between fw-semibold">
-            <label for="demo-smile">Simulated smile</label>
-            <output for="demo-smile">{{ smile() }} / {{ maxSmile }}</output>
-          </div>
-          <input #slider id="demo-smile" type="range" class="w-100 d-block my-2" min="0" [max]="maxSmile"
-                 [value]="smile()" (input)="smile.set(slider.valueAsNumber)" aria-describedby="demo-hint">
-          <small id="demo-hint">Try the slider. No camera needed, no data saved.</small>
-        </div>
-      </div>
-    </figure>
+    <picture class="col-lg-6">
+      <source media="(prefers-reduced-motion: reduce)" srcset="images/scroll-demo.png">
+      <img class="d-block w-100 h-auto rounded-4" width="840" height="546"
+           src="images/scroll-demo.gif"
+           alt="Four illustrated pairs prompt different smiles. The score rises from 0 to a different peak for each pair, and the network shows how its weights change.">
+    </picture>
   </section>
 
   <section class="border-top border-dark pt-4 mt-5" aria-labelledby="learning">
