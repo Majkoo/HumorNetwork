@@ -26,7 +26,13 @@
   --type-xxl: #{$h2-font-size};
   --panel-layer: #{$zindex-offcanvas};
   --header-layer: #{$zindex-offcanvas + 1};
+  @media (max-width: theme.$drawer) { --header-layer: #{$zindex-fixed}; }
   --preview-layer: #{$zindex-dropdown};
+}
+
+.modal-backdrop, .offcanvas-backdrop {
+  --bs-backdrop-bg: var(--scrim);
+  --bs-backdrop-opacity: 1;
 }
 
 body, html {

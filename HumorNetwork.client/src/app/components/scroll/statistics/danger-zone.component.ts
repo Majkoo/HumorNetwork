@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import Modal from 'bootstrap/js/src/modal.js';
 import { AlertService, MessageSeverity } from '../../../services/alert.service';
 import { fadeInOut } from '../../../services/animations';
 import { LogsService } from '../../../services/logs.service';
@@ -11,7 +12,6 @@ import { StatisticsNavComponent } from './statistics-nav.component';
 
 @Component({
   selector: 'app-danger-zone',
-  host: { class: 'stats-viewport position-fixed overflow-y-auto' },
   imports: [RouterLink, StatisticsNavComponent],
   animations: [fadeInOut],
   templateUrl: './danger-zone.component.html',
@@ -26,7 +26,34 @@ export class DangerZoneComponent {
   protected readonly warmup = ML_CONFIG.warmup;
   protected readonly state = signal<'idle' | 'resetting' | 'done'>('idle');
 
-  protected async confirm(dialog: HTMLDialogElement): Promise<void> {
+  private readonly confirmation = viewChild.required<ElementRef<HTMLElement>>('confirmation');
+  private readonly destroyRef = inject(DestroyRef);
+  private modal?: Modal;
+  private trigger?: HTMLElement;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.modal?.hide();
+      this.modal?.dispose();
+      this.modal = undefined;
+    });
+  }
+
+  protected showConfirmation(event: Event): void {
+    this.trigger = event.currentTarget as HTMLElement;
+    this.modal ??= new Modal(this.confirmation().nativeElement);
+    this.modal.show();
+  }
+
+  protected preventBusyDismissal(event: Event): void {
+    if (this.state() === 'resetting' && !this.destroyRef.destroyed) event.preventDefault();
+  }
+
+  protected restoreFocus(title: HTMLElement): void {
+    if (!this.destroyRef.destroyed) (this.state() === 'done' ? title : this.trigger)?.focus();
+  }
+
+  protected async confirm(): Promise<void> {
     if (this.state() === 'resetting') return;
     this.state.set('resetting');
     this.alerts.startLoadingMessage('Resetting model…');
@@ -35,14 +62,14 @@ export class DangerZoneComponent {
     } catch (error) {
       this.state.set('idle');
       this.alerts.stopLoadingMessage();
-      dialog.close();
+      this.modal?.hide();
       this.alerts.showStickyMessage('Couldn’t reset your model', 'Your data is unchanged. Please try again.',
         MessageSeverity.error, error);
       return;
     }
     this.alerts.stopLoadingMessage();
     this.panel.resetStatisticsHint();
-    dialog.close();
     this.state.set('done');
+    this.modal?.hide();
   }
 }

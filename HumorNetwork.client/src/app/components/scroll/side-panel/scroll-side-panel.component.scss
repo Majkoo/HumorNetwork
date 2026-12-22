@@ -34,31 +34,11 @@
 
 @media (max-width: theme.$drawer) {
   :host { position: absolute; }
-  dialog {
-    --drawer-width: min(var(--panel-width), 100% - var(--control-size));
-    inset: 0;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    transition: display var(--panel-motion) allow-discrete, overlay var(--panel-motion) allow-discrete;
-    &::backdrop {
-      background: var(--scrim);
-      opacity: 0;
-      transition: opacity var(--panel-motion), display var(--panel-motion) allow-discrete, overlay var(--panel-motion) allow-discrete;
-    }
-    &[open]::backdrop { opacity: 1; }
-    &[open] .panel { transform: translateX(0); }
-  }
-  .backdrop {
-    inset: 0 var(--drawer-width) 0 0;
+  .offcanvas {
+    --bs-offcanvas-width: min(var(--panel-width), 100% - var(--control-size));
   }
   .panel {
-    position: relative;
-    width: var(--drawer-width);
-    margin-left: auto;
     padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
-    transform: translateX(100%);
-    transition: transform var(--panel-motion);
   }
   .close-drawer {
     position: absolute;
@@ -69,10 +49,6 @@
   }
   .panel-switcher { margin-right: var(--control-clearance); }
   .panel-content { overscroll-behavior: contain; }
-  @starting-style {
-    dialog[open] .panel { transform: translateX(100%); }
-    dialog[open]::backdrop { opacity: 0; }
-  }
 }
 
 .panel-content.logs-view {

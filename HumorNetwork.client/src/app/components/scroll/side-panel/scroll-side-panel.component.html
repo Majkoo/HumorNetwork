@@ -1,8 +1,8 @@
 @if (panel.mobile()) {
-  <dialog class="position-fixed m-0 p-0 border-0 w-100 overflow-hidden bg-transparent" #drawer aria-label="Settings and data" (cancel)="panel.closeDrawer()">
+  <div #drawer class="offcanvas offcanvas-end border-0 bg-dark" tabindex="-1" aria-label="Settings and data"
+       (hide.bs.offcanvas)="panel.closeDrawer()">
     <ng-container *ngTemplateOutlet="content" />
-    <button class="backdrop position-absolute border-0 bg-transparent" type="button" tabindex="-1" aria-label="Dismiss panel" (click)="panel.closeDrawer()"></button>
-  </dialog>
+  </div>
 } @else {
   <ng-container *ngTemplateOutlet="content" />
 }
@@ -11,7 +11,7 @@
   <aside class="panel bg-dark text-light scroll-settings d-flex flex-column h-100 overflow-hidden" aria-label="Side panel">
     @if (panel.mobile()) {
       <button class="close-drawer btn btn-outline-light rounded-circle" type="button"
-              aria-label="Close panel" (click)="panel.closeDrawer()">
+              aria-label="Close panel" data-bs-dismiss="offcanvas">
         <i class="fa fa-times" aria-hidden="true"></i>
       </button>
     }

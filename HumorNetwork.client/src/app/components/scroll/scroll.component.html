@@ -82,7 +82,7 @@
         <app-scroll-run [paused]="!readyForFeed" />
         <app-data-hint-toast (openData)="side.openData()" />
       </div>
-      <app-scroll-side-panel #side id="scroll-side-panel" [hidden]="setup" [attr.inert]="panel.open() ? null : ''" />
+      <app-scroll-side-panel #side id="scroll-side-panel" [hidden]="setup" [attr.inert]="panel.mobile() || panel.open() ? null : ''" />
     }
   }
 </div>

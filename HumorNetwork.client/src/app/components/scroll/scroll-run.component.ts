@@ -123,7 +123,7 @@ export class ScrollRunComponent implements OnInit {
 
     const target = event.target;
     if (target instanceof HTMLElement &&
-        target.closest('dialog, button, input, textarea, select, a, [contenteditable], [role="button"]')) return;
+        target.closest('.offcanvas, button, input, textarea, select, a, [contenteditable], [role="button"]')) return;
 
     event.preventDefault();
     void this.next();

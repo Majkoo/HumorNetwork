@@ -1,58 +1,64 @@
 @let busy = state() === 'resetting';
-<div class="content stats-content pb-5 m-auto" [@fadeInOut]>
-  <app-statistics-nav />
-  <h1 class="stats-title">Danger zone</h1>
-  <p class="fs-5 text-body-secondary mb-4">Manage the learning data stored in this browser.</p>
-  <section class="border border-2 border-dark rounded-4 p-4" aria-labelledby="reset-heading">
-    @if (state() === 'done') {
-      <h2 id="reset-heading" class="h4 fw-bold">Model reset</h2>
-      <p role="status">Your reaction history is empty. Your settings are unchanged.</p>
-      <a class="btn btn-primary rounded-pill px-4 fw-semibold" routerLink="/feed">Open feed</a>
-    } @else {
-      <h2 id="reset-heading" class="h4 fw-bold">Reset model</h2>
-      <p>Delete your trained model and all saved reactions to start learning from scratch.
-        <strong>This cannot be undone.</strong></p>
-      @if (!busy && alerts.message(); as alert) {
-        <div role="alert" class="alert alert-danger alert-dismissible">
-          <strong>{{ alert.summary }}</strong> {{ alert.detail }}
-          <button type="button" class="btn-close" aria-label="Dismiss error" (click)="alerts.dismiss()"></button>
-        </div>
+<div class="stats-viewport position-fixed overflow-y-auto">
+  <div class="content stats-content pb-5 m-auto" [@fadeInOut]>
+    <app-statistics-nav />
+    <h1 #title tabindex="-1" class="stats-title">Danger zone</h1>
+    <p class="fs-5 text-body-secondary mb-4">Manage the learning data stored in this browser.</p>
+    <section class="border border-2 border-dark rounded-4 p-4" aria-labelledby="reset-heading">
+      @if (state() === 'done') {
+        <h2 id="reset-heading" class="h4 fw-bold">Model reset</h2>
+        <p role="status">Your reaction history is empty. Your settings are unchanged.</p>
+        <a class="btn btn-primary rounded-pill px-4 fw-semibold" routerLink="/feed">Open feed</a>
+      } @else {
+        <h2 id="reset-heading" class="h4 fw-bold">Reset model</h2>
+        <p>Delete your trained model and all saved reactions to start learning from scratch.
+          <strong>This cannot be undone.</strong></p>
+        @if (!busy && alerts.message(); as alert) {
+          <div role="alert" class="alert alert-danger alert-dismissible">
+            <strong>{{ alert.summary }}</strong> {{ alert.detail }}
+            <button type="button" class="btn-close" aria-label="Dismiss error" (click)="alerts.dismiss()"></button>
+          </div>
+        }
+        <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-semibold"
+                aria-haspopup="dialog" (click)="showConfirmation($event)">Reset model</button>
       }
-      <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-semibold"
-              aria-haspopup="dialog" (click)="confirmation.showModal()">Reset model</button>
-    }
-  </section>
+    </section>
+  </div>
+
+  <aside class="stats-sidebar bg-dark text-light px-4 py-5" aria-labelledby="device-title">
+    <h2 id="device-title" class="fw-bold mb-4">On this device</h2>
+    <dl class="mb-4">
+      <dt class="fw-normal">Saved views</dt>
+      <dd class="fs-3 fw-bold">{{ entries().length }}</dd>
+      <dt class="fw-normal">Measured reactions</dt>
+      <dd class="fs-3 fw-bold">{{ measured() }}</dd>
+    </dl>
+    <h3 class="h6 fw-bold">What stays</h3>
+    <p>Your camera, audio and recommendation settings.</p>
+    <h3 class="h6 fw-bold mt-4">Starting over</h3>
+    <p>Training starts again after {{ warmup }} new measured reactions.</p>
+  </aside>
 </div>
 
-<aside class="stats-sidebar bg-dark text-light px-4 py-5" aria-labelledby="device-title">
-  <h2 id="device-title" class="fw-bold mb-4">On this device</h2>
-  <dl class="mb-4">
-    <dt class="fw-normal">Saved views</dt>
-    <dd class="fs-3 fw-bold">{{ entries().length }}</dd>
-    <dt class="fw-normal">Measured reactions</dt>
-    <dd class="fs-3 fw-bold">{{ measured() }}</dd>
-  </dl>
-  <h3 class="h6 fw-bold">What stays</h3>
-  <p>Your camera, audio and recommendation settings.</p>
-  <h3 class="h6 fw-bold mt-4">Starting over</h3>
-  <p>Training starts again after {{ warmup }} new measured reactions.</p>
-</aside>
-
-<dialog #confirmation aria-labelledby="reset-title" aria-describedby="reset-description"
-        class="border-0 rounded-4 p-4 shadow bg-body text-body"
-        (cancel)="!busy || $event.preventDefault()">
-  <h2 id="reset-title" class="h4 fw-bold">Reset your model?</h2>
-  <div id="reset-description">
-    <p>This permanently deletes your model and all saved views and reactions in this browser.
-      Your rankings will disappear and any paused pair will be discarded.</p>
-    <p>Your camera, audio and recommendation settings will stay the same.</p>
+<div #confirmation class="modal" tabindex="-1" aria-hidden="true" aria-labelledby="reset-title"
+     aria-describedby="reset-description" (hide.bs.modal)="preventBusyDismissal($event)"
+     (hidden.bs.modal)="restoreFocus(title)">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 p-4 shadow bg-body text-body">
+      <h2 id="reset-title" class="h4 fw-bold">Reset your model?</h2>
+      <div id="reset-description">
+        <p>This permanently deletes your model and all saved views and reactions in this browser.
+          Your rankings will disappear and any paused pair will be discarded.</p>
+        <p>Your camera, audio and recommendation settings will stay the same.</p>
+      </div>
+      <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-3"
+                [disabled]="busy" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger rounded-pill px-3 fw-semibold"
+                [disabled]="busy" (click)="confirm()">
+          {{ busy ? alerts.message()?.summary : 'Delete model and history' }}
+        </button>
+      </div>
+    </div>
   </div>
-  <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4">
-    <button type="button" class="btn btn-outline-secondary rounded-pill px-3"
-            [disabled]="busy" (click)="confirmation.close()">Cancel</button>
-    <button type="button" class="btn btn-danger rounded-pill px-3 fw-semibold"
-            [disabled]="busy" (click)="confirm(confirmation)">
-      {{ busy ? alerts.message()?.summary : 'Delete model and history' }}
-    </button>
-  </div>
-</dialog>
+</div>
