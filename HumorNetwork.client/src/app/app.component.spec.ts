@@ -32,7 +32,7 @@ describe('AppComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(Array.from(root.querySelectorAll<HTMLAnchorElement>('#header a'), a => a.pathname))
       .toEqual(['/', '/feed', '/about']);
-    expect(root.querySelector('app-about h1')?.textContent).toContain('HumorNetwork');
+    expect(root.querySelector('app-about h1')?.textContent).toContain('LocalHumorModel');
   });
 
   it('offers a still image for reduced motion without demo controls', async () => {

@@ -23,6 +23,7 @@
 21. [x] Replace vague scrolling prompts with clear instructions for teaching the model and opening the feed.
 22. [x] Use Bootstrap Toast for the one-time Data tip and reuse Bootstrap navigation, progress bars, alerts and close buttons.
 23. [x] Use Bootstrap Offcanvas for the mobile sidebar and Bootstrap Modal for model reset confirmation.
+24. Move CDN to the angular. I would like that every picutre and sound would be stored in /public/content/*
 
 Once the app is ready-ish;
 

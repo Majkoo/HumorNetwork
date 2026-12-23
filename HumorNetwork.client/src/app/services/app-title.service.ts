@@ -14,6 +14,6 @@ export class AppTitleService extends TitleStrategy {
 
   override updateTitle(routerState: RouterStateSnapshot): void {
     const title = this.buildTitle(routerState);
-    this.titleService.setTitle(title ? title + ' - HumorNetwork' : 'HumorNetwork');
+    this.titleService.setTitle(title ? title + ' - LocalHumorModel' : 'LocalHumorModel');
   }
 }
