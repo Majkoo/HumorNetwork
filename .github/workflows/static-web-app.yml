@@ -1,0 +1,101 @@
+name: LocalHumorModel
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE_DIR: HumorNetwork.client/dist/HumorNetwork.client/browser
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: HumorNetwork.client/package-lock.json
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Check infrastructure
+        run: |
+          dotnet build HumorNetwork.Infra --configuration Release
+          dotnet msbuild HumorNetwork.Infra/HumorNetwork.Infra.csproj -t:BuildTemplate
+      - name: Test and build Angular
+        working-directory: HumorNetwork.client
+        run: |
+          npm ci
+          npm run lint
+          npm test -- --watch=false --browsers=ChromeHeadless --progress=false
+          npm run build -- --configuration production
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        with:
+          name: browser
+          path: ${{ env.SITE_DIR }}
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    concurrency:
+      group: localhumormodel-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser
+          path: ${{ env.SITE_DIR }}
+      - name: Restore and verify the media collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MEDIA_TAG: ${{ vars.MEDIA_TAG }}
+          MEDIA_SHA256: ${{ vars.MEDIA_SHA256 }}
+        run: |
+          gh release download "${MEDIA_TAG:?Set MEDIA_TAG}" --pattern content.tar.gz --dir "$RUNNER_TEMP"
+          pwsh -File HumorNetwork.Infra/Restore-Media.ps1 -Archive "$RUNNER_TEMP/content.tar.gz" -Site "$SITE_DIR" -Sha256 "${MEDIA_SHA256:?Set MEDIA_SHA256}"
+          dotnet run --project HumorNetwork.Infra -- "$SITE_DIR"
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Create missing Azure resources
+        id: infra
+        shell: pwsh
+        run: ./HumorNetwork.Infra/Ensure-Hosting.ps1
+      - name: Publish the verified site
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.infra.outputs.token }}
+          action: upload
+          production_branch: master
+          app_location: ${{ env.SITE_DIR }}
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true
