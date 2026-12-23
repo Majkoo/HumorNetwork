@@ -6,6 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Include="../.github/workflows/**/*" Link="GitHub Actions/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- Ordinary solution builds work without an Azure CLI installation. -->
   <Target Name="BuildTemplate">
     <MakeDir Directories="$(IntermediateOutputPath)" />

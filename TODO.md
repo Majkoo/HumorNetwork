@@ -31,4 +31,5 @@ Once the app is ready-ish;
 - [x] Create HumorNetwork.Infra.csproj and validate the Angular deployment package.
 - [x] Define one Azure Static Web App on the Free plan for the UI and media using Bicep.
 - [x] Build and test in GitHub Actions, create missing Azure Free hosting resources and deploy the verified site.
+- [x] Link the GitHub Actions workflows folder in HumorNetwork.Infra.
 - focus: Costs as low as possible - maybe I can have just a single static web page hosting
