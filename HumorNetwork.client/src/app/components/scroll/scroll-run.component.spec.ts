@@ -1,7 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { environment } from '../../../environments/environment';
 import { LogsRepository } from '../../repositories/logs.repository';
 import { ContentApiService } from '../../services/content-api.service';
 import { ContentServingService } from '../../services/content-serving.service';
@@ -47,16 +46,16 @@ describe('Feed content and reaction collection', () => {
 
   async function load() {
     const next = component.next();
-    http.expectOne(environment.cdnUrl + '/images.json').flush([{ id: 8, 'img-url': '/a.jpg' }]);
-    http.expectOne(environment.cdnUrl + '/sounds.json').flush([{ id: 's', 'sound-url': '/s.mp3', name: 'S' }]);
+    http.expectOne('content/images.json').flush([{ id: 8, 'img-url': '/images/a.jpg' }]);
+    http.expectOne('content/sounds.json').flush([{ id: 's', 'sound-url': '/sounds/s.mp3', name: 'S' }]);
     await next;
     return component.current()!;
   }
 
   it('advances once per upward swipe and ignores short, sideways, downward and interrupted gestures', async () => {
     fixture.detectChanges();
-    http.expectOne(environment.cdnUrl + '/images.json').flush([{ id: 8, 'img-url': '/a.jpg' }]);
-    http.expectOne(environment.cdnUrl + '/sounds.json').flush([]);
+    http.expectOne('content/images.json').flush([{ id: 8, 'img-url': '/images/a.jpg' }]);
+    http.expectOne('content/sounds.json').flush([]);
     await fixture.whenStable();
     const stage = fixture.nativeElement.querySelector('.image-host') as HTMLElement;
     const touch = (x: number, y: number, identifier = 1) =>
@@ -94,11 +93,11 @@ describe('Feed content and reaction collection', () => {
 
   it('resolves both assets from one suggestion and measures only after image load', async () => {
     const content = await load();
-    expect(content.image.url).toBe(environment.cdnUrl + '/a.jpg');
+    expect(content.image.url).toBe('content/images/a.jpg');
     expect(audio.play).not.toHaveBeenCalled();
     smile.update(1, 1);
     await component.onImageLoad(content);
-    expect(audio.play).toHaveBeenCalledOnceWith(environment.cdnUrl + '/s.mp3');
+    expect(audio.play).toHaveBeenCalledOnceWith('content/sounds/s.mp3');
     smile.update(0.8, 0.8);
     smile.update(0.2, 0.2);
     await component.next();

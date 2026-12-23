@@ -45,6 +45,16 @@ describe('LogsService', () => {
     expect(await repository.read()).toEqual([newer, older]);
   });
 
+  it('resolves old media links from Angular without rewriting reaction history', async () => {
+    const saved = { ...older, imageUrl: 'http://localhost:5055/images/1.jpg',
+      soundId: 2, soundUrl: 'http://localhost:5055/sounds/2.mp3' };
+    await repository.insert(saved);
+    const logs = TestBed.inject(LogsService);
+    await logs.ready;
+    expect(logs.entries()).toEqual([{ ...saved, imageUrl: 'content/images/1.jpg', soundUrl: 'content/sounds/2.mp3' }]);
+    expect(await repository.read()).toEqual([saved]);
+  });
+
   it('reads logs created with the original IndexedDB schema', async () => {
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.open(db.name, 1);

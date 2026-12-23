@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/components/home/home.component.ts", "src/app/components/home/home.component.html"],
-  "sourcesContent": ["import { Component } from '@angular/core';\nimport { RouterLink } from '@angular/router';\n\n@Component({\n  selector: 'app-home',\n  templateUrl: './home.component.html',\n  styleUrl: './home.component.scss',\n  imports: [RouterLink]\n})\nexport class HomeComponent {\n}\n", "<div>\r\n  <h1>Homepage</h1>\r\n  <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aspernatur culpa est magni neque non pariatur quibusdam quo, repellendus sint voluptatem.</p>\r\n  <a class=\"btn btn-primary\" routerLink=\"/scroll/setup\">Check it out</a>\r\n</div>\r\n"],
-  "mappings": ";;;;;;;;;;;;;;;;AASM,IAAO,gBAAP,MAAO,eAAa;;qCAAb,gBAAa;EAAA;yEAAb,gBAAa,WAAA,CAAA,CAAA,UAAA,CAAA,GAAA,OAAA,GAAA,MAAA,GAAA,QAAA,CAAA,CAAA,cAAA,iBAAA,GAAA,OAAA,aAAA,CAAA,GAAA,UAAA,SAAA,uBAAA,IAAA,KAAA;AAAA,QAAA,KAAA,GAAA;ACT1B,MAAA,yBAAA,GAAA,KAAA,EAAK,GAAA,IAAA;AACC,MAAA,iBAAA,GAAA,UAAA;AAAQ,MAAA,uBAAA;AACZ,MAAA,yBAAA,GAAA,GAAA;AAAG,MAAA,iBAAA,GAAA,qJAAA;AAAmJ,MAAA,uBAAA;AACtJ,MAAA,yBAAA,GAAA,KAAA,CAAA;AAAsD,MAAA,iBAAA,GAAA,cAAA;AAAY,MAAA,uBAAA,EAAI;;oBDI5D,UAAU,GAAA,QAAA,CAAA,g5DAAA,EAAA,CAAA;;;sEAET,eAAa,CAAA;UANzB;uBACW,YAAU,SAGX,CAAC,UAAU,GAAC,UAAA,0RAAA,QAAA,CAAA,4pDAAA,EAAA,CAAA;;;;6EAEV,eAAa,EAAA,WAAA,iBAAA,UAAA,6CAAA,YAAA,GAAA,CAAA;AAAA,GAAA;",
-  "names": []
-}

@@ -11,8 +11,7 @@ import { Environment } from "../app/models/environment.model";
 // The list of file replacements can be found in `angular.json`.
 
 export const environment: Environment = {
-  production: false,
-  cdnUrl: 'http://localhost:5055'
+  production: false
 };
 
 /*

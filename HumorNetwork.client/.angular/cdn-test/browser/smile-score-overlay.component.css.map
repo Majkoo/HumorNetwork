@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/components/controls/smile-score-overlay/smile-score-overlay.component.scss"],
-  "sourcesContent": [":host {\n  position: absolute;\n  right: 0.75rem;\n  bottom: 0.75rem;\n  left: 0.75rem;\n  z-index: 2;\n  pointer-events: none;\n}\n\n.smile-overlay {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.25rem 1rem;\n  width: fit-content;\n  max-width: 100%;\n  padding: 0.5rem 0.75rem;\n  border-radius: 0.5rem;\n  color: #fff;\n  background: rgb(0 0 0 / 80%);\n  font-variant-numeric: tabular-nums;\n}\n"],
-  "mappings": ";AAAA;AACE,YAAA;AACA,SAAA;AACA,UAAA;AACA,QAAA;AACA,WAAA;AACA,kBAAA;;AAGF,CAAA;AACE,WAAA;AACA,aAAA;AACA,OAAA,QAAA;AACA,SAAA;AACA,aAAA;AACA,WAAA,OAAA;AACA,iBAAA;AACA,SAAA;AACA,cAAA,KAAA,CAAA,EAAA,CAAA,EAAA,CAAA,EAAA;AACA,wBAAA;;",
-  "names": []
-}

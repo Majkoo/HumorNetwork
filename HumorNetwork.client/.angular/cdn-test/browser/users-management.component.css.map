@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/components/controls/users-management.component.scss"],
-  "sourcesContent": ["\r\n.user-role {\r\n    font-size: 0.7em !important;\r\n    margin-right: 1px;\r\n}\r\n\r\n.control-box {\r\n    margin-bottom: 5px;\r\n}\r\n\r\n.search-box {\r\n    margin: 0;\r\n}\r\n\r\n.nav-item.toolbaritem a {\r\n    padding-top: 3px;\r\n    padding-bottom: 3px;\r\n    min-width: 100px;\r\n}\r\n\r\n.user-disabled {\r\n    color: #777;\r\n    font-style: italic;\r\n}\r\n\r\n.locked-out {\r\n    background-color: orangered;\r\n    color: whitesmoke;\r\n    width: 100%;\r\n    display: inline-block;\r\n    padding-left: 5px;\r\n}\r\n"],
-  "mappings": ";AACA,CAAA;AACI,aAAA;AACA,gBAAA;;AAGJ,CAAA;AACI,iBAAA;;AAGJ,CAAA;AACI,UAAA;;AAGJ,CAAA,QAAA,CAAA,YAAA;AACI,eAAA;AACA,kBAAA;AACA,aAAA;;AAGJ,CAAA;AACI,SAAA;AACA,cAAA;;AAGJ,CAAA;AACI,oBAAA;AACA,SAAA;AACA,SAAA;AACA,WAAA;AACA,gBAAA;;",
-  "names": []
-}

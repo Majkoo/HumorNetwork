@@ -1,5 +1,11 @@
 # HumorNetwork.client
 
+## Local media
+
+Before starting or building the client, place the media collection in `public/content/`. The two catalogs (`images.json`, `sounds.json`) and their corresponding `images/` and `sounds/` directories are excluded from Git. Keep the original media IDs and catalog paths such as `/images/1000.jpg`.
+
+Angular serves the collection under `content/` in development and copies it into the browser build. Deploy the complete browser output, including this directory. The separate .NET media server is no longer required.
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.4.
 
 ## Development server

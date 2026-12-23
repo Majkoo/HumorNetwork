@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom, forkJoin } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { ContentCatalog, ContentId, ServedImage, ServedSound } from '../models/content.model';
 
 interface ImageDto {
@@ -23,7 +22,7 @@ export class ContentApiService {
   private readonly destroyRef = inject(DestroyRef);
 
   async loadCatalog(): Promise<ContentCatalog> {
-    const base = environment.cdnUrl;
+    const base = 'content';
     const { images, sounds } = await firstValueFrom(forkJoin({
       images: this.http.get<ImageDto[]>(`${base}/images.json`),
       sounds: this.http.get<SoundDto[]>(`${base}/sounds.json`)
@@ -35,7 +34,7 @@ export class ContentApiService {
       if (!image['img-url']) continue;
       byImageId.set(image.id, {
         id: image.id,
-        url: new URL(image['img-url'], base).href,
+        url: base + image['img-url'],
         vendorUrl: image['vendor-url'] ?? null
       });
     }
@@ -44,7 +43,7 @@ export class ContentApiService {
       bySoundId.set(sound.id, {
         id: sound.id,
         name: sound.name,
-        url: new URL(sound['sound-url'], base).href
+        url: base + sound['sound-url']
       });
     }
     return { images: byImageId, sounds: bySoundId };

@@ -5,6 +5,5 @@
 // ---------------------------------------
 
 export interface Environment {
-  cdnUrl: string;
   production: boolean;
 }

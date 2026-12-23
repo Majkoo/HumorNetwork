@@ -12,7 +12,16 @@ export class LogsService {
 
   private async load(): Promise<void> {
     try {
-      const stored = await this.repository.read();
+      // Older reactions refer to the former standalone media server. Keep stored records intact.
+      const oldHost = 'http://localhost:5055/';
+      const stored = (await this.repository.read()).map(entry => {
+        if (!entry.imageUrl?.startsWith(oldHost) && !entry.soundUrl?.startsWith(oldHost)) return entry;
+        return {
+          ...entry,
+          imageUrl: entry.imageUrl?.replace(oldHost, 'content/'),
+          soundUrl: entry.soundUrl?.replace(oldHost, 'content/') ?? null
+        };
+      });
       this.state.update(current => {
         if (!current.length) return stored;
         const ids = new Set(current.map(entry => entry.id));

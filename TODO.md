@@ -19,11 +19,12 @@
 17. [x] Add an optional camera setup and smile check before each new Scroll session.
 18. [x] Rename Scroll to Feed and use /feed as the main route, keeping redirects for old bookmarks.
 19. [x] Preload MediaPipe on feed entry and route users to /feed/setup when camera permission is missing or unknown.
-20. A better name for this app would be "LocalHumorModel" - I think.
+20. [x] Rename the app to LocalHumorModel in the UI only.
 21. [x] Replace vague scrolling prompts with clear instructions for teaching the model and opening the feed.
 22. [x] Use Bootstrap Toast for the one-time Data tip and reuse Bootstrap navigation, progress bars, alerts and close buttons.
 23. [x] Use Bootstrap Offcanvas for the mobile sidebar and Bootstrap Modal for model reset confirmation.
-24. Move CDN to the angular. I would like that every picutre and sound would be stored in /public/content/*
+24. [x] Serve all feed images, sounds and catalogs from Angular public/content.
+25. [x] Remove the standalone media server, Rider launch profiles and obsolete test build.
 
 Once the app is ready-ish;
 

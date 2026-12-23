@@ -28,8 +28,7 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public",
-                "ignore": ["sounds/**", "images.json", "_imagejsons/**"]
+                "input": "public"
               }
             ],
             "styles": [

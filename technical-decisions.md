@@ -6,11 +6,11 @@ D-001 through D-010 retain the identifiers of the original camera and reaction l
 
 ## Architecture at a glance
 
-The [Angular 21 client](HumorNetwork.client/package.json) runs two models with different jobs. A pretrained **MediaPipe Face Landmarker** reads facial movement. A personal **TensorFlow.js network** learns to predict peak smile from catalog IDs. The only camera-derived training label is a number from 0 to 5. The [ASP.NET Core host](HumorNetwork.Cdn/HumorNetwork.Cdn.csproj) serves static content. Personalization needs no account or server-side training service.
+The [Angular 21 client](HumorNetwork.client/package.json) runs two models with different jobs. A pretrained **MediaPipe Face Landmarker** reads facial movement. A personal **TensorFlow.js network** learns to predict peak smile from catalog IDs. The only camera-derived training label is a number from 0 to 5. Angular serves the catalogs and media from its public directory. Personalization needs no account or server-side training service.
 
 ```mermaid
 flowchart TD
-    CDN["Static media host"] -->|Catalogs| API[ContentApiService]
+    Assets["Angular public/content"] -->|Catalogs| API[ContentApiService]
     API --> Serving[ContentServingService]
     ML[MlService] -->|One suggestion| Serving
     Serving -->|Image and optional sound| Run[ScrollRunComponent]
@@ -130,17 +130,17 @@ Only after the transaction commits does the app clear in-memory history, dispose
 
 ### D-011 — Resolve both assets from one recommendation
 
-The [.NET static host](HumorNetwork.Cdn/Program.cs) serves two JSON catalogs and the image and audio files. [ContentApiService](HumorNetwork.client/src/app/services/content-api.service.ts) fetches `images.json` and `sounds.json` in parallel and normalizes relative URLs into maps keyed by catalog ID. Media requests reveal which assets a browser fetches. The host needs neither reaction logs nor personal model weights.
+The [Angular build](HumorNetwork.client/angular.json) copies `public/content` to `content` in the browser output. [ContentApiService](HumorNetwork.client/src/app/services/content-api.service.ts) fetches `content/images.json` and `content/sounds.json` in parallel. Each catalog path starts with `/images/` or `/sounds/`. The client prefixes it with `content` so the URL resolves against the document base, including on nested routes. Media requests reveal which assets a browser fetches. The host needs neither reaction logs nor personal model weights.
 
 [ContentServingService](HumorNetwork.client/src/app/services/content-serving.service.ts) is the facade between the UI, the catalog and [MlService](HumorNetwork.client/src/app/services/ml.service.ts). It shares one catalog request and ordered ID mapping across the session. A failed request can be retried. [ScrollRunComponent](HumorNetwork.client/src/app/components/scroll/scroll-run.component.ts) requests one `suggest(withSound)` result, then passes that same result to `getImg()` and `getSound()`. Independent draws would invalidate the prediction before measurement even began.
 
-The current [development](HumorNetwork.client/src/environments/environment.ts) and [production](HumorNetwork.client/src/environments/environment.prod.ts) settings both point to `http://localhost:5055`. The host allows cross-origin GET and HEAD requests from loopback origins and caches static files for one day. A public deployment still needs an appropriate asset address and origin policy.
+Development and production use the same paths. [LogsService](HumorNetwork.client/src/app/services/logs.service.ts) resolves old loopback media links against the new location in memory. Catalog IDs and stored reactions stay unchanged.
 
 ### D-012 — Track successful playback separately from sound selection
 
 [AudioPlaybackService](HumorNetwork.client/src/app/components/scroll/audio-settings/audio-playback.service.ts) starts sound after the image loads. It checks playback success, effective volume and whether the audio context is suspended. Browser autoplay restrictions can therefore change which media the reaction belongs to. Playback success is the best available signal that sound started, without measuring what the user actually heard.
 
-Optional leveling uses Web Audio compression, an analyser, bounded gain adjustment and a limiter. The audio element uses anonymous cross-origin access so the media host must permit the request. Replay has a separate audio service instance and can use the last audible level for an explicit play action without altering the paused run's mute setting.
+Optional leveling uses Web Audio compression, an analyser, bounded gain adjustment and a limiter. Playback uses the same origin as the Angular app. Replay has a separate audio service instance and can use the last audible level for an explicit play action without altering the paused run's mute setting.
 
 ### D-013 — Separate candidate selection from score targeting
 
